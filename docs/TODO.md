@@ -104,8 +104,8 @@ file once (#530). Its follow-ups are under Open.
   not been run together on an empty machine: how the first refresh and publish behave,
   and how long they take, when Parquet and DuckDB must be rebuilt from the R2 archive.
   A second checkout with its own Postgres volume would do, given about 35 GB free.
-  Before it matters, the owner keeps `.env` and `~/.config/rclone/rclone.conf` in a
-  password manager; the restore depends on both.
+  `.env` and `~/.config/rclone/rclone.conf` are saved as notes in the owner's Apple
+  Passwords (2026-11-29); update them whenever a key changes.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.

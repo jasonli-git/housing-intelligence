@@ -225,7 +225,8 @@ Everything needed to get it back lives somewhere else:
 **Not kept anywhere else:** `data/eval/` (about 11 MB of evaluation runs; their reports
 are in git) and `logs/`. A new evaluation is `make eval`, billed and hours long.
 
-**Keep in your password manager**, so this table holds: the whole `.env` (the database
+**Kept in Apple Passwords** as two notes, `housing-intelligence .env` and
+`housing-intelligence rclone.conf` (2026-11-29); update them whenever a key changes: the whole `.env` (the database
 settings, `CENSUS_API_KEY`, `FRED_API_KEY`, `BLS_API_KEY`, `HUD_API_TOKEN`,
 `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`,
 `DATACOMMONS_API_KEY`, `PUSHOVER_USER_KEY`, `PUSHOVER_API_TOKEN`, `HIP_ARCHIVE_REMOTE`)
