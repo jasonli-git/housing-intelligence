@@ -144,7 +144,10 @@ def test_an_unreachable_publisher_in_a_quiet_week_is_still_reported(
 ) -> None:
     run = _run(monkeypatch, "scheduled_refresh", hip={"refresh": 3}, moved=False)
 
-    assert (run.code, run.steps) == (0, ["hip refresh", "compare freshness"])
+    assert (run.code, run.steps) == (
+        0,
+        ["hip refresh", "hip backup", "compare freshness"],
+    )
     assert run.notes == [("Weekly refresh: a source was unreachable", 0)]
 
 
@@ -154,7 +157,7 @@ def test_a_quiet_week_stops_after_the_refresh_and_says_nothing(
     run = _run(monkeypatch, "scheduled_refresh", moved=False)
 
     assert (run.code, run.notes) == (0, [])
-    assert run.steps == ["hip refresh", "compare freshness"]
+    assert run.steps == ["hip refresh", "hip backup", "compare freshness"]
 
 
 def test_every_successful_check_publishes_its_date_a_quiet_week_included(
@@ -181,7 +184,7 @@ def test_a_quiet_week_republishes_when_the_freshness_page_would_change(
         freshness=["nj_modiv"],
     )
 
-    assert run.steps == ["hip refresh", "compare freshness", *PUBLISH]
+    assert run.steps == ["hip refresh", "hip backup", "compare freshness", *PUBLISH]
     assert run.code == 0
     assert run.notes == [("Weekly refresh: a source was unreachable", 0)]
 
@@ -191,7 +194,7 @@ def test_a_source_coming_back_republishes_without_a_notification(
 ) -> None:
     run = _run(monkeypatch, "scheduled_refresh", moved=False, freshness=["nj_modiv"])
 
-    assert run.steps == ["hip refresh", "compare freshness", *PUBLISH]
+    assert run.steps == ["hip refresh", "hip backup", "compare freshness", *PUBLISH]
     assert (run.code, run.notes) == (0, [])
 
 
@@ -202,7 +205,7 @@ def test_a_failed_freshness_comparison_deploys_nothing_and_says_so(
         monkeypatch, "scheduled_refresh", moved=False, freshness=OSError("no route")
     )
 
-    assert run.steps == ["hip refresh", "compare freshness"]
+    assert run.steps == ["hip refresh", "hip backup", "compare freshness"]
     assert run.code == 1
     assert run.notes == [("Weekly refresh: could not check the freshness page", 1)]
 
@@ -217,6 +220,7 @@ def test_a_week_that_moved_rebuilds_checks_and_publishes(
     # A week the figures moved does not compare the page: it is rebuilt regardless.
     assert run.steps == [
         "hip refresh",
+        "hip backup",
         "hip pack",
         "hip explain --dry-run",
         *PUBLISH,
@@ -437,3 +441,15 @@ def test_the_zillow_reminder_says_what_is_held_and_what_to_fetch(
     monkeypatch.setattr(zillow, "due", lambda raw, today: {})
     script._zillow_reminder()
     assert notes == []
+
+
+def test_a_failed_backup_is_reported_and_the_week_still_publishes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`hip.backup`: the copy is a safety net, not a reason to withhold the week."""
+    run = _run(monkeypatch, "scheduled_refresh", hip={"backup": 1})
+
+    assert run.steps[:3] == ["hip refresh", "hip backup", "hip pack"]
+    assert run.steps[-len(PUBLISH) :] == PUBLISH
+    assert run.code == 0
+    assert run.notes == [("Weekly refresh: backup failed", 0)]

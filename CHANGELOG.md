@@ -13,6 +13,11 @@ are not yet recorded here.
 
 ### Added
 
+- **Weekly warehouse backups and a runbook** (2026-11-29, ARCHITECTURE #537): the
+  weekly refresh copies the warehouse to iCloud Drive and keeps the newest two
+  (`make backup`, 217 MB, 14 seconds), and `make restore-check` proves a copy restores
+  without touching the warehouse. `docs/RUNBOOK.md` holds the operating steps that were in
+  README, what each refresh alert means, and how to restore the project on a new Mac.
 - **Where New Jersey lives, the first 3D story** (2026-11-27, ARCHITECTURE #535): the 2020 Census's 9.3 million New Jerseyans as spikes on a tilted map, one per square of ground about a mile across, with a flat view, the most crowded towns, and the finding that half the state lives on 7% of its land. The 2020 census blocks are now a cited source.
 - **Pennsylvania, the second state** (Milestone 63, ARCHITECTURE #524–#534): its 67 counties, 2,571 towns and 1,833 ZIP codes, on every source that covers it, each ranked among Pennsylvania's own places. A state page at `/states/pennsylvania` and place pages at `/pa/<place>` (`/pa/philadelphia`, `/pa/pittsburgh`); the home map and the housing map include it. Water systems are placed by EPA's national service-area map and electric utilities by the counties EIA lists each serving. Not yet: broadband (its FCC files are handed in by hand), health estimates (none in CDC's 2025 release), visual stories, tax and deed records.
 - **The housing map zooms with the scroll wheel and a pinch, and drags at every zoom** (Milestone 66, ARCHITECTURE #523): the wheel and a trackpad pinch zoom about the pointer instead of scrolling the page, two fingers pinch on a phone, and the opening view can be dragged (it was held centred). Pans and zooms move the drawn map as a picture and redraw it once at the end, so on a 4× slowed CPU a drag of the towns map does a third to a half of the work it did and a zoom-button glide under half; up close the outlines are drawn from a detailed file, and the whole state from a lighter one (towns 206KB → 153KB). `web/scripts/bench-atlas.mjs` measures it.

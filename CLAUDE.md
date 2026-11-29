@@ -349,6 +349,21 @@ replaced, or when a review finds an issue. Record dates as absolute dates. An "i
 the register is not approved work, the same rule as Director Notes: promoting one into
 TODO, ROADMAP or a milestone needs an explicit user decision.
 
+## Runbook
+
+`docs/RUNBOOK.md` is how to operate the project week to week (the Friday refresh and
+its alerts, hand downloads, publishing, check-live failures, Daniel's Law removals,
+backups) and how to restore it on a new Mac. It is a sanctioned addition alongside the
+canonical documents, approved by the user on 2026-11-29, and the one place operating
+steps live: README links to it rather than repeating them.
+
+- Why something is built a certain way still goes to `ARCHITECTURE.md`.
+- Open work still goes to `TODO.md`; recurring chores stay in its Calendar.
+
+Update it in the same change as anything it describes: a new alert, make target, hand
+download, deploy step or restore step. Its restore section claims only what has been
+rehearsed, and says plainly what has not.
+
 ## Verification
 
 Never claim that tests, builds, linting, type checking, or other verification

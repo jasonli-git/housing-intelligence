@@ -99,6 +99,13 @@ file once (#530). Its follow-ups are under Open.
      bigger bundles would slow them.
 
   The middle path stays a separate, later decision, after a page's CPU time is measured.
+- **Rehearse a restore from scratch** (docs/RUNBOOK.md, *Restoring from scratch*,
+  2026-11-29). The warehouse dump restores (`make restore-check`), but steps 6–8 have
+  not been run together on an empty machine: how the first refresh and publish behave,
+  and how long they take, when Parquet and DuckDB must be rebuilt from the R2 archive.
+  A second checkout with its own Postgres volume would do, given about 35 GB free.
+  Before it matters, the owner keeps `.env` and `~/.config/rclone/rclone.conf` in a
+  password manager; the restore depends on both.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.
@@ -248,6 +255,7 @@ Not open work: each comes round on a date. The steps live where the row says.
 | Each January | Re-read the publishers' release calendars (BLS's ends 2026-12-30, Zillow's 2026-12-17; FHFA, PEP and HUD's run to 2027); add the ACS edition's date when announced (#298) | `config/sources.yml` `release_calendar` |
 | Each autumn, from 2027 | NJDEP's newest service-line inventory submissions are not online: request them from NJDEP's Office of Record Access under OPRA (as 407131 was, answered in 7 business days), drop the workbook into `data/manual/njdep_lead_lines_opra/`, review its sheets and header, then add the request to `LeadLinesOpraAdapter` (#409) | `config/sources.yml` `njdep_lead_lines_opra` |
 | 2027-01-01 | Gemini 3.6–3.8 Flash's introductory price ends: $1.50 / $7.50 per million tokens (Flex half); update `config/evaluation.yml` the same day | — |
+| Each quarter | `make restore-check`: restore the newest warehouse backup into a scratch database and compare row counts (docs/RUNBOOK.md, Backups). Also after any change to the Postgres image | — |
 | Each quarter | Look at DCA's Construction Reporter, stopped at January 2026 while DCA overhauls it; discovery picks up the yearly summary (usually July) on its own, and a changed layout is refused (#300) | `config/sources.yml` `nj_construction` |
 | Each June and December | FCC's broadband files are downloaded by hand, so no refresh notices a new filing (#360, #372). Look for an as-of date or revision newer than the one held | County and place summaries into `data/manual/fcc_bdc/`, then `hip acquire --source fcc_bdc --vintage <as-of>_<revision>`; the two New Jersey location files (served/unserved and fiber) from the National Broadband Map into `data/manual/fcc_bdc_locations/` through a browser, since scripts get a 403 |
 | Each January | DOE's LEAD energy burden (`doe_lead`) is pinned to its 2022 data, and a newer edition would be a new OpenEI submission at a new address (#360). Look for one | If there is one, review its county file against `EnergyBurdenAdapter` before moving the URL |

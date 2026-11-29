@@ -282,6 +282,17 @@ def main() -> int:
     # site whatever happens next, a quiet week included (ARCHITECTURE #411).
     _publish_status("current" if refresh_code == 0 else "unreachable")
 
+    # The warehouse is consistent now, whatever publishing does next: copy it to iCloud
+    # Drive (`hip.backup`, 2026-11-29). Every successful week, quiet ones included, so
+    # the newest copy is never more than a week old and a dump that stopped working is
+    # heard about within the week. A failed backup is reported, not a reason to stop.
+    if _hip("backup") != 0:
+        _notify(
+            "Weekly refresh: backup failed",
+            "hip backup could not write or verify this week's copy of the warehouse. "
+            "The refresh carries on; the older copies are untouched. See the log.",
+        )
+
     # `RefreshState.completed_at` only moves when the pipeline actually ran, so comparing
     # it (not `refresh_code`) is what tells a quiet week from a real one. A quiet week
     # still republishes when the freshness page would read differently — a source out
@@ -352,7 +363,7 @@ def main() -> int:
         _notify(
             "Weekly refresh: check-live failed after deploy",
             "The site deployed, but check-live could not confirm it matches what "
-            'was built, twice, two minutes apart. See README, Publishing, "When '
+            'was built, twice, two minutes apart. See docs/RUNBOOK.md, "When '
             'check-live fails".',
             priority=_PRIORITY_URGENT,
         )
