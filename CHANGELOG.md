@@ -486,6 +486,12 @@ are not yet recorded here.
 
 ### Fixed
 
+- **The weekly refresh no longer keeps a Wikidata answer cut short** (2026-11-29). On
+  2026-11-27 the people-born-here query ran into Wikidata's 60-second limit; the service
+  appended its error after 5,230 bytes of trace, past the 4,096-byte end the check read,
+  so the cut-off file was kept and the refresh stopped at landing. The whole answer is
+  now searched, and the query reads English names directly instead of through the label
+  service: 7 seconds instead of 57, the same 12,352 rows.
 - **Four ways a publisher's changed layout could lose data silently now stop the load**
   (ARCHITECTURE #405), found by #214's tests: a Zillow month column renamed or
   reformatted, or missing from the run of months; a FRED observation without its
