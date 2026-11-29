@@ -112,11 +112,14 @@ docs/SPEC.md
 docs/ARCHITECTURE.md
 docs/ROADMAP.md
 docs/TODO.md
+docs/RUNBOOK.md
 CHANGELOG.md
 README.md
 ```
 
-Claude owns reconciliation of these canonical project documents.
+Claude owns reconciliation of these canonical project documents. `docs/RUNBOOK.md`, the
+operating and restore steps, was added on 2026-11-29; a change of yours that alters an
+operating step says so in its handoff.
 
 Codex may identify information that should eventually affect these documents, but that information belongs in the task handoff instead.
 

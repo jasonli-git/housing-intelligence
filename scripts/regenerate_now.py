@@ -165,7 +165,7 @@ def main() -> int:
         _notify(
             "Regenerate now: check-live failed after deploy",
             "The site deployed, but check-live could not confirm it matches what "
-            'was built, twice, two minutes apart. See README, Publishing, "When '
+            'was built, twice, two minutes apart. See docs/RUNBOOK.md, "When '
             'check-live fails".',
             priority=_PRIORITY_URGENT,
         )

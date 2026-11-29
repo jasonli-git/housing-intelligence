@@ -1005,6 +1005,79 @@ def regenerate_now_command() -> None:
     )
 
 
+@app.command(name="backup")
+def backup_command(
+    keep: Annotated[int, typer.Option("--keep", help="Newest dumps to keep.")] = 8,
+    monthly: Annotated[
+        int, typer.Option("--monthly", help="Months to keep the first dump of.")
+    ] = 12,
+) -> None:
+    """Dump the warehouse into iCloud Drive's backups folder: 8 weeks and 12 months.
+
+    `Settings.gate_dir`/backups, beside the refresh's steering files (`hip.backup`).
+    The weekly refresh runs this after each successful check; `make backup` runs it by
+    hand. Exits 1 if the dump fails or cannot be read back, leaving older dumps alone.
+    """
+    from hip.backup import BACKUP_DIR, BackupError, backups, dump
+
+    settings = get_settings()
+    target = settings.gate_dir / BACKUP_DIR
+    try:
+        written = dump(target, settings.database_url, keep=keep, monthly=monthly)
+    except BackupError as exc:
+        typer.secho(f"backup failed: {exc}", fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    size = written.stat().st_size / 1e6
+    kept = ", ".join(p.name for p in backups(target))
+    typer.secho(f"{written} ({size:,.0f} MB); kept: {kept}", fg=typer.colors.GREEN)
+
+
+@app.command(name="restore-check")
+def restore_check_command(
+    dump_path: Annotated[
+        Path | None,
+        typer.Argument(help="A dump to check; default the newest in the backups folder."),
+    ] = None,
+) -> None:
+    """Restore a dump into a scratch database; compare its row counts with the live one.
+
+    The drill in docs/RUNBOOK.md: proves a backup actually restores, without touching
+    the warehouse. The scratch database is dropped afterwards. Tables whose counts
+    differ are listed; rows added since the dump was taken are expected to.
+    """
+    import time
+
+    from hip.backup import BACKUP_DIR, BackupError, backups, restore_check
+
+    settings = get_settings()
+    if dump_path is None:
+        found = backups(settings.gate_dir / BACKUP_DIR)
+        if not found:
+            typer.secho(
+                "no dump in the backups folder; run `hip backup`", fg=typer.colors.RED
+            )
+            raise typer.Exit(code=1)
+        dump_path = found[-1]
+    started = time.monotonic()
+    try:
+        counts = restore_check(dump_path, settings.database_url)
+    except BackupError as exc:
+        typer.secho(f"restore check failed: {exc}", fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    differ = [c for c in counts if c.live != c.restored]
+    typer.echo(
+        f"{dump_path.name}: {len(counts)} tables, "
+        f"{sum(c.restored for c in counts):,} rows restored in "
+        f"{time.monotonic() - started:,.0f}s"
+    )
+    for c in differ:
+        typer.echo(f"  {c.table}: live {c.live:,}, restored {c.restored:,}")
+    typer.secho(
+        "every table matches" if not differ else f"{len(differ)} table(s) differ",
+        fg=typer.colors.GREEN if not differ else typer.colors.YELLOW,
+    )
+
+
 @app.command()
 def notify(
     title: Annotated[str, typer.Option("--title")],

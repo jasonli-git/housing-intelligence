@@ -2,7 +2,7 @@
 # Every target is run from the repo root. `make` on its own lists what is available.
 
 .DEFAULT_GOAL := help
-.PHONY: help check-terms check-accessibility screenshots publish-status setup setup-eval venv-fix hooks rollback data-dirs db-up db-down db-logs migrate pipeline refresh prune-raw archive-push \
+.PHONY: help backup restore-check check-terms check-accessibility screenshots publish-status setup setup-eval venv-fix hooks rollback data-dirs db-up db-down db-logs migrate pipeline refresh prune-raw archive-push \
         archive-status archive-trim publish r2-cors \
         check-dist check-live clean-dist deploy api web \
         test test-all test-py test-web lint format check-config dbt-debug eval clean
@@ -111,6 +111,12 @@ archive-status:  ## How much of data/raw/ the R2 archive holds
 
 archive-trim:  ## Show local raw files R2 holds and can go (add ARGS=--apply to delete)
 	uv run hip archive trim $(ARGS)
+
+backup:  ## Copy the warehouse to iCloud Drive's backups folder: 8 weeks and 12 months
+	uv run hip backup
+
+restore-check:  ## Restore the newest backup into a scratch database and compare row counts
+	uv run hip restore-check
 
 api:  ## Run the API on http://localhost:8000 (docs at /docs)
 	uv run uvicorn hip.api.main:app --reload --port 8000

@@ -150,126 +150,23 @@ make               # every target, with a one-line description
 If `uv run hip` fails with `No module named 'hip'`, run `make venv-fix` (`uv` marks its
 `.pth` files hidden on macOS; `make` targets are unaffected).
 
-## Keeping it current
+## Operating it
 
-`make refresh` asks every publisher whether anything moved and rebuilds only if it did.
-It exits **0** when everything is current, **3** when it completed with a source
-unreachable, and **1** when the pipeline failed — so schedule `uv run hip refresh`, not
-`make refresh`, which collapses every failure to 2. `make prune-raw` lists superseded
-downloads (`ARGS=--apply` deletes them).
+Week-to-week operation is in [docs/RUNBOOK.md](docs/RUNBOOK.md): the Friday refresh and
+what each alert means, hand downloads (Zillow monthly), readings, publishing and
+deploying, when `check-live` fails, Daniel's Law removals, backups, and restoring the
+project on a new Mac.
 
-**The raw archive in R2.** With `HIP_ARCHIVE_REMOTE` set (`.env.example`), every
-download is also copied to a private R2 bucket, and `data/raw/` is a working copy:
-`make archive-trim` lists files the bucket holds that can leave this Mac (`ARGS=--apply`
-removes them; a current file stays until it is landed in Parquet), and a stage that reads
-one fetches it back and checks its hash; `hip land --overwrite` fetches them all. `make archive-status` shows what is not yet up.
-On a new Mac, `uv run hip archive pull` copies the manifests and indexes down first.
-Setup: a private bucket (`housing-raw`), an R2 token with read and write on it alone,
-and an `[r2-raw]` section in `~/.config/rclone/rclone.conf` like the `[r2]` one.
-
-**The weekly refresh.** `scripts/scheduled_refresh.py` runs `hip refresh` and, only if
-something moved, rebuilds, deploys and runs `check-live`; it runs only from a clean
-`main`. Two `launchd` agents in `scripts/launchd/` run it on Fridays and on demand —
-installing them is a separate decision; see the comment in each `.plist`. After every
-successful check, quiet weeks included, it uploads `status.json` beside the data
-(`make publish-status`), which the site's status link reads to say when sources were last
-checked. Regenerating AI
-readings is billed, so it is gated: `hip refresh-mode ask|auto` (one file in iCloud Drive's
-`HousingPipeline` folder, which an iPhone Shortcut can also write), and
-`hip regenerate-now` asks for one outside the schedule.
-
-**Zillow is downloaded by hand, monthly: eight files.** Its terms forbid automated fetching
-(ARCHITECTURE #272). When Zillow publishes (the third Thursday of each month; the Friday
-refresh notifies when the files are behind), download from
-[zillow.com/research/data](https://www.zillow.com/research/data/) into `data/manual/`,
-keeping Zillow's file names:
-
-| Folder | Files (County, City and Zip of each) |
-|---|---|
-| `data/manual/zillow_zhvi/` | `County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` and its `City_` and `Zip_` siblings |
-| `data/manual/zillow_zori/` | `County_zori_uc_sfrcondomfr_sm_month.csv` and its `City_` and `Zip_` siblings |
-| `data/manual/zillow_zhvi_bottom/` | `County_zhvi_uc_sfrcondo_tier_0.0_0.33_sm_sa_month.csv` and its `City_` sibling (no ZIP file) |
-
-**When a source stops answering**, the refresh exits 3 and names it. Wait a day; if it
-persists or the answer changed shape, follow that source's `fallback` in
-`config/sources.yml` and record the switch in ARCHITECTURE.md. With no route, the last
-release stays, labelled historical.
+```bash
+make refresh       # ask every publisher what changed; rebuild only if something did
+make publish       # build the site and its data into dist/
+make deploy        # checks, then data -> R2, pages -> the Worker
+make backup        # copy the warehouse to iCloud Drive
+```
 
 **This README.** Its counts and versions are filled by `uv run hip readme`; the tests
 fail when one is stale, an evaluation report is unlinked, or the status line is older
 than the changelog's last change (ARCHITECTURE #420). "Latest" is written by hand.
-
-## Publishing
-
-Production is files, not a running service: `make publish` builds them and `make deploy`
-sends them.
-
-```bash
-make publish     # dist/artifacts (~19,200 files) + dist/site (~14,950 files)
-make deploy      # checks, then artifacts -> R2 (keeping what it replaces), site -> Worker
-make check-live  # the live site and data against dist/
-make clean-dist  # after check-live passes: free the ~5 GB dist/
-make rollback    # what restoring the previous build's data would do; ARGS=--yes to do it
-make r2-cors     # once per bucket: let the site's pages read the data files
-```
-
-Before anything uploads, `make deploy` runs `check-dist` (a complete tree, every list
-complete, no `localhost` links), `check-terms` (every glossary word defined),
-`check-accessibility` (104 scans) and the README screenshots. Deploy on a change to
-published content, not on every push: the R2 half is an `rclone sync`, which deletes what
-`dist/` no longer holds.
-
-**Place addresses.** Place pages live at pinned addresses such as `/nj/princeton`, listed
-in `web/lib/placeRoutes.json` and never recomputed by a build. A New Jersey town's address
-is its briefing and its full page is at `/nj/princeton/full`; a county's or ZIP code's
-address is its full page; old numeric links
-(`/regions/224`) still redirect, answered by the site's Worker from a list each build writes. A place gaining data for the first time stops the build
-until it has an address: run `cd web && npm run routes:refresh`, review and commit.
-
-**Place photos** come from Wikimedia Commons, listed in `web/lib/photos.json` with credit,
-licence and crop (public domain, CC0, CC BY or CC BY-SA only; check for faces, plates and
-house numbers). A photo whose file changed on Commons stops the publish until reviewed.
-
-### When check-live fails
-
-The weekly refresh runs `check-live` after deploying, retries once two minutes later,
-and alerts only if both fail. Then:
-
-1. Run `make check-live` again — a CDN settling usually passes now. If `dist/` is gone,
-   `make publish` first.
-2. Read what it names. A **manifest mismatch** (R2 holds another build) or a **page
-   mismatch** (the Worker upload did not finish): run `make deploy` again. A **CORS or
-   search failure**: run `make r2-cors`.
-3. If `dist/` itself is wrong, fix forward: correct the cause, then `make publish`,
-   `make deploy`, `make check-live`.
-4. If readers are seeing a broken page meanwhile, roll back both halves: `make rollback
-   ARGS=--yes`, then the pages: `wrangler rollback` from the repository root, choosing
-   the version before the last one. It refuses if a Daniel's Law removal
-   was recorded since that build; fix forward instead.
-
-### Removing an address under Daniel's Law
-
-A judge, prosecutor or police officer, or a member of their household, can ask for their
-home address to come off the property tax lookup at `privacy@jasonli.app`. The law
-allows **ten business days** from the notice (ARCHITECTURE #295).
-
-```bash
-uv run hip remove-address "12 Elm Ct" --town Montgomery --received 2026-10-02
-make publish deploy
-```
-
-The first records every parcel at the address and prints the deadline; the second drops
-them from the published files. The list is `address-removals.json` in iCloud Drive's
-`HousingPipeline` folder, outside the repository (ARCHITECTURE #296);
-`HIP_ADDRESS_REMOVALS` points elsewhere. `make publish` refuses to run if the list is
-missing or still an iCloud placeholder.
-
-**One-time hosting setup** (Cloudflare; nothing in the files is Cloudflare-specific): an
-R2 bucket with a custom domain; an R2 token with Object Read & Write on that bucket; an
-`rclone` remote named `r2` (type `s3`, provider `Cloudflare`, `no_check_bucket = true`);
-`ARTIFACT_URL` and `R2_BUCKET` set in the Makefile; and Workers Paid, for the site's
-100,000-file allowance (`wrangler.jsonc` names the Worker). Deploys are direct uploads:
-the build reads a local warehouse that is never committed.
 
 ## License
 
