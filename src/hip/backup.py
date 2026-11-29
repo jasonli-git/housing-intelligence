@@ -4,7 +4,7 @@ Everything else the site is built from survives this Mac: the code in git, every
 download in the R2 archive (#437), the steering files in iCloud Drive. The warehouse did
 not: until now its only copy was the Docker volume. `hip backup` writes a `pg_dump` of it
 (custom format, compressed, 217 MB on 2026-11-29) into `backups/` under `gate_dir`, so it
-syncs to iCloud with the files beside it, and keeps the newest `KEEP`. iCloud rather than
+syncs to iCloud with the files beside it. iCloud rather than
 R2 by the owner's choice (2026-11-29): R2 is already past its free 10 GB, and the copies
 cost nothing on the iCloud plan. The weekly refresh runs it after every successful
 check (`scripts/scheduled_refresh.py`).
@@ -17,6 +17,12 @@ After each dump the older ones are offered back to the cloud (`brctl evict`), so
 Mac holds only the newest, about 217 MB; an eviction iCloud declines, such as a file
 not yet uploaded, is left for the next week. Eight are kept, two months, about 1.7 GB of
 the owner's iCloud plan.
+
+**What is kept** (owner, 2026-11-29): the newest `KEEP` dumps, eight weeks, and the first
+dump of each of the newest `MONTHLY` months, a year, about 20 files and 4 GB. The weeks
+cover a bad refresh noticed within two months; the months, one noticed late. Restoring
+an old one means replaying every refresh since from the R2 archive, so the months are
+for a serious problem, not a routine one.
 
 A dump is written under a hidden partial name and renamed only once `pg_dump` has
 exited 0 and `pg_restore --list` has read the whole file back, so a half-written file
@@ -50,6 +56,7 @@ from sqlalchemy.engine import make_url
 CONTAINER = "hip-postgres"
 BACKUP_DIR = "backups"
 KEEP = 8
+MONTHLY = 12
 # `st_flags` bit macOS sets on a file iCloud holds only in the cloud (`SF_DATALESS`).
 DATALESS = 0x40000000
 SCRATCH_DB = "hip_restore_check"
@@ -76,9 +83,10 @@ def dump(
     *,
     today: date | None = None,
     keep: int = KEEP,
+    monthly: int = MONTHLY,
     run: Runner = subprocess.run,
 ) -> Path:
-    """Write today's dump into `target_dir`, verify it, and keep the newest `keep`."""
+    """Write today's dump into `target_dir`, verify it, and prune to the schedule."""
     user, db = _identity(database_url)
     target_dir.mkdir(parents=True, exist_ok=True)
     final = target_dir / f"{PREFIX}{(today or date.today()).isoformat()}{SUFFIX}"
@@ -111,7 +119,7 @@ def dump(
         partial.replace(final)
     finally:
         partial.unlink(missing_ok=True)
-    prune(target_dir, keep=keep)
+    prune(target_dir, keep=keep, monthly=monthly)
     for older in backups(target_dir)[:-1]:
         run(
             ["brctl", "evict", str(older)], stdout=subprocess.PIPE, stderr=subprocess.PIPE
@@ -153,10 +161,22 @@ def backups(target_dir: Path) -> list[Path]:
     return sorted(p for p in target_dir.glob(f"{PREFIX}*{SUFFIX}") if p.is_file())
 
 
-def prune(target_dir: Path, *, keep: int = KEEP) -> list[Path]:
-    """Delete all but the newest `keep` dumps; return what went."""
+def kept(dumps: list[Path], *, keep: int = KEEP, monthly: int = MONTHLY) -> set[Path]:
+    """The newest `keep`, plus the first of each of the newest `monthly` months."""
+    weekly = set(dumps[-keep:]) if keep > 0 else set()
+    first_of_month: dict[str, Path] = {}
+    for path in dumps:  # oldest first, so the first seen in a month is its first
+        month = path.name.removeprefix(PREFIX)[:7]
+        first_of_month.setdefault(month, path)
+    months = sorted(first_of_month)[-monthly:] if monthly > 0 else []
+    return weekly | {first_of_month[m] for m in months}
+
+
+def prune(target_dir: Path, *, keep: int = KEEP, monthly: int = MONTHLY) -> list[Path]:
+    """Delete every dump the schedule does not keep; return what went."""
     every = backups(target_dir)
-    gone = every[:-keep] if keep > 0 else every
+    keep_these = kept(every, keep=keep, monthly=monthly)
+    gone = [p for p in every if p not in keep_these]
     for path in gone:
         path.unlink()
     return gone

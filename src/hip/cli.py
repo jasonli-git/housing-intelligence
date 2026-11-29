@@ -1007,9 +1007,12 @@ def regenerate_now_command() -> None:
 
 @app.command(name="backup")
 def backup_command(
-    keep: Annotated[int, typer.Option("--keep", help="How many dumps to keep.")] = 8,
+    keep: Annotated[int, typer.Option("--keep", help="Newest dumps to keep.")] = 8,
+    monthly: Annotated[
+        int, typer.Option("--monthly", help="Months to keep the first dump of.")
+    ] = 12,
 ) -> None:
-    """Dump the warehouse into iCloud Drive's backups folder and keep the newest eight.
+    """Dump the warehouse into iCloud Drive's backups folder: 8 weeks and 12 months.
 
     `Settings.gate_dir`/backups, beside the refresh's steering files (`hip.backup`).
     The weekly refresh runs this after each successful check; `make backup` runs it by
@@ -1020,7 +1023,7 @@ def backup_command(
     settings = get_settings()
     target = settings.gate_dir / BACKUP_DIR
     try:
-        written = dump(target, settings.database_url, keep=keep)
+        written = dump(target, settings.database_url, keep=keep, monthly=monthly)
     except BackupError as exc:
         typer.secho(f"backup failed: {exc}", fg=typer.colors.RED)
         raise typer.Exit(code=1) from exc

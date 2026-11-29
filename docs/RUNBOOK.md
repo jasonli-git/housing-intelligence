@@ -166,12 +166,15 @@ The warehouse is the one thing that exists only on this Mac, so it is copied to 
 Drive (ARCHITECTURE #537):
 
 ```bash
-make backup         # pg_dump into iCloud Drive/HousingPipeline/backups, keeping the newest 8
+make backup         # pg_dump into iCloud Drive/HousingPipeline/backups: 8 weeks, 12 months
 make restore-check  # restore the newest into a scratch database and compare row counts
 ```
 
 The weekly refresh runs `make backup`'s command after every successful check, so the
-newest copy is at most a week old, and eight weeks are kept (about 1.7 GB of iCloud). A
+newest copy is at most a week old. It keeps the last eight weeks and the first copy of
+each of the last twelve months: about 20 files, 4 GB of iCloud. Restoring an old one
+means replaying every refresh since from the R2 archive, so the monthly ones are for a
+serious problem noticed late. A
 dump is about 217 MB and takes about 15 seconds; it is written under a hidden name and
 kept only once it reads back whole.
 

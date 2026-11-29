@@ -15,6 +15,7 @@ from hip.backup import (
     backups,
     dump,
     ensure_local,
+    kept,
     prune,
     restore_check,
 )
@@ -53,7 +54,7 @@ def test_only_the_newest_two_are_kept(tmp_path: Path) -> None:
         (tmp_path / f"hip-{day}.dump").write_bytes(b"PGDMP")
     (tmp_path / "notes.txt").write_text("not a dump")
     run, _ = fake_docker()
-    dump(tmp_path, URL, today=date(2026, 12, 4), keep=2, run=run)
+    dump(tmp_path, URL, today=date(2026, 12, 4), keep=2, monthly=0, run=run)
     assert [p.name for p in backups(tmp_path)] == [
         "hip-2026-11-27.dump",
         "hip-2026-12-04.dump",
@@ -184,3 +185,39 @@ def test_a_dump_that_never_arrives_fails_saying_so(tmp_path: Path) -> None:
             wait_s=0,
             poll_s=0,
         )
+
+
+def test_eight_weeks_and_the_first_of_twelve_months_are_kept() -> None:
+    """Owner, 2026-11-29: a year of Fridays, 2026-01-02 to 2026-12-25."""
+    start = date(2026, 1, 2).toordinal()
+    dumps = [
+        Path(f"hip-{date.fromordinal(start + 7 * i).isoformat()}.dump") for i in range(52)
+    ]
+    names = {p.name for p in kept(dumps)}
+    weekly = {p.name for p in dumps[-8:]}
+    # November's and December's first Fridays are already among the eight weeks.
+    assert len(names) == 18
+    assert weekly <= names
+    assert sorted(names - weekly) == [
+        f"hip-2026-{m:02d}-{d:02d}.dump"
+        for m, d in [
+            (1, 2),
+            (2, 6),
+            (3, 6),
+            (4, 3),
+            (5, 1),
+            (6, 5),
+            (7, 3),
+            (8, 7),
+            (9, 4),
+            (10, 2),
+        ]
+    ]
+
+
+def test_a_thirteenth_month_ages_out(tmp_path: Path) -> None:
+    for month in range(1, 13):
+        (tmp_path / f"hip-2025-{month:02d}-05.dump").write_bytes(b"PGDMP")
+    (tmp_path / "hip-2026-01-02.dump").write_bytes(b"PGDMP")
+    gone = prune(tmp_path, keep=1, monthly=12)
+    assert [p.name for p in gone] == ["hip-2025-01-05.dump"]

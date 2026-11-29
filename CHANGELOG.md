@@ -14,8 +14,8 @@ are not yet recorded here.
 ### Added
 
 - **Weekly warehouse backups and a runbook** (2026-11-29, ARCHITECTURE #537): the
-  weekly refresh copies the warehouse to iCloud Drive and keeps eight weeks, all but the
-  newest in the cloud only (`make backup`, 217 MB, 14 seconds), and `make restore-check` proves a copy restores
+  weekly refresh copies the warehouse to iCloud Drive and keeps eight weeks plus one a
+  month for a year, all but the newest in the cloud only (`make backup`, 217 MB, 14 seconds), and `make restore-check` proves a copy restores
   without touching the warehouse. `docs/RUNBOOK.md` holds the operating steps that were in
   README, what each refresh alert means, and how to restore the project on a new Mac.
 - **Where New Jersey lives, the first 3D story** (2026-11-27, ARCHITECTURE #535): the 2020 Census's 9.3 million New Jerseyans as spikes on a tilted map, one per square of ground about a mile across, with a flat view, the most crowded towns, and the finding that half the state lives on 7% of its land. The 2020 census blocks are now a cited source.
