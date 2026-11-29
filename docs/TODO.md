@@ -44,8 +44,8 @@ file once (#530). Its follow-ups are under Open.
   broadband figures (Milestone 63).
 - Open the ten story sources to Pennsylvania (Milestone 63, #532): noise, night lights,
   roads, impervious cover, footprints, heat, Overture, tree canopy, elevation, Wikidata.
-- **Before a third state: fit the site under Cloudflare's 100,000-file cap, and revisit
-  R2 writes.** (Milestone 63; ARCHITECTURE #454 and Known Limitations, re-measured
+- **Before a third state: fit the site under Cloudflare's 100,000-file cap, move the domain,
+  and revisit R2 writes.** (Milestone 63; ARCHITECTURE #454 and Known Limitations, re-measured
   2026-11-22.) The export is 71,687 files at 10 GB with two states, 72% of the Worker's
   100,000-file cap; Pennsylvania's 4,471 places are 53,652 of them, so a third state of
   its size would likely be refused at deploy. 83% of the files (59,656) are Next's RSC
@@ -64,6 +64,41 @@ file once (#530). Its follow-ups are under Open.
   follows traffic rather than being fixed, so a viral story or an aggressive crawler
   shows up on the bill; the middle path keeps the busiest pages static and free. Measure
   a page's CPU time before deciding.
+  Measured 2026-11-29 on a sample build (every 40th place, Next 16.3.5). Each page is six
+  files: the HTML, the full RSC payload `<page>.txt` that a click fetches, and four
+  segment files under `<page>/` used only for prefetch, one of them (`__next._full.txt`) a
+  byte copy of `<page>.txt`. No setting stops the segment files: `collectSegmentData` runs
+  on every prerender. `experimental.prefetchInlining` at its maximum drops one (five a
+  page, 16% fewer); `false` makes about ten. Deleting every `__next.*` file after the
+  build leaves two a page (about 23,900 files for the site, a third of today's) and the
+  sample from 373 MB to 200 MB. Clicks stay soft navigations. Median of three, at 100 ms
+  latency and 10 Mbit/s: a prefetched link 113 ms today against 339 ms stripped; an
+  unprefetched link 171 ms against 178 ms (most place links already set
+  `prefetch={false}`). The HTML alone, with no `.txt`, turns every click into a full
+  reload of about 1.8 s. Stripped pages request the missing `__next._tree.txt` of each
+  in-view prefetching link and get 404s. Stripping relies on undocumented client
+  fallback, so it needs a navigation test that fails if it stops working, and a check on
+  every Next upgrade. It buys about four more Pennsylvania-sized states, not the country
+  (~290,000 files), so the middle path stays the long-term answer.
+  **Plan (owner, 2026-11-29), four separate PRs and deploys, in order:**
+  1. Turn on Worker observability (`wrangler.jsonc` has it off), then measure request and
+     404 counts, how often the per-place data addresses are fetched from outside the
+     site, and how long the weekly R2 upload takes.
+  2. Move the domain, on its own: `housing.jasonli.app` → `housingintelligence.app`
+     (owned) and `housing-data.jasonli.app` → `data.housingintelligence.app`, still
+     public. Old addresses 301 to the new ones, kept for good. Touches canonical URLs,
+     the sitemap, link previews, `PUBLISHED_ARTIFACTS` in `web/next.config.mjs`,
+     `wrangler.jsonc` routes, the Makefile's deploy settings, README and ARCHITECTURE;
+     regenerate every share image (they print the address); file Search Console's change
+     of address. Whether to move the Bluesky handle `@housing.jasonli.app` is open.
+  3. Delete the segment files after each build, with the navigation test above.
+  4. Bundle the R2 data on the new data host, for upload time and reliability rather
+     than money (about 200,000 writes a month against 1M free). Keep old per-place data
+     addresses working only if step 1 shows outside use; otherwise redirect them to the
+     place's page. First check whether pages fetch these files in the browser, where
+     bigger bundles would slow them.
+
+  The middle path stays a separate, later decision, after a page's CPU time is measured.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.
