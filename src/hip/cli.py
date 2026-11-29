@@ -1007,9 +1007,9 @@ def regenerate_now_command() -> None:
 
 @app.command(name="backup")
 def backup_command(
-    keep: Annotated[int, typer.Option("--keep", help="How many dumps to keep.")] = 2,
+    keep: Annotated[int, typer.Option("--keep", help="How many dumps to keep.")] = 8,
 ) -> None:
-    """Dump the warehouse into iCloud Drive's backups folder and keep the newest few.
+    """Dump the warehouse into iCloud Drive's backups folder and keep the newest eight.
 
     `Settings.gate_dir`/backups, beside the refresh's steering files (`hip.backup`).
     The weekly refresh runs this after each successful check; `make backup` runs it by

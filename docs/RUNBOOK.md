@@ -166,13 +166,20 @@ The warehouse is the one thing that exists only on this Mac, so it is copied to 
 Drive (ARCHITECTURE #537):
 
 ```bash
-make backup         # pg_dump into iCloud Drive/HousingPipeline/backups, keeping the newest 2
+make backup         # pg_dump into iCloud Drive/HousingPipeline/backups, keeping the newest 8
 make restore-check  # restore the newest into a scratch database and compare row counts
 ```
 
 The weekly refresh runs `make backup`'s command after every successful check, so the
-newest copy is at most a week old. A dump is about 217 MB and takes about 15 seconds; it
-is written under a hidden name and kept only once it reads back whole. `restore-check`
+newest copy is at most a week old, and eight weeks are kept (about 1.7 GB of iCloud). A
+dump is about 217 MB and takes about 15 seconds; it is written under a hidden name and
+kept only once it reads back whole.
+
+**Cloud-only.** Leave the `backups` folder out of *Keep Downloaded* in Finder. Each
+backup then sends the older copies back to the cloud (`brctl evict`), so this Mac holds
+only the newest; the rest show in Finder with a cloud icon and their full size, using no
+disk. `restore-check` and a restore download a cloud-only copy first (`brctl download`):
+reading one directly gives Postgres an empty file. `restore-check`
 leaves the warehouse untouched: it restores into `hip_restore_check`, counts every
 table's rows against the live ones, and drops it. Run it each quarter (TODO.md
 Calendar) and after any change to the Postgres image. On 2026-11-29 it restored all
@@ -234,7 +241,7 @@ and `~/.config/rclone/rclone.conf`.
    ```
 
 3. **iCloud.** Sign in and let iCloud Drive's `HousingPipeline` folder download. In
-   Finder, choose *Download Now* on it, so `backups/hip-*.dump` and the Daniel's Law
+   Finder, choose *Download Now* on it, so the Daniel's Law
    files (`address-removals.json` once any address is removed, and its
    `.published.json` ledger) are real files, not placeholders.
 4. **Secrets.** Copy `.env` into the checkout and `rclone.conf` into
@@ -245,9 +252,11 @@ and `~/.config/rclone/rclone.conf`.
    ```bash
    ln -s ~/Library/Mobile\ Documents/com~apple~CloudDocs/HousingPipeline/backups data/backups
    ```
-6. **The warehouse.** Restore the newest dump, then confirm the schema is current:
+6. **The warehouse.** Download the newest dump from iCloud, restore it, then confirm the
+   schema is current:
 
    ```bash
+   brctl download data/backups/hip-YYYY-MM-DD.dump   # wait until Finder shows no cloud icon
    docker exec -i hip-postgres pg_restore -U hip -d hip --clean --if-exists --no-owner \
      < data/backups/hip-YYYY-MM-DD.dump
    make migrate

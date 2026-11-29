@@ -9,7 +9,15 @@ from typing import Any
 
 import pytest
 
-from hip.backup import BackupError, backups, dump, prune, restore_check
+from hip.backup import (
+    DATALESS,
+    BackupError,
+    backups,
+    dump,
+    ensure_local,
+    prune,
+    restore_check,
+)
 
 URL = "postgresql+psycopg://hip:hip@localhost:5432/hip"
 
@@ -45,7 +53,7 @@ def test_only_the_newest_two_are_kept(tmp_path: Path) -> None:
         (tmp_path / f"hip-{day}.dump").write_bytes(b"PGDMP")
     (tmp_path / "notes.txt").write_text("not a dump")
     run, _ = fake_docker()
-    dump(tmp_path, URL, today=date(2026, 12, 4), run=run)
+    dump(tmp_path, URL, today=date(2026, 12, 4), keep=2, run=run)
     assert [p.name for p in backups(tmp_path)] == [
         "hip-2026-11-27.dump",
         "hip-2026-12-04.dump",
@@ -118,3 +126,61 @@ def test_a_failed_restore_still_drops_the_scratch_database(tmp_path: Path) -> No
     with pytest.raises(BackupError, match="pg_restore failed"):
         restore_check(source, URL, run=run)
     assert commands[-1] == "drop database if exists hip_restore_check"
+
+
+def test_older_dumps_are_offered_back_to_the_cloud_and_the_newest_stays(
+    tmp_path: Path,
+) -> None:
+    for day in ("2026-11-20", "2026-11-27"):
+        (tmp_path / f"hip-{day}.dump").write_bytes(b"PGDMP")
+    run, calls = fake_docker()
+    dump(tmp_path, URL, today=date(2026, 12, 4), run=run)
+    evicted = [c[-1] for c in calls if c[:2] == ["brctl", "evict"]]
+    assert [Path(e).name for e in evicted] == [
+        "hip-2026-11-20.dump",
+        "hip-2026-11-27.dump",
+    ]
+
+
+class _Stat:
+    def __init__(self, flags: int) -> None:
+        self.st_flags = flags
+
+
+def test_a_cloud_only_dump_is_downloaded_before_it_is_read(tmp_path: Path) -> None:
+    """2026-11-29: a dataless file handed to `docker exec` as stdin read 0 bytes."""
+    states = iter([DATALESS, DATALESS, DATALESS, 0])
+    calls: list[list[str]] = []
+
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+    ensure_local(
+        tmp_path / "hip-2026-11-29.dump",
+        run=run,
+        stat=lambda _: _Stat(next(states)),  # type: ignore[arg-type,return-value]
+        poll_s=0,
+    )
+    assert calls == [["brctl", "download", str(tmp_path / "hip-2026-11-29.dump")]]
+
+
+def test_a_local_dump_is_read_as_it_is(tmp_path: Path) -> None:
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        raise AssertionError("nothing to download")
+
+    ensure_local(tmp_path / "x.dump", run=run, stat=lambda _: _Stat(0))  # type: ignore[arg-type,return-value]
+
+
+def test_a_dump_that_never_arrives_fails_saying_so(tmp_path: Path) -> None:
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+    with pytest.raises(BackupError, match="did not download"):
+        ensure_local(
+            tmp_path / "x.dump",
+            run=run,
+            stat=lambda _: _Stat(DATALESS),  # type: ignore[arg-type,return-value]
+            wait_s=0,
+            poll_s=0,
+        )

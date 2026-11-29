@@ -3,11 +3,20 @@
 Everything else the site is built from survives this Mac: the code in git, every
 download in the R2 archive (#437), the steering files in iCloud Drive. The warehouse did
 not: until now its only copy was the Docker volume. `hip backup` writes a `pg_dump` of it
-(custom format, compressed, 207 MB on 2026-11-29) into `backups/` under `gate_dir`, so it
+(custom format, compressed, 217 MB on 2026-11-29) into `backups/` under `gate_dir`, so it
 syncs to iCloud with the files beside it, and keeps the newest `KEEP`. iCloud rather than
-R2 by the owner's choice (2026-11-29): R2 is already past its free 10 GB, and two copies
+R2 by the owner's choice (2026-11-29): R2 is already past its free 10 GB, and the copies
 cost nothing on the iCloud plan. The weekly refresh runs it after every successful
 check (`scripts/scheduled_refresh.py`).
+
+**Cloud-only copies.** The owner keeps this folder out of "Keep Downloaded"
+(2026-11-29), so iCloud may hold a dump only in the cloud, a "dataless" file with its
+real name and size. Handing such a file to `docker exec` as stdin read 0 bytes, so
+`restore_check` asks iCloud for it first (`brctl download`) and waits until it is whole.
+After each dump the older ones are offered back to the cloud (`brctl evict`), so this
+Mac holds only the newest, about 217 MB; an eviction iCloud declines, such as a file
+not yet uploaded, is left for the next week. Eight are kept, two months, about 1.7 GB of
+the owner's iCloud plan.
 
 A dump is written under a hidden partial name and renamed only once `pg_dump` has
 exited 0 and `pg_restore --list` has read the whole file back, so a half-written file
@@ -28,7 +37,9 @@ server's version exactly; this Mac has none installed.
 
 from __future__ import annotations
 
+import os
 import subprocess
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -38,7 +49,9 @@ from sqlalchemy.engine import make_url
 
 CONTAINER = "hip-postgres"
 BACKUP_DIR = "backups"
-KEEP = 2
+KEEP = 8
+# `st_flags` bit macOS sets on a file iCloud holds only in the cloud (`SF_DATALESS`).
+DATALESS = 0x40000000
 SCRATCH_DB = "hip_restore_check"
 PREFIX = "hip-"
 SUFFIX = ".dump"
@@ -99,7 +112,38 @@ def dump(
     finally:
         partial.unlink(missing_ok=True)
     prune(target_dir, keep=keep)
+    for older in backups(target_dir)[:-1]:
+        run(
+            ["brctl", "evict", str(older)], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
     return final
+
+
+def ensure_local(
+    path: Path,
+    *,
+    run: Runner = subprocess.run,
+    stat: Callable[[Path], os.stat_result] = os.stat,
+    wait_s: float = 900,
+    poll_s: float = 2,
+) -> None:
+    """Bring a cloud-only iCloud file down before it is read, or fail saying so."""
+    if not getattr(stat(path), "st_flags", 0) & DATALESS:
+        return
+    asked = run(
+        ["brctl", "download", str(path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    if asked.returncode != 0:
+        raise BackupError(
+            f"iCloud would not download {path.name}: {asked.stderr.decode()}"
+        )
+    deadline = time.monotonic() + wait_s
+    while getattr(stat(path), "st_flags", 0) & DATALESS:
+        if time.monotonic() > deadline:
+            raise BackupError(
+                f"{path.name} did not download from iCloud in {wait_s:.0f}s"
+            )
+        time.sleep(poll_s)
 
 
 def backups(target_dir: Path) -> list[Path]:
@@ -149,6 +193,7 @@ def restore_check(
 ) -> list[TableCount]:
     """Restore `dump_path` into a scratch database, count its rows, and drop it."""
     user, db = _identity(database_url)
+    ensure_local(dump_path, run=run)
 
     def psql(command: str) -> None:
         done = run(

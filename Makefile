@@ -112,7 +112,7 @@ archive-status:  ## How much of data/raw/ the R2 archive holds
 archive-trim:  ## Show local raw files R2 holds and can go (add ARGS=--apply to delete)
 	uv run hip archive trim $(ARGS)
 
-backup:  ## Copy the warehouse to iCloud Drive's backups folder, keeping the newest 2
+backup:  ## Copy the warehouse to iCloud Drive's backups folder, keeping the newest 8
 	uv run hip backup
 
 restore-check:  ## Restore the newest backup into a scratch database and compare row counts
