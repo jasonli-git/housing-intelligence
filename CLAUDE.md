@@ -364,6 +364,15 @@ Update it in the same change as anything it describes: a new alert, make target,
 download, deploy step or restore step. Its restore section claims only what has been
 rehearsed, and says plainly what has not.
 
+## Product brief and design system
+
+`docs/PRODUCT.md` (the product brief: audience, purpose, constraints, principles) and,
+once a design system is set, `docs/DESIGN.md` are what Impeccable design work reads.
+Sanctioned by the user on 2026-11-29 alongside the canonical documents. `SPEC.md` still
+owns scope and wins where they differ; a change to the audience or purpose goes to the
+SPEC first, then to PRODUCT.md. Neither file records approved work: that stays in TODO
+and ROADMAP.
+
 ## Verification
 
 Never claim that tests, builds, linting, type checking, or other verification

@@ -113,6 +113,7 @@ docs/ARCHITECTURE.md
 docs/ROADMAP.md
 docs/TODO.md
 docs/RUNBOOK.md
+docs/PRODUCT.md
 CHANGELOG.md
 README.md
 ```

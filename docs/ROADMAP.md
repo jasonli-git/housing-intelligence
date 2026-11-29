@@ -26,6 +26,9 @@ Version 3 is polish and reliability, tracked in [TODO.md](TODO.md).
 
 **Version 5 was set on 2026-11-12:** a narrower platform for people who study places,
 with data shared as bulk files, then a second state. Milestones 61–65 are below.
+**On 2026-11-29 the audience changed** (SPEC v1.7): movers and buyers deciding where to
+live come first, and people who study places are served by the same pages and files. A
+home page redesign is being shaped; it is not yet a milestone.
 
 Two milestones ran out of numeric order. Milestone 9 was built before Milestone 5,
 because it corrects numbers the dashboard displays and fixing them afterwards would have
