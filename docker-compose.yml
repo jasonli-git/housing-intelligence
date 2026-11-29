@@ -39,9 +39,8 @@ services:
     restart: unless-stopped
 
 # Still declared, because that is what the default above resolves to. A bind-mount
-# path bypasses this block entirely.
-# `pgdata` is the amd64 cluster this replaced, kept until the arm64 one has run a release
-# cycle; the data moved across by pg_dump and pg_restore, not by reusing the directory.
+# path bypasses this block entirely. The amd64 cluster this replaced (`pgdata`) and its
+# dump were removed on 2026-11-29, after the arm64 one had run every refresh and deploy
+# for a month (ARCHITECTURE #421).
 volumes:
   pgdata_arm64:
-  pgdata:
