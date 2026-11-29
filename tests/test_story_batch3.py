@@ -49,6 +49,38 @@ def test_a_wikidata_answer_cut_short_is_refused(
         adapter._fetch_bytes(adapter.refs()[0], tmp_path / "m.csv")
 
 
+def test_a_wikidata_timeout_far_from_the_end_is_still_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-11-27: the appended trace ran past the 4,096 bytes once searched."""
+
+    def partial(self: SourceAdapter, ref: object, destination: Path) -> None:
+        destination.write_text(
+            "place,person,personLabel,links\nhttp://x/Q1,http://x/Q2,Wally Schirra,47\n"
+            "SPARQL-QUERY: queryStr=SELECT ...\njava.util.concurrent.TimeoutException\n"
+            + "\tat org.eclipse.jetty.util.thread.Pool.runJob(Pool.java:765)\n"
+            * 100
+        )
+
+    monkeypatch.setattr(SourceAdapter, "_fetch_bytes", partial)
+    adapter = WikidataAdapter()
+    with pytest.raises(SourceError, match="timed out"):
+        adapter._fetch_bytes(adapter.refs()[1], tmp_path / "b.csv")
+
+
+def test_a_person_named_exception_is_not_a_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def whole(self: SourceAdapter, ref: object, destination: Path) -> None:
+        destination.write_text(
+            "place,person,personLabel,links\nhttp://x/Q1,http://x/Q2,The Exception,3\n"
+        )
+
+    monkeypatch.setattr(SourceAdapter, "_fetch_bytes", whole)
+    adapter = WikidataAdapter()
+    adapter._fetch_bytes(adapter.refs()[1], tmp_path / "b.csv")
+
+
 def test_nclimgrid_pins_each_finished_year() -> None:
     refs = NClimGridAdapter().refs()
     assert refs[0].vintage == "1951"

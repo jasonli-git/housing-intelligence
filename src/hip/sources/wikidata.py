@@ -17,7 +17,11 @@ asked of its SPARQL service, each answered as one CSV:
 
 The service asks for an identifying User-Agent and stops a query at 60 seconds, so both
 step from a town to its county to the state rather than walking every chain of
-locations, and an answer cut short is refused (`_fetch_bytes`).
+locations, and an answer cut short is refused (`_fetch_bytes`). `births` reads each
+person's English label directly rather than through the label service, which had grown
+to 57 seconds by 2026-11-29 and was cut short on 2026-11-27; the direct read takes about
+7. Where there is no English label it falls back to the item's id, as the service did,
+so the rows are identical (12,352 compared on 2026-11-29).
 """
 
 from __future__ import annotations
@@ -43,7 +47,8 @@ SELECT ?place ?person ?personLabel ?links WHERE {
   ?place wdt:P774 ?fips ; wdt:P131 ?c .
   ?c wdt:P131 wd:Q1408 .
   ?person wdt:P19 ?place ; wdt:P31 wd:Q5 ; wikibase:sitelinks ?links .
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+  OPTIONAL { ?person rdfs:label ?en . FILTER(lang(?en) = "en") }
+  BIND(COALESCE(?en, STRAFTER(STR(?person), "/entity/")) AS ?personLabel)
 }""",
 }
 
@@ -84,8 +89,14 @@ class WikidataAdapter(SourceAdapter):
         has already sent 200 and some rows, and appends the Java exception to the CSV.
         Measured 2026-10-23, when walking every place's whole chain of locations to New
         Jersey did exactly that; the queries now step from town to county to state.
+
+        The whole answer is searched, not its end: on 2026-11-27 the appended trace ran to
+        5,230 bytes, past the 4,096-byte tail this once read, and a cut-off `births`
+        was kept as a release. The markers are the service's own, so a person's name
+        cannot trip them.
         """
         super()._fetch_bytes(ref, destination)
-        tail = destination.read_bytes()[-4096:]
-        if b"SPARQL-QUERY" in tail or b"Exception" in tail:
+        body = destination.read_bytes()
+        markers = (b"SPARQL-QUERY: queryStr=", b"java.util.concurrent.TimeoutException")
+        if any(marker in body for marker in markers):
             raise SourceError(f"{ref.source_id}/{ref.layer}: the query timed out")
