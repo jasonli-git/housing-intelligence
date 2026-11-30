@@ -29,28 +29,24 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 67, the home page redesign (2026-11-30)
+## Now — Milestone 67, the home page redesign, in review (2026-11-30)
 
-Branch `milestone/m67-home-redesign`, worked in its own folder
-(`../housing-intelligence-m67`) so the main checkout stays on `main` for the Friday
-refresh. Mocks the owner judged by feel are on `experiment/home-mocks` (local, not for
-merging; delete after the milestone). Audience: movers and buyers (SPEC v1.7).
+Built on `milestone/m67-home-redesign` in its own folder (`../housing-intelligence-m67`),
+so the main checkout stays on `main` for the Friday refresh. PR open for the owner's
+review; ARCHITECTURE #539–#541.
 
-- [x] Regional data: migration 0040 adds `census_region` (4) and `census_division` (9)
-  regions (#539); FRED's regional starts, new-house sales and median new-house price,
-  and FHFA's monthly division index, through the existing adapters
-- [ ] Region map: the US coverage artwork as its own band, shown by default; Northeast
-  / Midwest / South / West / All; a region's figures beside it; New Jersey and
-  Pennsylvania cards with example towns; "Open the full map". One level deep
-- [ ] First screen B: promise, search, trust line with X and Bluesky marks, the newest
-  posted story with a "New story" badge
-- [ ] Honest search: an unknown name says which two states are covered
-- [ ] Market block: the verdict sentence above it; the mixed panel's live placement
-- [ ] Budget explorer in the Menu; new metadata; dead code removed
-- [ ] Tests, docs pass, PR
+After the merge, in order:
+- [ ] `make migrate` on `main` (migration 0040), then a refresh or `hip acquire -s fred`,
+  `hip land`, `hip stage`, `hip geocode`, `hip validate`, `hip load` so the regional
+  figures load (RUNBOOK, "A merged migration")
+- [ ] Publish and deploy; check the region panel's figures on the live page
+- [ ] Delete `experiment/home-mocks` (local) and the `../housing-intelligence-m67` worktree
+- [ ] A follow-up Impeccable critique of the new home page, against the 19/36 of
+  2026-11-29
 
-Not before merge: migration 0040 runs on the served warehouse only after the PR merges,
-because `main`'s Friday refresh cannot read a database at a revision it does not know.
+Left for later, noted in passing: `app/homepage.module.css` still holds rules for the
+retired tool cards' glow and the old heading (`.heading`, `.find`, `[data-tool]`), which
+no page renders; removing them is a tidy-up of its own.
 
 ## Open
 
