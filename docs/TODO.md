@@ -29,12 +29,13 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — between milestones (2026-11-22)
+## Now — shaping the home page redesign (2026-11-29)
 
-Milestone 63, Pennsylvania, shipped and deployed on 2026-11-22 (PR #324); its record is
-in CHANGELOG and ARCHITECTURE #524–#534. `main` now publishes from the database that
-holds Pennsylvania's region ids (#533), and the first `hip land` afterwards re-reads every
-file once (#530). Its follow-ups are under Open.
+The owner chose to redesign the home page after an Impeccable critique (19/36,
+`.impeccable/critique/`), and changed the audience to movers and buyers (SPEC v1.7,
+ARCHITECTURE #538). Next: local mockups of three first-screen and three middle-block
+options to judge by feel, then a redesign proposal for approval as its own milestone.
+The product brief is `docs/PRODUCT.md`.
 
 ## Open
 
@@ -106,6 +107,10 @@ file once (#530). Its follow-ups are under Open.
   A second checkout with its own Postgres volume would do, given about 35 GB free.
   `.env` and `~/.config/rclone/rclone.conf` are saved as notes in the owner's Apple
   Passwords (2026-11-29); update them whenever a key changes.
+- **Redesign a place's full page and report for researchers** (owner, 2026-11-29; SPEC
+  v1.7). With movers and buyers now first, the full page (`/<state>/<place>/full`) and the
+  report (`/<state>/<place>/report`) could become the researcher's view: every figure,
+  its source and method, and the downloads. An idea to shape, not yet planned.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.

@@ -1,5 +1,5 @@
 # Housing Intelligence Platform Specifications
-## Product Specification v1.6
+## Product Specification v1.7
 
 ### Vision
 
@@ -217,12 +217,13 @@ This refines principle 11 for the observed figures it leaves most room to misrea
 
 ### User Experience
 
-The platform is for people who want to understand housing in a place: journalists,
-advocates, planners, housing counsellors and researchers. It does not try to be a
-home-search or home-buying tool for first-time buyers and renters; they already have
-listing sites and search engines, and the platform does not compete with them. What it
-offers that they do not is town-level data joined across sources, each figure dated and
-sourced.
+The platform is first for movers and buyers deciding where to live in New Jersey and
+Pennsylvania: what a town's homes cost and rent, what the tax bill would be, and what
+comes with the place. People who study places (journalists, advocates, planners, housing
+counsellors and researchers) are served by the same pages, sources and bulk files, but do
+not set the priorities. It is not a listings site and does not compete with one. What it
+offers that listing sites and search engines do not is town-level data joined across
+sources, each figure dated and sourced.
 
 The application should feel less like “chat with housing data” and more like a housing intelligence workspace.
 
@@ -832,3 +833,33 @@ while an API or connector would cost more as traffic grew and would need upkeep 
 new state. Sources whose terms do not allow redistribution, Zillow's among them until
 its developer program answers, are left out of the files.
 
+---
+
+### Amendments in v1.7
+
+Recorded 2026-11-29. The sections above are the current specification; this section
+says what changed and why, as the earlier amendment sections do.
+
+#### 1. The primary audience is people choosing where to live
+
+**Previous version (v1.6, amendment 1):** The platform was for journalists, advocates,
+planners, housing counsellors and researchers. Tools built for a buyer or renter shopping
+for a home were out of scope.
+
+**Current version:** The primary audience is movers and buyers deciding where to live in
+New Jersey and Pennsylvania: what a town's homes cost and rent, what the tax bill would
+be, and what comes with the place. People who study places are still served by the same
+pages, sources and bulk files, but no longer set the priorities. Tools for buyers and
+renters are in scope again, under v1.6's rule that a tool is generated from the
+warehouse so it carries to another state without hand upkeep. The platform is still not
+a listings site.
+
+**Unchanged:** Data is distributed as bulk files only (v1.6, amendment 2). The tools
+retired on 2026-11-12 (Housing help, the Cost calculator, the Affordable housing records
+page and the full decision guide) stay retired; each returns only by its own decision.
+
+**Reason:** Decided by the owner on 2026-11-29, during the home page redesign. "Should I
+live here, and what would it cost?" is a sharper promise than "data for people who study
+places", and it makes the home page and the tools easier to decide. Researchers are not
+dropped: a place's full page and report could be redesigned to serve them better
+(TODO.md).
