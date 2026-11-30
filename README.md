@@ -21,9 +21,9 @@ optional AI layer only explains figures that were already computed.
 > <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
 > broadband or visual stories.
 >
-> **Latest.** A home page for people deciding where to live (Milestone 67, in review):
-> what the site answers and where, the newest story, and a US map explored by Census
-> region with each region's prices and new homes.
+> **Latest.** A home page for people deciding where to live: what the site answers and
+> where, the newest story, and a US map explored by Census region with each region's
+> prices and new homes.
 >
 > **Next.** Pennsylvania's broadband files and visual stories, both open in
 > [TODO.md](docs/TODO.md). See [ROADMAP.md](docs/ROADMAP.md) and
