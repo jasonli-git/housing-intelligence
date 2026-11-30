@@ -6,7 +6,6 @@ import home from "./_poster/home.module.css";
 import original from "./homepage.module.css";
 import "./housing-entry.css";
 import "./state-navigation.css";
-import "./data-scale.css";
 import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
 import { RegionMap } from "@/components/RegionMap";

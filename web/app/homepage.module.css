@@ -29,7 +29,6 @@
 @media (prefers-color-scheme: dark) { .home { --glow-strength: 44%; } }
 :global(:root[data-theme="dark"]) .home { --glow-strength: 44%; }
 :global(:root[data-theme="light"]) .home { --glow-strength: 36%; }
-.home:has(:global(.home-tools-grid a):is(:hover, :focus-visible))::before,
 .home:has(:global(.home-stories-gateway):is(:hover, :focus-visible))::before { opacity: 1; }
 .home:has(:global(a[data-tool="afford"]):is(:hover, :focus-visible)) { --glow-1: var(--kind-budget); }
 .home:has(:global(a[data-tool="guide"]):is(:hover, :focus-visible)) { --glow-1: var(--kind-guide); }
@@ -44,8 +43,6 @@
 .home :global(a[data-tool="compare"]) { --tool-colour: var(--kind-zip); --tool-fill: var(--home-tool-compare); }
 .home :global(a[data-tool="help"]) { --tool-colour: var(--kind-help); --tool-fill: var(--home-tool-help); }
 .home :global(a[data-tool="atlas"]) { --tool-colour: var(--kind-state); --tool-fill: var(--home-tool-atlas); }
-.home.home :global(.home-tools-grid a:is(:hover, :focus-visible)) { border-color: var(--tool-colour); }
-.home.home :global(.home-tools-grid a:is(:hover, :focus-visible) .home-tool-text > span) { color: var(--tool-colour); }
 /* The stories: several lights at once, in the colours their charts use. */
 .home:has(:global(.home-stories-gateway):is(:hover, :focus-visible)) { --glow-1: var(--story-1); --glow-2: var(--story-2); --glow-3: var(--story-3); }
 @media (prefers-reduced-motion: reduce) { .home::before { transition: none; } }
@@ -54,8 +51,6 @@
 .heading { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 0 0 1.75rem; }
 .heading h1 { margin: 0; font: 400 clamp(42px, 5.4vw, 72px)/1.02 Georgia, serif; letter-spacing: -.045em; }
 .heading h1 em { color: var(--plate-accent); font-weight: 400; }
-.assurance { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-secondary); font: 500 13px/1.5 var(--font-text); }
-.assurance::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--plate-accent); }
 .entry { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3.5rem; padding: 3rem 0 2.75rem; }
 .find { position: relative; z-index: 2; min-width: 0; }
 .find h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -63,65 +58,9 @@
 .home :global(.home-search input) { width: 100%; min-height: 60px; border: 1px solid var(--text-muted); border-radius: 12px; box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 6%, transparent), 0 8px 24px -16px color-mix(in srgb, var(--text-primary) 30%, transparent); padding: .9rem 1rem; background: var(--surface-card); color: var(--text-primary); font: 400 18px/1.4 var(--font-text); }
 .home :global(.home-search input::placeholder) { color: var(--text-muted); }
 .home :global(.home-search input:focus-visible) { outline: 3px solid var(--plate-accent); outline-offset: 3px; }
-.home :global(.home-search-hints) { margin-top: .7rem; color: var(--text-secondary); font: 12px/1.5 var(--font-text); }
 .home :global(.home-search-shortcut) { white-space: nowrap; }
 .home :global(.home-search-shortcut kbd) { border: 1px solid var(--border); border-radius: 3px; padding: 0 .3rem; font: inherit; }
 .coverage { min-width: 0; }
-.coverageCaption { margin: .6rem 0 0; color: var(--text-secondary); font: 12px/1.5 var(--font-text); text-align: right; }
-.coverageCaption a { color: var(--text-primary) !important; font-weight: 600; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
-.coverageCaption a:hover { text-decoration-color: currentColor; }
-.map { margin-top: 0; }
-/* The map component's own note is replaced by the caption above. */
-.home :global(.coverage-home-preview .coverage-map-note) { display: none; }
-/* The plate artwork from before the redesign: stippled states that draw themselves in,
-   guide lines and travelling traces (ui-refinement.css), and New Jersey in the page's
-   accent with a pulse ringing out from it. */
-.home :global(.coverage-home-preview) { --entry-accent: var(--plate-ink); --entry-ink: var(--text-primary); --state-blue: var(--plate-accent); position: relative; border: 0; border-radius: 0; background: transparent; overflow: visible; }
-.home :global(.coverage-home-preview .coverage-map-stage) { background: transparent; }
-.home :global(.coverage-home-preview .coverage-map) { height: clamp(220px, 23vw, 310px); }
-.home :global(.coverage-home-preview .coverage-map-placeholder) { min-height: clamp(220px, 23vw, 310px); }
-.home :global(.coverage-home-preview .coverage-search-stage) { position: relative; display: flex; flex-direction: column; }
-.home :global(.coverage-home-preview [data-exploring="false"] .coverage-map-content) { min-height: 0; }
-.home :global(.coverage-home-preview .coverage-availability-glow) { pointer-events: none; }
-.home :global(.coverage-home-preview .coverage-availability-glow circle) { fill: none; stroke: var(--state-blue); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: coverage-radial 5s ease-out infinite; }
-.home :global(.coverage-home-preview .coverage-availability-glow circle:nth-child(2)) { animation-delay: -2.5s; }
-.home :global(.coverage-home-preview .coverage-availability-glow circle:last-child) { fill: var(--state-blue); stroke: none; opacity: .65; animation: none; }
-.home :global(.coverage-home-preview [data-exploring="false"] .coverage-atlas-traces path[data-available="true"]) { stroke: var(--state-blue); filter: drop-shadow(0 0 4px var(--state-blue)); }
-.home :global(.coverage-home-preview [data-exploring="true"] .coverage-availability-glow) { opacity: 0; transition: opacity 250ms ease; }
-@keyframes coverage-radial { 0% { transform: scale(.25); opacity: .65; } 90%, 100% { transform: scale(3.5); opacity: 0; } }
-.home :global(.coverage-home-preview [data-exploring="false"] :is(.coverage-region-bar, .coverage-zoom, .map-pan-controls, .coverage-map-foot, .coverage-locator)) { display: none; }
-.home :global(.coverage-home-preview .coverage-map-caption) { display: none; }
-.home :global(.coverage-home-preview .coverage-map-foot) { padding: .6rem 0; }
-.home :global(.coverage-home-preview .coverage-region-bar > span) { display: none; }
-.home :global(.coverage-home-preview .coverage-zoom) { right: .5rem; bottom: .5rem; top: auto; }
-.home :global(.coverage-home-preview .map-pan-controls) { margin-top: .5rem; }
-.home :global(.coverage-state-preview) { display: none; }
-
-.home :global(.home-tools) { padding: 2.25rem 0 2.25rem; border-top: 1px solid var(--border); }
-.home :global(.home-tools-heading) { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: 1rem; }
-.home :global(.home-tools-heading h2) { margin: 0; font: 400 28px/1.2 Georgia, serif; letter-spacing: -.025em; }
-.home :global(.home-tools-heading p) { margin: 0; color: var(--text-secondary); font: 13px/1.5 var(--font-text); }
-.home :global(.home-tools-grid) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.home :global(.home-tools-grid li) { min-width: 0; }
-.home :global(.home-tools-grid a) { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); color: var(--text-primary); text-decoration: none; transition: border-color 160ms ease; }
-.home :global(.home-tools-grid a:hover) { border-color: var(--plate-accent); }
-.home :global(.home-tools-grid a:hover .home-tool-preview img) { transform: scale(1.02); }
-.home :global(.home-tool-preview) { display: block; height: 128px; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--surface-2); }
-.home :global(.home-tool-preview img) { width: 100%; height: 100%; object-fit: cover; object-position: left top; transform-origin: left top; transition: transform 220ms ease; }
-.home :global(.home-tool-copy) { display: flex; flex-direction: column; gap: .35rem; padding: .85rem 1rem 1rem; }
-/* What a tool does is what a reader chooses by, so it is the card's only line of text.
-   The name rides on the screenshot: a small tag at rest that gives way, on hover or
-   focus, to a larger label. Without hover (phones) the tag simply stays. */
-.home :global(.home-tool-text) { color: var(--text-primary); font: 400 17px/1.35 Georgia, serif; letter-spacing: -.01em; }
-.home :global(.home-tool-text > span) { color: var(--plate-accent); font-family: var(--font-text); }
-.home :global(.home-tool-visual) { position: relative; display: block; overflow: hidden; }
-.home :global(.home-tool-tag) { position: absolute; z-index: 1; top: 10px; left: 10px; padding: .25rem .7rem; border-radius: 999px; background: var(--tool-fill); color: var(--home-tool-text); font: 600 12px/1.4 var(--font-text); box-shadow: 0 2px 8px -3px color-mix(in srgb, var(--tool-fill) 70%, transparent); transition: opacity 160ms ease; }
-.home :global(.home-tool-name) { position: absolute; z-index: 1; left: 12px; bottom: 12px; padding: .45rem 1rem; border-radius: 999px; background: var(--tool-fill); color: var(--home-tool-text); font: 600 17px/1.25 var(--font-text); letter-spacing: -.01em; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--tool-fill) 80%, transparent); opacity: 0; transform: translateY(6px); transition: opacity 180ms ease, transform 180ms ease; pointer-events: none; }
-.home :global(.home-tool-name > span) { color: inherit; }
-@media (hover: hover) {
-  .home :global(.home-tools-grid a:is(:hover, :focus-visible) .home-tool-tag) { opacity: 0; }
-  .home :global(.home-tools-grid a:is(:hover, :focus-visible) .home-tool-name) { opacity: 1; transform: none; }
-}
 .home a:focus-visible, .home summary:focus-visible { outline: 2px solid var(--plate-accent); outline-offset: 4px; }
 
 .home :global(.home-stories) { margin-bottom: 2.5rem; }
@@ -145,42 +84,23 @@
 .home.home :global(.national-strip .national-strip-head h2) { gap: .55rem; font: 400 28px/1.2 Georgia, serif; letter-spacing: -.025em; text-transform: none; }
 .home :global(.national-strip-live) { width: 8px; height: 8px; background: var(--plate-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--plate-ink) 15%, transparent); }
 .home :global(.national-strip-track) { gap: 8px; }
-.evidence { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.25rem; margin-top: 1.4rem; }
-.evidence :global(.data-scale) { margin: 0; }
-.evidence :global(.scale-definitions[open]) { flex-basis: 100%; }
-.evidence :global(.signature-flow) { display: none; }
-.evidence :global(.scale-signature) { padding: 0; margin: 0; color: var(--text-secondary); }
-.evidence :global(.scale-signature b) { color: var(--text-primary); }
 
 @media (max-width: 1000px) {
   .entry { gap: 1.5rem; }
-  .home :global(.home-tools-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .heading { padding-bottom: 1.5rem; gap: .8rem; }
   .entry { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding: 1.75rem 0 2rem; }
-  .coverageCaption { text-align: left; }
-  /* Under the search on a phone the map is a reminder of coverage, not the point (2026-11-03). */
-  .home :global(.coverage-home-preview .coverage-map), .home :global(.coverage-home-preview .coverage-map-placeholder) { height: 120px; min-height: 120px; }
   .home :global(.home-search input) { font-size: 16px; }
-  .home :global(.home-search-hints) { display: none; }
-  .home :global(.home-tools-grid) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  /* The screenshot stays on top, shorter, so its name tag has room. */
-  .home :global(.home-tool-preview) { height: 104px; }
-  .home :global(.home-tool-copy) { padding: .8rem 1rem; }
   .home :global(.home-stories-gateway) { min-height: 240px; align-items: flex-start; }
   .home :global(.home-stories-copy) { width: 100%; padding: 22px; }
   .home :global(.home-stories-gallery) { inset: auto 0 0; height: 135px; mask-image: linear-gradient(180deg, transparent, var(--text-primary) 25%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home :global(.coverage-home-preview .coverage-availability-glow circle:not(:last-child)) { animation: none; transform: scale(1); opacity: .2; }
-  .home :global(.home-tools-grid a), .home :global(.gallery-fragment), .home :global(.home-tool-preview img), .home :global(.home-tool-tag), .home :global(.home-tool-name) { transition: none; }
-  .home :global(.home-tool-name) { transform: none; }
-  .home :global(.home-tools-grid a:hover .home-tool-preview img) { transform: none; }
+  .home :global(.gallery-fragment) { transition: none; }
   .home :global(.home-stories-gateway:is(:hover, :focus-visible) .gallery-fragment) { translate: none; }
 }
 @media print {
-  .home :global(.home-tool-visual), .assurance,   .home :global(.home-tools-grid a) { display: block; }
   .home :global(.home-stories-gallery) { display: none; }
   .home :global(.home-stories-gateway) { min-height: 0; }
   .home :global(.home-stories-copy) { width: 100%; }

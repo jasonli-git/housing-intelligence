@@ -8,11 +8,10 @@
   "app/budget-explorer.css": 2,
   "app/county-cabinet.css": 6,
   "app/data-horizon.css": 39,
-  "app/data-scale.css": 4,
   "app/globals.css": 49,
   "app/guide.css": 1,
   "app/horizon-theme.css": 187,
-  "app/housing-entry.css": 32,
+  "app/housing-entry.css": 10,
   "app/housing-mosaic.css": 6,
   "app/income-pressure.css": 10,
   "app/learning-exhibits.css": 8,
@@ -23,6 +22,6 @@
   "app/state-navigation.css": 4,
   "app/tax-horizon.css": 27,
   "app/tool-refinement.css": 12,
-  "app/ui-refinement.css": 72,
+  "app/ui-refinement.css": 70,
   "components/HousingAtlas.tsx": 2
 }
