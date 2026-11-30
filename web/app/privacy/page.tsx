@@ -28,7 +28,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history legal-page">
         <header className="page-head">
           <div>

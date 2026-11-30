@@ -44,7 +44,7 @@ export default async function TaxPage() {
 
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} taxActive />
+      <Masthead taxActive />
       <main id="main-content" tabIndex={-1} className={`shell atlas-page atlas-tool quiet-county quiet-tax horizon-page ${styles.taxPage}`} data-region-level="tax">
         <header className="tool-head"><h1>Property tax lookup</h1></header>
         <header className="page-head" data-kind="tool">

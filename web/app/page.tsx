@@ -6,25 +6,34 @@ import home from "./_poster/home.module.css";
 import original from "./homepage.module.css";
 import "./housing-entry.css";
 import "./state-navigation.css";
-import "./data-scale.css";
-import { DataScale, ScaleSignature } from "@/components/DataScale";
 import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
-import { NationalCoverageMap } from "@/components/NationalCoverageMap";
+import { FeaturedStory } from "@/components/FeaturedStory";
+import { RegionMap } from "@/components/RegionMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
+import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
-import { api, nationalMortgageRate, nationalScoreSeries, regionsWithData } from "@/lib/api";
-import { dataScale } from "@/lib/dataScale";
+import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
+import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
+import { resolvePlace } from "@/lib/placeRoutes";
+import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
 import { latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
-import { propertyScale } from "@/lib/propertyScale";
 import { pageMetadata } from "@/lib/meta";
+import { BLUESKY_URL, X_URL } from "@/lib/site";
+import { LIBRARY_STORIES, storySlug } from "@/lib/storyLibrary";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Housing Intelligence — Find your place",
-  description: `A clearer picture of the place you could call home. Free housing data with sources for every figure; detailed coverage of ${coveredNames()}.`,
+  title: "What would it cost to live there? — Housing Intelligence",
+  description: `Home prices, rents, property taxes and flood risk for every town in ${coveredNames()}. Free, with the source and date of every figure.`,
   path: "/",
 });
+
+// Places to try on the region map's state cards, by state.
+const EXAMPLE_TOWNS: Record<string, { name: string; slug: string }[]> = {
+  NJ: [{ name: "Hoboken", slug: "hoboken" }, { name: "Princeton", slug: "princeton" }],
+  PA: [{ name: "Philadelphia", slug: "philadelphia" }, { name: "Pittsburgh", slug: "pittsburgh" }],
+};
 
 const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Mixed", flat: "Little changed", context: "Context" };
 const SHORT_KIND: Record<RecordType, string> = { survey: "Survey", administrative: "Records", determination: "Determination", benchmark: "Benchmark", calculated: "Calculated", modelled: "Modelled" };
@@ -75,8 +84,22 @@ function Spark({ tile }: { tile: ScoreTile }) {
 export default async function HousingLandingPage() {
   const rate = await nationalMortgageRate();
   const series = await nationalScoreSeries(rate?.metric_id);
-  const [metrics, sources, places] = await Promise.all([api.metrics(), api.sources(), regionsWithData()]);
-  const scale = dataScale(metrics, sources, places), properties = propertyScale();
+  const sources = (await api.sources())?.length ?? 0;
+  // The newest posted story as of the build; the browser moves on to a newer one (#541).
+  const posts = featurable();
+  const fallback = LIBRARY_STORIES.at(-1)!;
+  const story = featuredOn(posts, easternDate(new Date())) ?? { date: "", slug: storySlug(fallback), title: fallback.title, href: fallback.href };
+  // The region map's figures and the covered states' cards, read at build time.
+  const [regionSeries, townCounts] = await Promise.all([
+    censusRegionSeries(),
+    Promise.all(COVERED_STATES.map(async (c) => (await api.regions(`level=municipality&state=${c.code}&limit=1`))?.total ?? 0)),
+  ]);
+  const panels = regionSeries.map((r) => regionPanel(r, series.newHomeSales ?? []));
+  const covered = COVERED_STATES.map((c, i) => ({
+    code: c.code, name: c.name, path: c.path, towns: townCounts[i],
+    // Two well-known places to try; one whose page does not exist is left out.
+    examples: (EXAMPLE_TOWNS[c.code] ?? []).filter((e) => resolvePlace(c.code.toLowerCase(), e.slug) !== null).map((e) => ({ name: e.name, href: `/${c.code.toLowerCase()}/${e.slug}` })),
+  }));
 
   const tiles = scoreboard(series);
   // Prices still rising is no gift to buyers even when the rise slows, so that card reads mixed.
@@ -84,8 +107,10 @@ export default async function HousingLandingPage() {
   const toneOf = (id: string, group: ScoreTile[]) => { const tones = new Set(group.map((t) => t.tone)); const only = tones.size === 1 ? [...tones][0] : "mixed"; return id === "prices" ? "mixed" as const : only === "neutral" ? "context" as const : only === "flat" ? "flat" as const : only as "harder" | "easier" | "mixed"; };
   // Affordability's tone is its own: income rising is good news, but the card is about the share.
   const told = marketTakeaways(tiles, latestPrice(series.newHomePrice)).map((t) => { const group = tiles.filter((tile) => EVIDENCE[t.id]?.includes(tile.id)); return { id: t.id, headline: t.headline, detail: t.detail, tiles: group, tone: toneOf(t.id, t.id === "afford" ? group.filter((tile) => tile.id === "afford") : group) }; });
-  const said = (tone: string) => told.filter((t) => t.tone === tone).map((t) => t.headline);
-  const others = told.length - said("harder").length - said("easier").length;
+  // The verdict above the figures (Milestone 67): the takeaways that read harder, then
+  // easier, in the takeaways' own words.
+  const said = (tone: string) => told.filter((t) => t.tone === tone).map((t) => t.headline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase()));
+  const harder = said("harder"), easier = said("easier");
   // Every figure, under the group of the takeaway it backs; one no takeaway names joins the last.
   const groupOf = (id: string) => GROUPS.findIndex((g) => g.ids.some((story) => EVIDENCE[story]?.includes(id)));
   const order = GROUPS.flatMap((g) => g.ids.flatMap((story) => EVIDENCE[story] ?? []));
@@ -109,23 +134,36 @@ export default async function HousingLandingPage() {
   const newest = tiles.map((t) => t.trend.at(-1)?.date ?? "").sort().at(-1);
 
   return <div className={`search-first-home ${original.home}`}>
-    <Masthead affordability={{ kind: "route", active: false }} search={{ after: ".home-search" }} />
+    <Masthead search={{ after: ".home-search" }} />
     <main id="main-content" tabIndex={-1} className={`shell ${home.home}`}>
+      {/* The first screen (Milestone 67): what it answers and where, the search, why to
+          trust it, and the newest story as the proof it is worth a look. */}
       <section className={home.entry} aria-labelledby="home-find-heading">
         <div>
-          <h1 id="home-find-heading">Housing <em>Intelligence</em></h1>
-          <p className={home.assurance}>Free · No fees or ads</p>
+          <h1 id="home-find-heading">What would it cost to live there?</h1>
+          <p className={home.sub}>Home prices, rents, property taxes and flood risk for every town in {coveredNames()}. Free, and every figure shows its source.</p>
           <div className="home-search"><PlaceSearch variant="hero" /></div>
-          <div className={home.scale}><ScaleSignature stats={scale} properties={properties} /><DataScale stats={scale} properties={properties} heading="About these figures" /></div>
+          <ul className={home.trust}>
+            <li><Link href="/sources"><b>{sources}</b> public sources</Link></li>
+            <li>Every figure <b>dated</b> and sourced</li>
+            <li>No ads, accounts or tracking</li>
+            <li className={home.social}><a href={X_URL} rel="noreferrer noopener" target="_blank" aria-label="New stories on X"><XMark /></a><a href={BLUESKY_URL} rel="noreferrer noopener" target="_blank" aria-label="New stories on Bluesky"><BlueskyMark /></a></li>
+          </ul>
         </div>
-        <div className={home.map}>
-          <div className={original.map}><NationalCoverageMap preview focusedEntry /></div>
-          <p><span>A coverage map, not prices. Alaska and Hawaii not shown.</span><span>Detailed coverage: {COVERED_STATES.map((s, i) => <span key={s.code}>{i ? " · " : ""}<Link href={s.path}>{s.name} ↗</Link></span>)}</span></p>
-        </div>
+        <FeaturedStory entries={posts} initial={story} artifactUrl={artifactUrl} />
+      </section>
+
+      <section className={home.mapBand} aria-labelledby="home-map-heading">
+        <h2 id="home-map-heading" className={home.mapHeading}>Around the country</h2>
+        <div className={home.map}><RegionMap panels={panels} covered={covered} /></div>
       </section>
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
+        {(harder.length > 0 || easier.length > 0) && <p className={home.verdict}>
+          {harder.length > 0 && <><b>Harder this year:</b> {harder.join("; ")}. </>}
+          {easier.length > 0 && <><b>Easier:</b> {easier.join("; ")}.</>}
+        </p>}
         {/* MOCK (2026-11-11): the compact view by default — only the figures that moved for a
             buyer, harder beside easier, each with its latest and its change. The full table
             opens below as the expanded view. */}

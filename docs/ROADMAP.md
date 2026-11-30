@@ -27,8 +27,8 @@ Version 3 is polish and reliability, tracked in [TODO.md](TODO.md).
 **Version 5 was set on 2026-11-12:** a narrower platform for people who study places,
 with data shared as bulk files, then a second state. Milestones 61–65 are below.
 **On 2026-11-29 the audience changed** (SPEC v1.7): movers and buyers deciding where to
-live come first, and people who study places are served by the same pages and files. A
-home page redesign is being shaped; it is not yet a milestone.
+live come first, and people who study places are served by the same pages and files.
+Milestone 67 redesigns the home page for them.
 
 Two milestones ran out of numeric order. Milestone 9 was built before Milestone 5,
 because it corrects numbers the dashboard displays and fixing them afterwards would have
@@ -564,6 +564,7 @@ before it. Decision 7 (the briefing and Compare share takeaways) is already buil
 | 62 | ✅ done | **The briefing as a town's front page** — built 2026-11-13 (ARCHITECTURE #520, #521, #522), after the general, short briefing #511 asked for was mocked. A New Jersey town's address is its seven-slide briefing and its full page is at `/full`, a switch apart; counties and ZIP codes keep the full page. The deck is final: title, At a glance, prices, taxes, flood risk, the homes and the market, sources; the monthly-cost slide is gone and the commute has no slide until a distance-to-the-train figure exists. The briefing is rendered into the static export, made for phones, and opens with the state map the full page's hero gave up. `/guide` is a town search, and "Buyer's guide" is gone from the Menu, footer and home tiles. The full page states each section's conclusion beside the state's median town |
 | 66 | ✅ done | **Map performance and gestures** — built and deployed 2026-11-21 (ARCHITECTURE #523), ahead of 63 by the owner's decision. The housing map pans and zooms without re-rendering on every step, zooms with the scroll wheel and a pinch, drags at every zoom, and draws light outlines for the whole state and detailed ones up close |
 | 63 | ✅ done | **A second state: Pennsylvania** (chosen by the owner 2026-11-21; county, town and ZIP level, ranked within its own state, every source that covers it after review). Built 2026-11-21 and 22, deployed 2026-11-22: 67 counties, 2,571 towns and 1,833 ZIP codes with figures, a state page at `/states/pennsylvania` and 4,471 place addresses under `/pa/`; every ranking counts within its own state (ARCHITECTURE #524–#534). EPA's water service areas and EIA's county table place Pennsylvania's water systems and electric utilities; the ten story sources stay New Jersey's, and Pennsylvania's FCC location files wait to be handed in. The first step of Milestone 14's chain, below in *Still unscheduled* |
+| 67 | 🔄 in review | **Home page redesign** (owner, 2026-11-29 and 30; ARCHITECTURE #539–#541). The first screen says what the site answers and where, beside the newest posted story; the search says which states are covered; the market block leads with a verdict; and the US map returns as its own band, explored by Census region with each region's prices and new homes, from FRED's regional series and FHFA's division index loaded against two new region levels |
 | 64 | ⬜ planned | **Bulk downloads** (#509). A versioned bundle per state with a data dictionary. Each source's terms read first; Zillow left out until its developer program answers |
 | 65 | ⬜ planned | **County briefings** (#511). The briefing for counties, reusing their published readings |
 

@@ -29,7 +29,7 @@ export function StoryShell({ title, lede, takeaway, note, children, focus }: { t
   const { story, next } = storyAndNext(title);
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className="shell horizon-page stories-page" data-region-level="stories" data-story={story ? storySlug(story) : undefined}>
         <header className="page-head">
           {story && JERSEY.has(storySlug(story)) && <GardenStateArtwork header />}

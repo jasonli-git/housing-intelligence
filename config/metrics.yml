@@ -191,6 +191,15 @@ metrics:
     source_id: fhfa_hpi
     record_type: modelled
 
+  fhfa_hpi_division_monthly:
+    label: House price index, purchase-only, by census division
+    unit: index
+    frequency: monthly
+    direction: neutral
+    description: FHFA repeat-sales index of single-family homes with conforming mortgages for one of the Census Bureau's nine divisions, purchase-only, seasonally adjusted and nominal. The same index as the national monthly series, for a group of states. Not a dollar-valued home estimate.
+    source_id: fhfa_hpi
+    record_type: modelled
+
   mortgage_rate_30y:
     label: 30-year fixed mortgage rate
     unit: percent
@@ -287,8 +296,8 @@ metrics:
     direction: neutral
     description: >-
       New privately owned homes started in the month, all building types, at a seasonally
-      adjusted annual rate (Census Bureau, FRED HOUST, published in thousands). National
-      only.
+      adjusted annual rate (Census Bureau, FRED HOUST, published in thousands). National,
+      and for each of the four census regions since Milestone 67 (HOUSTNE and the rest).
     source_id: fred
     record_type: survey
     originator: U.S. Census Bureau
@@ -320,7 +329,8 @@ metrics:
     description: >-
       The median price of new single-family houses sold in the quarter (Census Bureau
       and HUD, FRED MSPUS), not seasonally adjusted. New homes only: the median of all
-      sales is the National Association of Realtors', which is copyrighted. National only.
+      sales is the National Association of Realtors', which is copyrighted. National, and
+      for each of the four census regions since Milestone 67 (MSPNE and the rest).
     source_id: fred
     record_type: survey
     originator: U.S. Census Bureau
@@ -336,7 +346,8 @@ metrics:
     description: >-
       New single-family houses sold in the month, at the yearly pace the month would set,
       seasonally adjusted (Census Bureau and HUD, FRED HSN1F, published in thousands).
-      National only. Existing-home sales are NAR's and copyrighted.
+      National, and for each of the four census regions since Milestone 67 (HSN1FNE and
+      the rest). Existing-home sales are NAR's and copyrighted.
     source_id: fred
     record_type: survey
     originator: U.S. Census Bureau

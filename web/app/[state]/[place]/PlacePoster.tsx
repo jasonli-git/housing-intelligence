@@ -87,7 +87,7 @@ function Prov({ kind, children }: { kind?: RecordType | null; children: ReactNod
 export async function PlacePoster({ regionId }: { regionId: number }) {
   const [region, packet, summary] = await Promise.all([api.region(regionId), api.packet(regionId, "5y"), api.summary(regionId, "5y")]);
   if (!region || !packet) return <>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className="shell">
       <h1 className="page-title">Region not found</h1>
       <p className="meta">No region {regionId}, or the API is unreachable. <Link href="/states/new-jersey">Back to New Jersey</Link>.</p>
@@ -910,7 +910,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
     let step = 0;
     const head = (title: ReactNode, question: ReactNode) => <div className={acts.actHead}><b>{++step}</b>{title}{question}</div>;
     return glossTree(<>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.compact} ${styles.plain} ${acts.page}`} suppressHydrationWarning>
         <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code)]} here={name} />
         <PosterNav links={countyLinks} />
@@ -1086,7 +1086,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
   ]).filter((act) => act.body !== null);
 
   return glossTree(<>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.compact} ${acts.page}`} suppressHydrationWarning>
       <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code), ...(county ? [{ href: regionPath(county.region_id), label: displayName(county) }] : [])]} here={name} />
       <PosterNav links={actList.map(({ id, nav }) => ({ id, label: nav }))} />

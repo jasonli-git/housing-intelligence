@@ -13,6 +13,14 @@ are not yet recorded here.
 
 ### Added
 
+- **A home page for people deciding where to live** (Milestone 67, ARCHITECTURE
+  #539–#541): it opens on "What would it cost to live there?", names the two covered
+  states, and shows the newest posted story beside the search. The US map is back as its
+  own band: pick a region (Northeast, Midwest, South, West) to see how its home prices,
+  new-home prices and new-home sales moved in a year, from the Census Bureau's regional
+  series and FHFA's nine divisions, now in the warehouse as region levels of their own.
+  The search answers a state it does not cover, the market block leads with a one-line
+  verdict, and the Budget explorer is in the Menu.
 - **Weekly warehouse backups and a runbook** (2026-11-29, ARCHITECTURE #537): the
   weekly refresh copies the warehouse to iCloud Drive and keeps eight weeks plus one a
   month for a year, all but the newest in the cloud only (`make backup`, 217 MB, 14 seconds), and `make restore-check` proves a copy restores

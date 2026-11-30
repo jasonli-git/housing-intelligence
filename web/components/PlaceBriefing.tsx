@@ -26,7 +26,7 @@ export async function PlaceBriefing({ regionId }: { regionId: number }) {
   const data = await loadPlace(regionId, newest);
   const region = await api.region(regionId);
   if (!data || !region) return <>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className="shell">
       <h1 className="page-title">Region not found</h1>
       <p className="meta">No briefing for region {regionId}, or the API is unreachable.</p>
@@ -46,7 +46,7 @@ export async function PlaceBriefing({ regionId }: { regionId: number }) {
   </div> : null;
   const slides = slidesFor(data, nj, { art, builtAt: new Date(process.env.SITE_BUILT_AT ?? Date.now()) });
   return <>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className="shell horizon-page bf-page" data-kind="guide">
       <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code), ...(county ? [{ href: regionPath(county.region_id), label: displayName(county) }] : [])]} here={name} />
       <h1 className="visually-hidden">{name} briefing</h1>

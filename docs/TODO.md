@@ -29,13 +29,24 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — shaping the home page redesign (2026-11-29)
+## Now — Milestone 67, the home page redesign, in review (2026-11-30)
 
-The owner chose to redesign the home page after an Impeccable critique (19/36,
-`.impeccable/critique/`), and changed the audience to movers and buyers (SPEC v1.7,
-ARCHITECTURE #538). Next: local mockups of three first-screen and three middle-block
-options to judge by feel, then a redesign proposal for approval as its own milestone.
-The product brief is `docs/PRODUCT.md`.
+Built on `milestone/m67-home-redesign` in its own folder (`../housing-intelligence-m67`),
+so the main checkout stays on `main` for the Friday refresh. PR open for the owner's
+review; ARCHITECTURE #539–#541.
+
+After the merge, in order:
+- [ ] `make migrate` on `main` (migration 0040), then a refresh or `hip acquire -s fred`,
+  `hip land`, `hip stage`, `hip geocode`, `hip validate`, `hip load` so the regional
+  figures load (RUNBOOK, "A merged migration")
+- [ ] Publish and deploy; check the region panel's figures on the live page
+- [ ] Delete `experiment/home-mocks` (local) and the `../housing-intelligence-m67` worktree
+- [ ] A follow-up Impeccable critique of the new home page, against the 19/36 of
+  2026-11-29
+
+Left for later, noted in passing: `app/homepage.module.css` still holds rules for the
+retired tool cards' glow and the old heading (`.heading`, `.find`, `[data-tool]`), which
+no page renders; removing them is a tidy-up of its own.
 
 ## Open
 

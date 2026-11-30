@@ -13,7 +13,15 @@ from __future__ import annotations
 from typing import Literal
 
 RegionLevel = Literal[
-    "nation", "state", "county", "municipality", "zip", "tract", "parcel"
+    "nation",
+    "census_region",
+    "census_division",
+    "state",
+    "county",
+    "municipality",
+    "zip",
+    "tract",
+    "parcel",
 ]
 
 Window = Literal["1y", "3y", "5y", "10y", "since_2019"]

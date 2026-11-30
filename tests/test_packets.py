@@ -304,6 +304,8 @@ def test_a_caveat_about_the_whole_region_has_no_scope() -> None:
         ("08540", "zip", "ZIP 08540, NJ"),
         ("New Jersey", "state", "New Jersey"),
         ("United States", "nation", "United States"),
+        ("Northeast", "census_region", "Northeast"),
+        ("Pacific", "census_division", "Pacific"),
     ],
 )
 def test_display_label(name: str, level: str, expected: str) -> None:

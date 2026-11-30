@@ -51,6 +51,9 @@ const STATE_NAMES: Record<string,string> = {
   AS:"American Samoa",GU:"Guam",MP:"Northern Mariana Islands",VI:"U.S. Virgin Islands",
 };
 
+/** Every state and territory name, keyed by postal code. Vocabulary, not coverage. */
+export const STATE_AND_TERRITORY_NAMES: Readonly<Record<string, string>> = STATE_NAMES;
+
 /** The place a peer group spans, e.g. "New Jersey" for `NJ`. */
 export function scopeName(code: string): string {
   return STATE_NAMES[code] ?? code;

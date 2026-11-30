@@ -179,3 +179,37 @@ select
     'current' as release_vintage
 from read_parquet('{{ var("parquet_dir") }}/fred/current/*.parquet')
 where series_id = 'MEHOINUSA646N' and try_cast(value as double) is not null
+
+union all
+
+-- The Census Bureau's four regions (Milestone 67): the same starts, new-house sales and
+-- median new-house price as the national rows above, under the same metric ids and
+-- units, against the census-region regions migration 0040 made. FRED names each by a
+-- suffix; the GEOID is the Census Bureau's own region code.
+select
+    'fred' as source_id,
+    case
+        when series_id like 'HOUST%' then 'housing_starts_saar'
+        when series_id like 'HSN1F%' then 'new_home_sales_saar'
+        else 'new_home_median_sale_price'
+    end as metric_id,
+    case regexp_extract(series_id, '(NE|MW|S|W)$')
+        when 'NE' then '1' when 'MW' then '2' when 'S' then '3' when 'W' then '4'
+    end as geoid,
+    'census_region' as level,
+    date as period_start,
+    case
+        when series_id like 'MSP%' then last_day(date + interval 2 month)
+        else last_day(date)
+    end as period_end,
+    try_cast(value as double) * case when series_id like 'MSP%' then 1 else 1000 end as value,
+    'census_region' as match_method,
+    series_id as release_layer,
+    'current' as release_vintage
+from read_parquet('{{ var("parquet_dir") }}/fred/current/*.parquet')
+where series_id in (
+        'HOUSTNE', 'HOUSTMW', 'HOUSTS', 'HOUSTW',
+        'HSN1FNE', 'HSN1FMW', 'HSN1FS', 'HSN1FW',
+        'MSPNE', 'MSPMW', 'MSPS', 'MSPW'
+    )
+  and try_cast(value as double) is not null

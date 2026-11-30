@@ -1,11 +1,12 @@
+import { STATE_AND_TERRITORY_NAMES } from "./names";
+
 /**
  * The states the site publishes in full, and where each one's own page is (2026-10-21,
  * ARCHITECTURE #407). The one list every page and tool reads to say what is covered,
  * which tools enumerate, and where a place's state links, so adding a state is an entry
  * here rather than a search for "New Jersey". A state's name alone (`stateName`) is
  * vocabulary, never a claim of coverage.
- */
-export type CoveredState = {
+ */export type CoveredState = {
   code: string;
   /** The state's two-digit FIPS code, its GEOID. */
   fips: string;
@@ -43,4 +44,17 @@ export function coveredState(code: string | null | undefined): CoveredState | nu
 export function stateCrumbs(code: string | null | undefined): { href: string; label: string }[] {
   const state = coveredState(code);
   return state ? [{ href: state.path, label: state.name }] : [];
+}
+
+/**
+ * A search typed as the full name of a state the site does not cover, or null (Milestone
+ * 67). "California" otherwise matched only California borough, Pennsylvania, as if that
+ * were the answer; the search says the state is not covered yet instead, above any places
+ * that share its name ("Washington" is also many New Jersey townships).
+ */
+export function uncoveredStateName(query: string): string | null {
+  const typed = query.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!typed) return null;
+  const hit = Object.entries(STATE_AND_TERRITORY_NAMES).find(([, name]) => name.toLowerCase() === typed);
+  return hit && !coveredState(hit[0]) ? hit[1] : null;
 }

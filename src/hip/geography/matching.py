@@ -26,6 +26,12 @@ from dataclasses import dataclass
 
 import duckdb
 
+# Levels whose regions are made by migration rather than staged from TIGER: the nation
+# (0004) and the Census Bureau's regions and divisions (0040, Milestone 67). None has a
+# `stg_regions` row, so an observation at one is admitted on its level alone.
+UNBOUNDED_LEVELS = ("nation", "census_region", "census_division")
+_UNBOUNDED_SQL = ", ".join(f"'{level}'" for level in UNBOUNDED_LEVELS)
+
 OBSERVATION_TABLE = "stg_metric_observation"
 REJECT_TABLE = "stg_match_reject"
 
@@ -246,8 +252,8 @@ def _append_keyed(
     not fix).
 
     Rows whose geography is not in scope are dropped by the join to `stg_regions`.
-    The `nation` level is exempt: the US region is created by migration 0004 and never
-    appears in the TIGER-derived staging table.
+    The levels in `UNBOUNDED_LEVELS` are exempt: their regions are created by
+    migrations (0004, 0040) and never appear in the TIGER-derived staging table.
     """
     for model in models:
         # A margin of error is carried where the model has one — ACS since Milestone
@@ -269,7 +275,7 @@ def _append_keyed(
                    s.value, s.source_id, s.release_layer AS layer, s.match_method,
                    s.release_vintage, {margin}
             FROM {staging_schema}.{model} s
-            WHERE s.level = 'nation'
+            WHERE s.level IN ({_UNBOUNDED_SQL})
                OR EXISTS (
                     SELECT 1 FROM stg_regions r
                     WHERE r.geoid = s.geoid AND r.level = s.level

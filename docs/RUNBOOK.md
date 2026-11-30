@@ -114,6 +114,13 @@ every list complete, no `localhost` links), `check-terms` (every glossary word d
 content, not on every push: the R2 half is an `rclone sync`, which deletes what `dist/`
 no longer holds. A deploy from any branch is production.
 
+**A merged migration.** When a merge adds a file under
+`src/hip/warehouse/migrations/versions/`, run `make migrate` on `main` before the next
+refresh. Until then the refresh still passes, but figures for the new regions are left
+out: Milestone 67's census regions and divisions (migration 0040) load only once their
+rows exist. Never migrate the served warehouse from a branch: `main`'s refresh cannot
+read a database at a revision it does not know.
+
 **Place addresses.** Place pages live at pinned addresses such as `/nj/princeton`, listed
 in `web/lib/placeRoutes.json` and never recomputed by a build. A New Jersey town's address
 is its briefing and its full page is at `/nj/princeton/full`; a county's or ZIP code's

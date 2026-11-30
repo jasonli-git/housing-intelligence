@@ -44,7 +44,7 @@ export default async function SourcesPage() {
 
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history legal-page sources-page" data-terms="off">
         <header className="page-head">
           <div>

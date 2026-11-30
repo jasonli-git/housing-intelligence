@@ -94,6 +94,10 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
     what: "FHFA’s monthly U.S. index of repeat home sales financed by Fannie Mae or Freddie Mac mortgages. Purchase-only, seasonally adjusted, not inflation-adjusted. Not a dollar price.",
     why: "National price-change context, not an estimate for an individual home.",
   },
+  fhfa_hpi_division_monthly: {
+    what: "The same FHFA monthly index for one of the Census Bureau’s nine divisions, a group of neighbouring states. Purchase-only, seasonally adjusted, not inflation-adjusted. Not a dollar price.",
+    why: "How fast prices are moving in a part of the country, beside the national pace.",
+  },
   realtor_active_listings: {
     what: "Homes listed for sale across the country in the month, as Realtor.com counts them. Not seasonally adjusted, so the home page compares a month with the same month a year earlier.",
     why: "More homes for sale gives buyers more choice and less reason to bid over asking.",
