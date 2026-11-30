@@ -48,7 +48,8 @@
   .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) { .tools { grid-template-columns: minmax(0, 1fr); } }
-.storiesCard { min-width: 0; margin-top: 88px; }
+/* A hairline above the stories, as above the map and the market (M67). */
+.storiesCard { min-width: 0; margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); }
 /* Each level of place in the colour the rest of the site assigns it, as an accent on a
    quiet card like the market cards beside it: a tinted edge, the tag and the line. */
 .place { --kind: var(--text-secondary); color: var(--text-primary) !important; background: var(--surface-1); border: 1px solid var(--border); border-top: 2px solid color-mix(in srgb, var(--kind) 70%, var(--border)); }

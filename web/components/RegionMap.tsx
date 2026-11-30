@@ -75,7 +75,7 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
               const code = String(state.id), home = regionOf(code), destination = STATE_DESTINATIONS[code];
               const inside = region === null || home === region;
               return destination
-                ? <Link key={code} href={destination} className={s.covered} data-in={inside} aria-label={`${state.name}: housing figures for every town`}><path d={state.top} pathLength="1" /></Link>
+                ? <Link key={code} href={destination} className={s.covered} data-in={inside} aria-label={`${state.name}: housing figures for every town`}><path d={state.base} pathLength="1" /></Link>
                 : <path key={code} className={s.state} data-in={inside} d={state.base} pathLength="1" aria-hidden="true" onClick={() => home && choose(home)} />;
             })}
           </g>
