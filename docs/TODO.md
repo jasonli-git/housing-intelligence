@@ -29,18 +29,16 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 67, the home page redesign, in review (2026-11-30)
+## Now — Milestone 67 merged, deploying Friday (2026-11-30)
 
-Built on `milestone/m67-home-redesign` in its own folder (`../housing-intelligence-m67`),
-so the main checkout stays on `main` for the Friday refresh. PR open for the owner's
-review; ARCHITECTURE #539–#541.
+Merged in [#340](https://github.com/jasonli-git/housing-intelligence/pull/340);
+ARCHITECTURE #539–#541. Migration 0040 ran on the warehouse on 2026-11-30 and the
+regional figures loaded (4 regions through October 2026, 9 divisions through August
+2026); the Friday refresh keeps them current. The milestone's worktree, branches and
+scratch database are removed.
 
-After the merge, in order:
-- [ ] `make migrate` on `main` (migration 0040), then a refresh or `hip acquire -s fred`,
-  `hip land`, `hip stage`, `hip geocode`, `hip validate`, `hip load` so the regional
-  figures load (RUNBOOK, "A merged migration")
-- [ ] Publish and deploy; check the region panel's figures on the live page
-- [ ] Delete `experiment/home-mocks` (local) and the `../housing-intelligence-m67` worktree
+- [ ] Deploy after the Friday refresh of 2026-12-04 (owner's choice); check the region
+  panel's figures and the featured story on the live page
 - [ ] A follow-up Impeccable critique of the new home page, against the 19/36 of
   2026-11-29
 
