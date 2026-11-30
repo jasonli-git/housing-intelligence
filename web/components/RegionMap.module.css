@@ -1,0 +1,87 @@
+/* The home page's region map (Milestone 67): the coverage artwork's look, stipple and
+   drawn outlines, with the covered states in the accent, and a figures panel beside it. */
+.wrap { --ink: var(--plate-ink, var(--text-primary)); --hi: var(--plate-accent, var(--state-blue)); display: grid; gap: 14px; width: 100%; color: var(--text-primary); }
+
+.bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.bar button { min-height: 40px; padding: 0 16px; font: 600 var(--text-small)/1 var(--font-text, inherit); color: var(--text-secondary); background: transparent; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: color .15s ease-out, border-color .15s ease-out, background-color .15s ease-out; }
+.bar button:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+.bar button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.bar button:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: clamp(16px, 3vw, 36px); align-items: start; }
+.stage { display: grid; gap: 6px; min-width: 0; }
+.map { display: block; width: 100%; height: auto; aspect-ratio: 900 / 480; overflow: hidden; }
+.view { transform-origin: 0 0; transform-box: view-box; transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+
+/* States outside the covered ones: stipple and a drawn outline. In a chosen region they
+   stay; elsewhere they step back. A click picks the state's region. */
+.state { fill: url(#region-map-stipple); stroke: color-mix(in srgb, var(--ink) 58%, transparent); stroke-width: .7; stroke-dasharray: 1; vector-effect: non-scaling-stroke; cursor: pointer; animation: draw 2.2s ease both; transition: opacity .3s ease-out, stroke .2s ease-out; }
+.state:hover { stroke: var(--ink); }
+.map pattern circle { fill: var(--ink); opacity: .22; }
+.wrap:not([data-region="all"]) .state[data-in="true"] { stroke: var(--ink); }
+.state[data-in="false"], .covered[data-in="false"] { opacity: .28; }
+.covered path { fill: color-mix(in srgb, var(--hi) 24%, transparent); stroke: var(--hi); stroke-width: 1.2; stroke-dasharray: 1; vector-effect: non-scaling-stroke; animation: draw 2.2s ease both; transition: fill .2s ease-out; }
+.covered { transition: opacity .3s ease-out; }
+.covered:is(:hover, :focus-visible) path { fill: color-mix(in srgb, var(--hi) 55%, transparent); }
+.covered:focus-visible { outline: none; }
+.covered:focus-visible path { stroke-width: 2.5; }
+
+.guides { fill: none; stroke: var(--ink); stroke-width: .7; pointer-events: none; }
+.guides path:first-child { opacity: .18; }
+.travel { stroke-dasharray: .08 .92; animation: travel 14s linear infinite; opacity: .38; }
+.wrap:not([data-region="all"]) .guides { opacity: 0; transition: opacity .3s ease-out; }
+
+.placeholder { display: grid; place-items: center; aspect-ratio: 900 / 480; color: var(--text-secondary); font-size: var(--text-small); }
+.key { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: var(--text-note); color: var(--text-secondary); text-align: center; }
+.key i { flex: none; width: 12px; height: 12px; background: color-mix(in srgb, var(--hi) 24%, transparent); border: 1px solid var(--hi); border-radius: 2px; }
+
+/* The panel: the region's figures, each dated and sourced. */
+.panel { display: grid; gap: 14px; min-width: 0; padding: 18px 20px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; }
+.panel h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.panel h4 { margin: 0 0 6px; font-size: var(--text-small); font-weight: 700; color: var(--text-secondary); }
+.intro { margin: -6px 0 0; font-size: var(--text-small); color: var(--text-secondary); }
+.block { display: grid; }
+.prices { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.prices li { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-small); }
+.prices b { font-variant-numeric: tabular-nums; }
+.cite { margin: 4px 0 0; font-size: var(--text-note); color: var(--text-secondary); }
+.cite a { color: inherit; }
+.figures { display: grid; gap: 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--border); }
+.figures dt { font-size: var(--text-small); color: var(--text-secondary); }
+.figures dd { margin: 0; }
+.figures dd:first-of-type { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.figures dd b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.figures dd span { font-size: var(--text-small); color: var(--text-secondary); }
+.cards { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.card a { color: inherit; }
+.card > a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; }
+.card > a span { font-size: var(--text-small); color: var(--hi); }
+.card > a:is(:hover, :focus-visible) b { text-decoration: underline; }
+.card p { margin: 2px 0 0; font-size: var(--text-small); color: var(--text-secondary); }
+.later { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--text-small); color: var(--text-secondary); }
+.overview { display: grid; margin: 0; padding: 0; list-style: none; }
+.overview li + li { border-top: 1px solid var(--border); }
+.overview button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 44px; padding: 10px 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.overview b { font-size: 16px; }
+.overview span { grid-column: 1; font-size: var(--text-small); color: var(--text-secondary); }
+.overview i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; color: var(--text-secondary); transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.overview button:is(:hover, :focus-visible) b { text-decoration: underline; }
+.overview button:is(:hover, :focus-visible) i { transform: translateX(3px); color: var(--text-primary); }
+.more { justify-self: start; font-size: var(--text-small); font-weight: 600; color: var(--text-primary); }
+
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes travel { from { stroke-dashoffset: 1; } to { stroke-dashoffset: -1; } }
+
+@media (max-width: 860px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+}
+/* One row of five on a phone. */
+@media (max-width: 520px) {
+  .bar { flex-wrap: nowrap; gap: 4px; }
+  .bar button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view, .state, .covered, .covered path, .bar button, .overview i { transition: none; }
+  .state, .covered path, .travel { animation: none; }
+}

@@ -9,12 +9,14 @@ import "./state-navigation.css";
 import "./data-scale.css";
 import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
-import { NationalCoverageMap } from "@/components/NationalCoverageMap";
+import { RegionMap } from "@/components/RegionMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
-import { api, artifactUrl, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
+import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
 import { featuredStory } from "@/lib/featuredStory";
+import { resolvePlace } from "@/lib/placeRoutes";
+import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
 import { latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
 import { pageMetadata } from "@/lib/meta";
@@ -26,6 +28,12 @@ export const metadata: Metadata = pageMetadata({
   description: `Home prices, rents, property taxes and flood risk for every town in ${coveredNames()}. Free, with the source and date of every figure.`,
   path: "/",
 });
+
+// Places to try on the region map's state cards, by state.
+const EXAMPLE_TOWNS: Record<string, { name: string; slug: string }[]> = {
+  NJ: [{ name: "Hoboken", slug: "hoboken" }, { name: "Princeton", slug: "princeton" }],
+  PA: [{ name: "Philadelphia", slug: "philadelphia" }, { name: "Pittsburgh", slug: "pittsburgh" }],
+};
 
 const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Mixed", flat: "Little changed", context: "Context" };
 const SHORT_KIND: Record<RecordType, string> = { survey: "Survey", administrative: "Records", determination: "Determination", benchmark: "Benchmark", calculated: "Calculated", modelled: "Modelled" };
@@ -78,6 +86,17 @@ export default async function HousingLandingPage() {
   const series = await nationalScoreSeries(rate?.metric_id);
   const sources = (await api.sources())?.length ?? 0;
   const story = featuredStory(new Date().toISOString().slice(0, 10));
+  // The region map's figures and the covered states' cards, read at build time.
+  const [regionSeries, townCounts] = await Promise.all([
+    censusRegionSeries(),
+    Promise.all(COVERED_STATES.map(async (c) => (await api.regions(`level=municipality&state=${c.code}&limit=1`))?.total ?? 0)),
+  ]);
+  const panels = regionSeries.map((r) => regionPanel(r, series.newHomeSales ?? []));
+  const covered = COVERED_STATES.map((c, i) => ({
+    code: c.code, name: c.name, path: c.path, towns: townCounts[i],
+    // Two well-known places to try; one whose page does not exist is left out.
+    examples: (EXAMPLE_TOWNS[c.code] ?? []).filter((e) => resolvePlace(c.code.toLowerCase(), e.slug) !== null).map((e) => ({ name: e.name, href: `/${c.code.toLowerCase()}/${e.slug}` })),
+  }));
 
   const tiles = scoreboard(series);
   // Prices still rising is no gift to buyers even when the rise slows, so that card reads mixed.
@@ -136,11 +155,9 @@ export default async function HousingLandingPage() {
         </Link>
       </section>
 
-      <section className={home.mapBand} aria-label="Where the site covers">
-        <div className={home.map}>
-          <div className={original.map}><NationalCoverageMap preview focusedEntry /></div>
-          <p><span>A coverage map, not prices. Alaska and Hawaii not shown.</span></p>
-        </div>
+      <section className={home.mapBand} aria-labelledby="home-map-heading">
+        <h2 id="home-map-heading" className={home.mapHeading}>Around the country</h2>
+        <div className={home.map}><RegionMap panels={panels} covered={covered} /></div>
       </section>
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>

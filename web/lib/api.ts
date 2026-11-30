@@ -858,6 +858,29 @@ function nationalRateSeries(metricId: string): Promise<Observation[] | null> {
   return series;
 }
 
+/**
+ * The Census Bureau's four regions, each with its divisions' monthly price index and its
+ * new-home series, for the home page's region map (Milestone 67). Read from the
+ * census-region and census-division regions migration 0040 added; a warehouse without
+ * them returns an empty list and the map shows no figures.
+ */
+export async function censusRegionSeries(): Promise<import("./regionFigures").RegionSeries[]> {
+  const [regions, divisions] = await Promise.all([
+    api.regions("level=census_region&limit=10"),
+    api.regions("level=census_division&limit=20"),
+  ]);
+  const read = async (id: number, metric: string) => ((await api.observations(id, metric))?.observations ?? []).filter((o) => o.value !== null).map((o) => ({ value: o.value as number, period_start: o.period_start }));
+  const FRED_SUFFIX: Record<string, string> = { "1": "NE", "2": "MW", "3": "S", "4": "W" };
+  return Promise.all((regions?.items ?? []).map(async (region) => ({
+    name: region.name,
+    fred: FRED_SUFFIX[region.geoid] ?? "",
+    divisions: await Promise.all((divisions?.items ?? []).filter((d) => d.parent_id === region.region_id).map(async (d) => ({ name: d.name, hpi: await read(d.region_id, "fhfa_hpi_division_monthly") }))),
+    starts: await read(region.region_id, "housing_starts_saar"),
+    sales: await read(region.region_id, "new_home_sales_saar"),
+    price: await read(region.region_id, "new_home_median_sale_price"),
+  })));
+}
+
 /** The home page's national scoreboard (Milestone 57): every series it reads, cached. */
 export async function nationalScoreSeries(rateMetricId?: string): Promise<ScoreSeries> {
   const read = async (id: string) => (await nationalRateSeries(id)) ?? [];
