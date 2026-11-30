@@ -108,11 +108,13 @@ export function PlacePicker({
         }}
         onKeyDown={onKeyDown}
       />
-      {showing && uncovered && <div className="search-results search-empty search-coverage" role="status" onMouseDown={(event) => event.preventDefault()}>
-        {uncovered} isn&apos;t covered yet. <CoveredLinks />
-      </div>}
-      {showing && results.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" className="search-results" aria-label="Places">
+      {/* One dropdown (2026-11-30): an uncovered state's notice heads the list of places
+          sharing its name, rather than a second panel the list was drawn over. */}
+      {showing && (uncovered || results.length > 0) && <div className="search-results" onMouseDown={(event) => event.preventDefault()}>
+        {uncovered && <p className="search-coverage" role="status">{uncovered} isn&apos;t covered yet. <CoveredLinks /></p>}
+        {uncovered && results.length > 0 && <p className="search-group" id={`${id}-group`}>Places named {uncovered} in {coveredNames()}</p>}
+        {results.length > 0 && (
+        <ul id={`${id}-list`} role="listbox" className="search-list" aria-label={uncovered ? `Places named ${uncovered}` : "Places"}>
           {results.map((entry, index) => (
             <li
               key={entry.id}
@@ -131,7 +133,8 @@ export function PlacePicker({
             </li>
           ))}
         </ul>
-      )}
+        )}
+      </div>}
       {showing && results.length === 0 && !uncovered && <div className="search-results search-empty" role="status" onMouseDown={(event) => event.preventDefault()}>
         {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks /></> : "Loading places…"}
       </div>}
