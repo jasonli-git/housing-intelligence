@@ -805,6 +805,11 @@ export const publicApiUrl = API_URL;
 
 export { formatValue, formatChange } from "./format";
 
+/** The Census Bureau's regions and divisions (Milestone 67, ARCHITECTURE #539): regions
+ *  that carry figures for the home page's map but are not places, so they get no page,
+ *  address or search entry. */
+export const CENSUS_AREA_LEVELS: ReadonlySet<string> = new Set(["census_region", "census_division"]);
+
 /**
  * Every region that carries at least one observation, for `generateStaticParams`.
  *
@@ -834,7 +839,7 @@ export async function regionsWithData(): Promise<Region[]> {
       );
     }
     all.push(...page.items);
-    if (all.length >= page.total || page.items.length === 0) return all;
+    if (all.length >= page.total || page.items.length === 0) return all.filter((r) => !CENSUS_AREA_LEVELS.has(r.level));
   }
 }
 

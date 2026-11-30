@@ -15,7 +15,8 @@ for (let offset = 0; ; offset += 1000) {
   if (!page.items.length) throw new Error("Incomplete region enumeration");
 }
 // States and the nation have pages of their own (`/states/...`, `/`), not place addresses.
-const local = regions.filter(r => r.level !== "state" && r.level !== "nation");
+// Census regions and divisions (Milestone 67) carry figures but are not places.
+const local = regions.filter(r => !["state", "nation", "census_region", "census_division"].includes(r.level));
 const pinned = JSON.parse(await readFile(registry, "utf8"));
 for (const r of local) {
   const old = pinned[r.region_id];
