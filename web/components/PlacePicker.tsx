@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useId, useMemo, useState } from "react";
 
 import { matchEntries, shownNames, type SearchEntry } from "@/lib/search";
+import { COVERED_STATES, coveredNames, uncoveredStateName } from "@/lib/states";
 
 /**
  * A combobox over a list of places: type, arrow through the matches, Enter or a click to
@@ -50,6 +51,7 @@ export function PlacePicker({
 
   const results = entries ? matchEntries(entries, query) : [];
   const showing = open && query.trim().length > 0;
+  const uncovered = uncoveredStateName(query);
 
   function pick(entry: SearchEntry) {
     setOpen(false);
@@ -106,6 +108,9 @@ export function PlacePicker({
         }}
         onKeyDown={onKeyDown}
       />
+      {showing && uncovered && <div className="search-results search-empty search-coverage" role="status" onMouseDown={(event) => event.preventDefault()}>
+        {uncovered} isn&apos;t covered yet. <CoveredLinks />
+      </div>}
       {showing && results.length > 0 && (
         <ul id={`${id}-list`} role="listbox" className="search-results" aria-label="Places">
           {results.map((entry, index) => (
@@ -127,9 +132,14 @@ export function PlacePicker({
           ))}
         </ul>
       )}
-      {showing && results.length === 0 && <div className="search-results search-empty" role="status">
-        {failed ? "Search is unavailable right now." : entries ? "No place by that name." : "Loading places…"}
+      {showing && results.length === 0 && !uncovered && <div className="search-results search-empty" role="status" onMouseDown={(event) => event.preventDefault()}>
+        {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks /></> : "Loading places…"}
       </div>}
     </div>
   );
+}
+
+/** The covered states, as links: what an empty or uncovered search can still offer. */
+function CoveredLinks() {
+  return <>Covered so far: {COVERED_STATES.map((s, i) => <span key={s.code}>{i ? " · " : ""}<a href={s.path}>{s.name}</a></span>)}.</>;
 }

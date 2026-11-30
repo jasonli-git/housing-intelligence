@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import { AffordRedirect } from "@/components/AffordRedirect";
 import { Crumbs, Kind } from "@/components/Crumbs";
-import { Masthead } from "@/components/Masthead";
 import { affordData } from "@/lib/affordData";
 import "../tool-pages.css";
 import "../horizon-theme.css";

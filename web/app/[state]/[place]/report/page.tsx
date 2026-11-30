@@ -134,7 +134,7 @@ export default async function ReportPage({ params }: { params: Promise<{ state: 
   if (!packet) {
     return (
       <>
-        <Masthead affordability={{ kind: "route" }} />
+        <Masthead />
         <main id="main-content" tabIndex={-1} className={`shell report ${layout.report}`}>
           <h1 className="page-title">No report</h1>
           <p className="meta">
@@ -190,7 +190,7 @@ export default async function ReportPage({ params }: { params: Promise<{ state: 
 
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className={`shell report ${layout.report}`}>
       <header className="page-head" data-kind="report">
         <div>

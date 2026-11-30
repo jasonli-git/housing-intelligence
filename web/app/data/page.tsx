@@ -60,7 +60,7 @@ export default async function DataPage() {
     .map((s) => ({ name: s.name, publisher: s.publisher, at: s.acquired_at!.slice(0, 10), next: s.expected?.[0] ? `${s.expected[0].covers}, due ${s.expected[0].day}` : null }));
 
   return <>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className="shell">
       <Crumbs trail={[{ href: "/", label: "Home" }]} here="How the data is built" />
       {catalog ? <>

@@ -157,7 +157,7 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
   const head = (title: React.ReactNode, question: React.ReactNode) => <div className={acts.actHead}><b>{++step}</b>{title}{question}</div>;
 
   return glossTree(<>
-    <Masthead affordability={{ kind: "route" }} />
+    <Masthead />
     <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.plain} ${state.page} ${acts.page}`}>
       <Crumbs trail={[{ href: "/", label: "Home" }]} here={covered.name} />
       <PosterNav links={links} />

@@ -1480,7 +1480,6 @@ select,
   button,
   .button,
   .bar-afford,
-  .bar-mode,
   .seg button,
   .ranks tr{
     transition:
@@ -1545,28 +1544,6 @@ select,
   text-decoration: none;
 }
 
-.bar-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 36px;
-  padding: 0.35rem 0.45rem 0.35rem 0.7rem;
-  border: 0;
-  border-radius: 999px;
-  color: var(--text-secondary);
-  background: color-mix(in srgb, var(--surface-1) 82%, var(--surface-card));
-  font: 600 var(--text-small)/1 var(--font-display);
-  white-space: nowrap;
-  cursor: pointer;
-  text-decoration: none;
-}
-.bar-mode-track { position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: 999px; background: var(--tick); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); transition: background 180ms ease; }
-.bar-mode-track > span { position: absolute; width: 16px; height: 16px; top: 2px; left: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 28%); transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
-.bar-mode[aria-checked="true"] { color: var(--text-primary); }
-.bar-mode[aria-checked="true"] .bar-mode-track { background: var(--series-2); }
-.bar-mode[aria-checked="true"] .bar-mode-track > span { transform: translateX(14px); }
-.bar-mode[aria-disabled="true"] { cursor: not-allowed; opacity: 0.4; color: var(--text-muted); }
-.bar-mode[aria-disabled="true"] .bar-mode-track { background: color-mix(in srgb, var(--tick) 72%, var(--surface-1)); box-shadow: none; }
 
 /* Static export cannot vary its HTML by query string. The head script marks an
    affordability URL before first paint, so the state workspace never flashes while
@@ -3140,10 +3117,7 @@ html[data-housing-mode="afford"] .nj-head ~ .nj-source-notes {
 }
 
 @media (max-width: 480px) {
-  .bar-mode > span:first-child { width: 1rem; overflow: hidden; font-size: 0; white-space: nowrap; }
-  .bar-mode > span:first-child::before { content: "$"; font: 700 13px/1 var(--font-mono); color: var(--series-2); }
-  .bar-mode { padding-inline: 0.35rem; }
-
+      
   .page-title {
     font-size: clamp(38px, 12vw, 48px);
   }

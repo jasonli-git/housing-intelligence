@@ -4,7 +4,6 @@ import { HoverMenu } from "@/components/HoverMenu";
 import { BarSearchReveal } from "@/components/BarSearchReveal";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { AffordabilityControl } from "@/components/HousingModeToggle";
 import { LicenceLine } from "@/components/LicenceLine";
 
 
@@ -21,10 +20,8 @@ export function Masthead({
   compareActive = false,
   atlasActive = false,
   taxActive = false,
-  affordability,
   search = true,
 }: {
-  affordability: AffordabilityControl;
   /** On the property-tax lookup itself, whose link the bar marks as the current page. */
   taxActive?: boolean;
   atlasActive?: boolean;
@@ -43,8 +40,11 @@ export function Masthead({
   const current = (on: boolean) => (on ? "page" as const : undefined);
   // MOCK (2026-11-11): the Menu as a grouped panel.
   const item = (href: string, name: string, on = false) => <Link className="bar-link bar-menu-item" href={href} aria-current={current(on)}><b>{name}</b></Link>;
+  // The Budget explorer, a mode of the housing map, joins the Menu in Milestone 67 for the
+  // buyers the home page now speaks to (SPEC v1.7).
   const toolLinks = <>
     <span className="bar-menu-group">Tools</span>
+    {item("/atlas?budget=1", "Budget explorer")}
     {item("/tax", "Property tax lookup", taxActive)}
   </>;
   const menuMain = <>

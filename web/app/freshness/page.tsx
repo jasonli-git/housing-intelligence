@@ -43,7 +43,7 @@ export default async function FreshnessPage() {
   if (!report) {
     return (
       <>
-        <Masthead affordability={{ kind: "route" }} />
+        <Masthead />
         <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history">
           <h1 className="page-title">How current is each source</h1>
           <p className="meta">
@@ -59,7 +59,7 @@ export default async function FreshnessPage() {
 
   return (
     <>
-      <Masthead affordability={{ kind: "route" }} />
+      <Masthead />
       <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history horizon-page" data-region-level="data">
         <header className="page-head" data-kind="data">
           <div>
