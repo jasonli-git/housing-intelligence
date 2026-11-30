@@ -47,7 +47,8 @@ where level = 'State'
 
 union all
 
--- Monthly national purchase-only series. Do not admit Census divisions, quarterly
+-- Monthly national purchase-only series. Do not admit Census divisions (they are the
+-- next block, a metric of their own), quarterly
 -- observations, unadjusted indexes or refinance-inclusive flavors into this series.
 select
     'fhfa_hpi' as source_id,
@@ -63,6 +64,35 @@ select
 from read_parquet('{{ var("parquet_dir") }}/fhfa_hpi/current/master.parquet')
 where level = 'USA or Census Division'
   and place_id = 'USA'
+  and frequency = 'monthly'
+  and hpi_flavor = 'purchase-only'
+  and index_sa is not null
+
+union all
+
+-- The same monthly purchase-only index for each of the Census Bureau's nine divisions
+-- (Milestone 67), for the home page's region map, against the census-division regions
+-- migration 0040 made. A metric of its own rather than `fhfa_hpi_us_monthly`, whose
+-- name and description say national. FHFA keys a division by an abbreviation; the
+-- GEOID is the Census Bureau's division code.
+select
+    'fhfa_hpi' as source_id,
+    'fhfa_hpi_division_monthly' as metric_id,
+    case place_id
+        when 'DV_NE' then '1' when 'DV_MA' then '2' when 'DV_ENC' then '3'
+        when 'DV_WNC' then '4' when 'DV_SA' then '5' when 'DV_ESC' then '6'
+        when 'DV_WSC' then '7' when 'DV_MT' then '8' when 'DV_PAC' then '9'
+    end as geoid,
+    'census_division' as level,
+    make_date(yr, period, 1) as period_start,
+    (make_date(yr, period, 1) + interval 1 month - interval 1 day)::date as period_end,
+    index_sa::double as value,
+    'census_division' as match_method,
+    'master' as release_layer,
+    'current' as release_vintage
+from read_parquet('{{ var("parquet_dir") }}/fhfa_hpi/current/master.parquet')
+where level = 'USA or Census Division'
+  and place_id in ('DV_NE', 'DV_MA', 'DV_ENC', 'DV_WNC', 'DV_SA', 'DV_ESC', 'DV_WSC', 'DV_MT', 'DV_PAC')
   and frequency = 'monthly'
   and hpi_flavor = 'purchase-only'
   and index_sa is not null

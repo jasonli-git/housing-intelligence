@@ -66,6 +66,15 @@ SERIES: dict[str, tuple[str, str | None]] = {
     "RRVRUSQ156N": ("RRVRUSQ156N", None),
     "RHORUSQ156N": ("RHORUSQ156N", None),
     "DRSFRMACBS": ("DRSFRMACBS", None),
+    # The same three Census series for each of its four regions (Milestone 67,
+    # 2026-11-30), for the home page's region map: starts and new houses sold, monthly
+    # at an annual rate in thousands, and the median new-house price, quarterly. The
+    # suffix is the region: NE Northeast, MW Midwest, S South, W West.
+    **{
+        f"{series}{region}": (f"{series}{region}", None)
+        for series in ("HOUST", "HSN1F", "MSP")
+        for region in ("NE", "MW", "S", "W")
+    },
 }
 
 

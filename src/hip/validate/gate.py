@@ -19,7 +19,7 @@ from pathlib import Path
 
 import duckdb
 
-from hip.geography.matching import OBSERVATION_TABLE, REJECT_TABLE
+from hip.geography.matching import OBSERVATION_TABLE, REJECT_TABLE, UNBOUNDED_LEVELS
 
 # A home value index below this is a data error, not a cheap house. Deliberately wide:
 # the gate is here to catch a file whose shape changed, not to second-guess Zillow.
@@ -55,6 +55,8 @@ VALUE_BOUNDS = {
     "permits_total_units": (0.0, 1_000_000.0),
     "fhfa_hpi": (1.0, 10_000.0),
     "fhfa_hpi_us_monthly": (1.0, 10_000.0),
+    # The nine divisions ran 95 to 609 from 1991 to 2026.
+    "fhfa_hpi_division_monthly": (1.0, 10_000.0),
     "mortgage_rate_30y": (0.5, 25.0),
     "mortgage_rate_30y_weekly": (0.5, 25.0),
     # Milestone 57's national scoreboard. Listings ran 0.4 to 1.4 million 2016-2026;
@@ -63,13 +65,15 @@ VALUE_BOUNDS = {
     "realtor_price_reduced_listings": (0.0, 5_000_000.0),
     "realtor_price_reduced_share": (0.0, 100.0),
     "cpi_rent_primary_residence": (10.0, 2_000.0),
-    "housing_starts_saar": (100_000.0, 5_000_000.0),
+    # Bounds hold the four census regions too (Milestone 67): the Northeast's starts
+    # fell to 36,000 a year and its new-house sales to 12,000; measured 2026-11-30.
+    "housing_starts_saar": (10_000.0, 5_000_000.0),
     "new_home_months_supply": (0.5, 30.0),
     # $17,000 in 1963 to about $440,000 at its peak.
     "new_home_median_sale_price": (10_000.0, 2_000_000.0),
     # The 2026-11-05 additions. New-home sales ran 270,000 to 1.4 million a year since
     # 1963; the rates are percents, not fractions as the ACS's are.
-    "new_home_sales_saar": (50_000.0, 5_000_000.0),
+    "new_home_sales_saar": (5_000.0, 5_000_000.0),
     "us_median_hh_income": (5_000.0, 500_000.0),
     "hvs_rental_vacancy_rate": (0.0, 100.0),
     "hvs_homeownership_rate": (0.0, 100.0),
@@ -201,13 +205,14 @@ def run_checks(
         )
     )
 
+    unbounded = ", ".join(f"'{level}'" for level in UNBOUNDED_LEVELS)
     orphans = int(
         con.execute(
             f"""
             SELECT count(*) FROM {OBSERVATION_TABLE} o
-            -- The US region is created by migration 0004, not by the TIGER-derived
-            -- staging table, so a national observation has no stg_regions row.
-            WHERE o.level <> 'nation'
+            -- The nation, census regions and divisions are created by migrations, not
+            -- by the TIGER-derived staging table, so they have no stg_regions row.
+            WHERE o.level NOT IN ({unbounded})
               AND NOT EXISTS (
                 SELECT 1 FROM {regions_table} r
                 WHERE r.geoid = o.geoid AND r.level = o.level

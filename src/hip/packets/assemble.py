@@ -252,7 +252,8 @@ def display_label(name: str, level: str, state_code: str) -> str:
     The packet carries the label so every consumer — report, dashboard, any future
     model — names a place the same way instead of each inventing its own rule.
     """
-    if level == "nation" or level == "state":
+    # The nation, census regions and divisions (Milestone 67) and states need no state.
+    if level in ("nation", "census_region", "census_division", "state"):
         return name
     if level == "county" and not name.lower().endswith("county"):
         name = f"{name} County"

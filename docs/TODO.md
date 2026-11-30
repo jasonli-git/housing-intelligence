@@ -29,13 +29,28 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — shaping the home page redesign (2026-11-29)
+## Now — Milestone 67, the home page redesign (2026-11-30)
 
-The owner chose to redesign the home page after an Impeccable critique (19/36,
-`.impeccable/critique/`), and changed the audience to movers and buyers (SPEC v1.7,
-ARCHITECTURE #538). Next: local mockups of three first-screen and three middle-block
-options to judge by feel, then a redesign proposal for approval as its own milestone.
-The product brief is `docs/PRODUCT.md`.
+Branch `milestone/m67-home-redesign`, worked in its own folder
+(`../housing-intelligence-m67`) so the main checkout stays on `main` for the Friday
+refresh. Mocks the owner judged by feel are on `experiment/home-mocks` (local, not for
+merging; delete after the milestone). Audience: movers and buyers (SPEC v1.7).
+
+- [x] Regional data: migration 0040 adds `census_region` (4) and `census_division` (9)
+  regions (#539); FRED's regional starts, new-house sales and median new-house price,
+  and FHFA's monthly division index, through the existing adapters
+- [ ] Region map: the US coverage artwork as its own band, shown by default; Northeast
+  / Midwest / South / West / All; a region's figures beside it; New Jersey and
+  Pennsylvania cards with example towns; "Open the full map". One level deep
+- [ ] First screen B: promise, search, trust line with X and Bluesky marks, the newest
+  posted story with a "New story" badge
+- [ ] Honest search: an unknown name says which two states are covered
+- [ ] Market block: the verdict sentence above it; the mixed panel's live placement
+- [ ] Budget explorer in the Menu; new metadata; dead code removed
+- [ ] Tests, docs pass, PR
+
+Not before merge: migration 0040 runs on the served warehouse only after the PR merges,
+because `main`'s Friday refresh cannot read a database at a revision it does not know.
 
 ## Open
 
