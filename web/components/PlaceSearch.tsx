@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 
 import { PlacePicker } from "@/components/PlacePicker";
 import { entryPath, type SearchEntry } from "@/lib/search";
-import { coveredNames } from "@/lib/states";
+import { COVERED_STATES } from "@/lib/states";
 
 /**
  * Find a county, municipality or ZIP code by name (Milestone 17), in the shared bar since
@@ -50,7 +50,7 @@ export function PlaceSearch({
       onFocus={load}
       onPick={(entry) => router.push(entryPath(entry))}
       label="Search by state, town, county or ZIP code"
-      placeholder={variant === "hero" ? `Town, county or ZIP in ${coveredNames("or")}` : "Town, county or ZIP"}
+      placeholder={variant === "hero" ? `Town, county or ZIP in ${COVERED_STATES.map((state) => state.code).join(" or ")}` : "Town, county or ZIP"}
       name={variant === "hero" ? "home-place-query" : "place-query"}
     />
   );

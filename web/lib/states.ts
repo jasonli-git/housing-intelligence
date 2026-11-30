@@ -28,11 +28,10 @@ export const COVERED_STATES: ReadonlyArray<CoveredState> = [
  * a home map for several states is a design of its own, not yet made. */
 export const PRIMARY_STATE: CoveredState = COVERED_STATES[0];
 
-/** The covered states' names as a reader lists them: "A", "A and B", "A, B and C"; or
-    "A or B" where either one will do, as in the home search's placeholder. */
-export function coveredNames(joiner: "and" | "or" = "and"): string {
+/** The covered states' names as a reader lists them: "A", "A and B", "A, B and C". */
+export function coveredNames(): string {
   const names = COVERED_STATES.map((state) => state.name);
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${joiner} ${names.at(-1)}`;
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /** The covered state with this postal code, or null. */

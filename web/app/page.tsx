@@ -8,19 +8,20 @@ import "./housing-entry.css";
 import "./state-navigation.css";
 import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
+import { FeaturedStory } from "@/components/FeaturedStory";
 import { RegionMap } from "@/components/RegionMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
-import { featuredStory } from "@/lib/featuredStory";
+import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
 import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
 import { latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
 import { pageMetadata } from "@/lib/meta";
 import { BLUESKY_URL, X_URL } from "@/lib/site";
-import { storySlug } from "@/lib/storyLibrary";
+import { LIBRARY_STORIES, storySlug } from "@/lib/storyLibrary";
 
 export const metadata: Metadata = pageMetadata({
   title: "What would it cost to live there? — Housing Intelligence",
@@ -84,7 +85,10 @@ export default async function HousingLandingPage() {
   const rate = await nationalMortgageRate();
   const series = await nationalScoreSeries(rate?.metric_id);
   const sources = (await api.sources())?.length ?? 0;
-  const story = featuredStory(new Date().toISOString().slice(0, 10));
+  // The newest posted story as of the build; the browser moves on to a newer one (#541).
+  const posts = featurable();
+  const fallback = LIBRARY_STORIES.at(-1)!;
+  const story = featuredOn(posts, easternDate(new Date())) ?? { date: "", slug: storySlug(fallback), title: fallback.title, href: fallback.href };
   // The region map's figures and the covered states' cards, read at build time.
   const [regionSeries, townCounts] = await Promise.all([
     censusRegionSeries(),
@@ -146,12 +150,7 @@ export default async function HousingLandingPage() {
             <li className={home.social}><a href={X_URL} rel="noreferrer noopener" target="_blank" aria-label="New stories on X"><XMark /></a><a href={BLUESKY_URL} rel="noreferrer noopener" target="_blank" aria-label="New stories on Bluesky"><BlueskyMark /></a></li>
           </ul>
         </div>
-        <Link className={home.feature} href={story.href} prefetch={false} aria-label={`New story: ${story.title}`}>
-          {/* The story's own share image: the chart as it was posted, title included. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${artifactUrl}/screenshots/share/${storySlug(story)}-4x5.jpg`} alt="" width={1080} height={1350} />
-          <span className={home.badge}>New story</span>
-        </Link>
+        <FeaturedStory entries={posts} initial={story} artifactUrl={artifactUrl} />
       </section>
 
       <section className={home.mapBand} aria-labelledby="home-map-heading">
