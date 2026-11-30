@@ -626,6 +626,12 @@ body > main { flex: 1 0 auto; width: 100%; }
 .result-name { color: var(--text-primary); }
 .result-detail { font-size: var(--text-note); color: var(--text-muted); white-space: nowrap; }
 .search-results .search-empty { color: var(--text-muted); cursor: default; }
+/* The dropdown's list and notes (2026-11-30): an uncovered state's notice heads it, and
+   an empty search's message has the rows' padding. */
+.search-results .search-list { margin: 0; padding: 0; list-style: none; }
+.search-results .search-coverage, .search-results.search-empty { margin: 0; padding: 0.5rem 0.7rem; font-size: var(--text-small); color: var(--text-secondary); white-space: normal; }
+.search-results .search-coverage { border-bottom: 1px solid var(--border); }
+.search-results .search-group { margin: 0; padding: 0.4rem 0.7rem 0.1rem; font-size: var(--text-note); color: var(--text-muted); }
 
 /* Since the year you moved here (Milestone 17): a year picker and one line per trend,
    above the charts it reads from. */
