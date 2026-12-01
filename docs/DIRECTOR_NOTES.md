@@ -1330,3 +1330,45 @@ one on Fridays.
 - The holiday weeks stay free: 2026-12-25, 2026-12-28, 2027-01-01 and 2027-01-04.
 - At this pace the reviewed stories run out after 2026-12-11. Which stories are reviewed
   next, and whether to slow down if reviews fall behind, is undecided.
+
+## Tooling worth trying
+
+**Status:** Exploratory (owner, 2026-12-01)
+
+These came out of a review of Claude Code plugins and open-source database tools. The
+approved items went to TODO, under "Checks and agent guardrails". Nothing below is
+approved, and some may not be worth adopting.
+
+**Database and SQL**
+
+- **SQLFluff with the dbt templater**, to make the SQL consistent across the 91 dbt
+  models and the validation gate. Its first run would likely flag many existing issues.
+- **dbt-utils or dbt-expectations**, for broader dbt tests. Today there is one `unique`
+  test, and range checks use a hand-written macro.
+- **dbt-project-evaluator**, to flag structural problems in the dbt models.
+- **tbls**, to generate the warehouse schema docs from the live database and check them
+  for drift. That could replace or supplement ARCHITECTURE's hand-written "Warehouse
+  Schema" section.
+- **`pg_stat_statements`**, only if loads slow down as more states are added.
+- **Harlequin**, a terminal SQL tool for the owner's own querying of DuckDB and Postgres.
+
+**Claude Code**
+
+- **A read-only Postgres MCP server**, such as Postgres MCP Pro in restricted mode, using
+  the read-only role from TODO.
+- **Project skills for recurring workflows:** `new-source` (adapter through runbook
+  entry) and `new-migration` (revision, `alembic check`, then a trial on a scratch
+  database). Others could follow, such as the Friday refresh and check-live triage.
+- **Plugins:** `pyright-lsp` and `typescript-lsp` for code navigation, `duckdb-skills`
+  for querying the Parquet files, and `context7` for current library docs.
+- **The dataink `visualization-review` skill**, already available, for a chart-quality
+  pass over the stories.
+
+**Considered and probably not**
+
+- Great Expectations or Soda, which would duplicate the validation gate (ARCHITECTURE
+  #15); pgBackRest; SQLMesh.
+- `superpowers`, `feature-dev` and similar workflow plugins, which would compete with
+  `project-architect`.
+
+Do not implement yet.
