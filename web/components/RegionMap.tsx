@@ -6,7 +6,7 @@ import Link from "next/link";
 import s from "./RegionMap.module.css";
 import { unpack, type PackedOutline } from "@/lib/mapdata";
 import type { Outline } from "@/lib/globe";
-import { COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, type CoverageRegion, type CoverageViewport } from "@/lib/coverageMap";
+import { COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, stateLabels, type CoverageRegion, type CoverageViewport } from "@/lib/coverageMap";
 import { DIVISION_PRICE_SOURCE, type RegionPanel } from "@/lib/regionFigures";
 
 export type CoveredCard = { code: string; name: string; path: string; towns: number; examples: { name: string; href: string }[] };
@@ -55,6 +55,7 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
   }, []);
 
   const drawing = useMemo(() => coverageScene(outlines), [outlines]);
+  const labels = useMemo(() => stateLabels(outlines), [outlines]);
   const views = useMemo(() => Object.fromEntries(REGIONS.map((r) => [r, regionViewport(outlines, r)])) as Record<CoverageRegion, CoverageViewport | null>, [outlines]);
   const viewport = (region && views[region]) || COVERAGE_HOME;
   const panel = region ? panels.find((p) => p.name === region) : undefined;
@@ -78,10 +79,13 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
                 ? <Link key={code} href={destination} className={s.covered} data-in={inside} aria-label={`${state.name}: housing figures for every town`}><path d={state.base} pathLength="1" /></Link>
                 : <path key={code} className={s.state} data-in={inside} d={state.base} pathLength="1" aria-hidden="true" onClick={() => home && choose(home)} />;
             })}
+            {/* A zoomed region names its states; the whole country is left unlabelled. */}
+            {region && <g className={s.labels} aria-hidden="true" style={{ fontSize: `${11 / viewport.scale}px` }}>
+              {labels.filter((l) => regionOf(l.code) === region).map((l) => <text key={l.code} x={l.x} y={l.y}>{l.code}</text>)}
+            </g>}
           </g>
           <g className={s.guides} aria-hidden="true">
             <path d="M38 393H862M86 44V425M814 44V425" />
-            <path className={s.travel} pathLength="1" d="M45 295C180 60 375 55 530 188S740 325 855 138" />
           </g>
         </svg> : <div className={s.placeholder}><p>{failed ? "The map didn't load. The regions' figures are still here." : "Loading the map…"}</p></div>}
         <p className={s.key}><i aria-hidden="true" />Filled: figures for every town. Others: regional figures only. Alaska and Hawaii not shown.</p>

@@ -28,7 +28,8 @@
 
 .guides { fill: none; stroke: var(--ink); stroke-width: .7; pointer-events: none; }
 .guides path:first-child { opacity: .18; }
-.travel { stroke-dasharray: .08 .92; animation: travel 14s linear infinite; opacity: .38; }
+/* State codes in a zoomed region, sized against the zoom so they print at one size. */
+.labels { pointer-events: none; text-anchor: middle; dominant-baseline: central; font-weight: 600; letter-spacing: .02em; fill: var(--ink); opacity: .7; paint-order: stroke; stroke: var(--paper); stroke-width: .25em; stroke-linejoin: round; }
 .wrap:not([data-region="all"]) .guides { opacity: 0; transition: opacity .3s ease-out; }
 
 .placeholder { display: grid; place-items: center; aspect-ratio: 900 / 480; color: var(--text-secondary); font-size: var(--text-small); }
@@ -70,7 +71,6 @@
 .more { justify-self: start; font-size: var(--text-small); font-weight: 600; color: var(--text-primary); }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes travel { from { stroke-dashoffset: 1; } to { stroke-dashoffset: -1; } }
 
 @media (max-width: 860px) {
   .body { grid-template-columns: minmax(0, 1fr); }
@@ -83,5 +83,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .view, .state, .covered, .covered path, .bar button, .overview i { transition: none; }
-  .state, .covered path, .travel { animation: none; }
+  .state, .covered path { animation: none; }
 }

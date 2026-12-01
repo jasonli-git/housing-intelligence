@@ -47,6 +47,8 @@
 .place svg { display: block; width: 100%; height: 30px; margin-top: 4px; }
 .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .head > span { font-size: var(--text-small); color: var(--text-secondary); }
+/* On a phone the caption goes under the heading, not beside it, so the heading keeps one line. */
+@media (max-width: 520px) { .head { flex-direction: column; align-items: flex-start; gap: 0; } }
 @media (max-width: 860px) {
   .entry, .places { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the story is a row, a small image beside its label and title, so it does
@@ -62,6 +64,10 @@
 @media (max-width: 520px) { .tools { grid-template-columns: minmax(0, 1fr); } }
 /* A hairline above the stories, as above the map and the market (M67). */
 .storiesCard { min-width: 0; margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); }
+/* The stories card ends the page: no margin of its own and a short padding under it, since
+   the footer brings its own space (about 230px of it stacked up before, critique 2026-11-30). */
+.storiesCard.storiesCard :global(.home-stories) { margin-bottom: 0; }
+.home:global(.shell) { padding-bottom: 24px; }
 /* Each level of place in the colour the rest of the site assigns it, as an accent on a
    quiet card like the market cards beside it: a tinted edge, the tag and the line. */
 .place { --kind: var(--text-secondary); color: var(--text-primary) !important; background: var(--surface-1); border: 1px solid var(--border); border-top: 2px solid color-mix(in srgb, var(--kind) 70%, var(--border)); }
