@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LIBRARY_STORIES } from "@/lib/storyLibrary";
-import { FollowLine } from "./SocialIcons";
 import { ThemedShot } from "./ThemedShot";
 
+// The X and Bluesky marks are in the first screen's trust list, so not repeated here
+// (critique 2026-11-30).
 export function HomeStories() {
   return <section className="home-stories" aria-labelledby="home-stories-heading">
     <Link className="home-stories-gateway" href="/stories" prefetch={false}>
@@ -18,6 +19,5 @@ export function HomeStories() {
         <ThemedShot name="stories/the-flood-claims-calendar" width={1440} height={900} className="gallery-fragment gallery-calendar" />
       </div>
     </Link>
-    <FollowLine />
   </section>;
 }

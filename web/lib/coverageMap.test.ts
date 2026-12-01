@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundCoverage, COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, zoomCoverage } from "./coverageMap";
+import { boundCoverage, COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, stateLabels, zoomCoverage } from "./coverageMap";
 import type { Outline } from "./globe";
 
 const box = (id: string, lon: number, lat: number): Outline => ({ id, name: id, rings: [[lon, lat, lon + 1, lat, lon + 1, lat + 1, lon, lat + 1, lon, lat]] });
@@ -56,5 +56,21 @@ describe("national coverage locator", () => {
     expect(regionViewport(outlines, "South")).toBeNull();
     expect(regionViewport([box("AK", -150, 60)], "West")).toBeNull();
     expect(regionViewport(outlines, "West")).toEqual(regionViewport(outlines.filter((o) => o.id !== "AK"), "West"));
+  });
+
+  it("labels each contiguous state inside its own drawn outline, and none outside the lower 48", () => {
+    const outlines = [box("NJ", -75, 40), box("PA", -78, 40), box("AK", -150, 60)];
+    const labels = stateLabels(outlines);
+    expect(labels.map((l) => l.code)).toEqual(["NJ", "PA"]);
+    const scene = coverageScene(outlines)!;
+    for (const label of labels) {
+      // The label sits between the outline's projected corners.
+      const d = scene.states.find((s) => s.id === label.code)!.base;
+      const nums = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+      const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
+      expect(label.x).toBeGreaterThan(Math.min(...xs)); expect(label.x).toBeLessThan(Math.max(...xs));
+      expect(label.y).toBeGreaterThan(Math.min(...ys)); expect(label.y).toBeLessThan(Math.max(...ys));
+    }
+    expect(stateLabels([])).toEqual([]);
   });
 });

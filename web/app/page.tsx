@@ -29,9 +29,11 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-// Places to try on the region map's state cards, by state.
+// Places to try on the region map's state cards, by state. New Jersey's were Hoboken and
+// Princeton, two of its costliest; these are where more of its buyers look (critique
+// 2026-11-30).
 const EXAMPLE_TOWNS: Record<string, { name: string; slug: string }[]> = {
-  NJ: [{ name: "Hoboken", slug: "hoboken" }, { name: "Princeton", slug: "princeton" }],
+  NJ: [{ name: "Toms River", slug: "toms-river" }, { name: "Vineland", slug: "vineland" }],
   PA: [{ name: "Philadelphia", slug: "philadelphia" }, { name: "Pittsburgh", slug: "pittsburgh" }],
 };
 

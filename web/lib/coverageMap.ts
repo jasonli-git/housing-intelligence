@@ -40,6 +40,35 @@ export function regionViewport(outlines: Outline[], region: CoverageRegion): Cov
   return boundCoverage({ scale, x: 450 - scale * (left + right) / 2, y: 240 - scale * (top + bottom) / 2 });
 }
 
+/**
+ * Where to print each contiguous state's postal code on the coverage map: the centroid of
+ * its largest ring as drawn, so a state of islands or a peninsula is labelled on its main
+ * body. For the region map's zoomed views (critique 2026-11-30).
+ */
+export function stateLabels(outlines: Outline[]): { code: string; x: number; y: number }[] {
+  const drawing = coverageScene(outlines);
+  if (!drawing) return [];
+  return outlines.filter((o) => !["AK", "HI", "PR"].includes(String(o.id))).flatMap((o) => {
+    let best: { area: number; x: number; y: number } | null = null;
+    for (const ring of o.rings) {
+      const pts: (readonly number[])[] = [];
+      for (let i = 0; i < ring.length; i += 2) {
+        const point = rotate(drawing.perspective.camera, [ring[i], ring[i + 1]]);
+        if (point[2] > 0) pts.push(screen(drawing.perspective, point, 0));
+      }
+      let area = 0, cx = 0, cy = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+        const cross = x0 * y1 - x1 * y0;
+        area += cross; cx += (x0 + x1) * cross; cy += (y0 + y1) * cross;
+      }
+      if (Math.abs(area) < 1e-9) continue;
+      if (!best || Math.abs(area) > best.area) best = { area: Math.abs(area), x: cx / (3 * area), y: cy / (3 * area) };
+    }
+    return best ? [{ code: String(o.id), x: best.x, y: best.y }] : [];
+  });
+}
+
 /** Keep the original frame reachable, with room to center coastal states. */
 export function boundCoverage(viewport: CoverageViewport): CoverageViewport {
   const scale = Math.max(1, Math.min(5, viewport.scale));
