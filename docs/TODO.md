@@ -373,6 +373,36 @@ Not open work: each comes round on a date. The steps live where the row says.
 
 ### Publication
 
+### Checks and agent guardrails (owner, 2026-12-01)
+
+Nothing outside this Mac checks a change before it reaches `main`: there is no CI,
+and the tests, lint and type checks run only when an agent or the owner runs them. The
+ideas from the same review that were not approved as work are in DIRECTOR_NOTES.md,
+"Tooling worth trying".
+
+- [ ] **CI on GitHub Actions for every pull request.** `make lint`, `make test` (the
+      fast tests; `make test-all` stays local), `npm run typecheck` and `npm test` in
+      `web/`, `dbt parse`, and `alembic check` (below) against a PostGIS service
+      container pinned to the same image digest as `docker-compose.yml`. The first run
+      will fail on the module-boundary test (Correctness and data integrity) until that
+      is fixed. Making it a required check on `main` is a repository setting for the
+      owner to decide.
+- [ ] **`alembic check` for drift between `models.py` and the migrations.** 41
+      migrations and nothing tests that the models still match them. A make target
+      that upgrades a scratch database to head and runs `alembic check`, used by CI and
+      before any milestone that touches the schema. No new dependency.
+- [ ] **Claude Code hooks for files that must not be hand-edited**, in a checked-in
+      `.claude/settings.json`. Refuse edits to `docs/STORIES.md` (generated from
+      `web/lib/storyRegister.ts`) and to migrations already applied to the warehouse
+      (0001–0040, and each new one once it runs). Optionally run ruff format on each
+      edited Python file, which the pre-commit hook otherwise catches only at commit.
+      Codex does not read these hooks; CI and the register test still cover its work.
+- [ ] **A read-only warehouse role for agents.** Agents query Postgres through
+      `docker exec` as the owner role, which can write and drop. Add a read-only role
+      for looking things up and use it by default. Trim the one-off permission rules
+      that have collected in `.claude/settings.local.json` (about 17 KB) at the same
+      time.
+
 ### Documentation upkeep
 
 ### Housekeeping
