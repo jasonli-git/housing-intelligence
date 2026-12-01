@@ -92,7 +92,7 @@ export function regionPanel(series: RegionSeries, nationSales: readonly Reading[
     const pair = overYear(rows);
     figures.push({ id, label, value: show(now.value), change: pair ? signedPercent(pair.now.value, pair.then.value) : null, period: period(now.period_start), source: { name: "Census", href: FRED(series) } });
   };
-  add("price", "Median new-home price", series.price, dollars, quarterLabel, `MSP${series.fred}`);
+  add("price", "Newly built homes, median price", series.price, dollars, quarterLabel, `MSP${series.fred}`);
   const threeMonths = (d: string) => `3 months to ${monthLabel(d)}`;
   add("sales", "New homes sold", threeMonthMean(series.sales), (n) => `${compact(n)}/yr`, threeMonths, `HSN1F${series.fred}`);
   add("starts", "New homes started", threeMonthMean(series.starts), (n) => `${compact(n)}/yr`, threeMonths, `HOUST${series.fred}`);
