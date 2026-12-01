@@ -91,7 +91,7 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
         {panel ? <>
           <h3>{panel.name}</h3>
           {panel.prices.length > 0 && <div className={s.block}>
-            <h4>Home prices, a year on</h4>
+            <h4>Existing homes, price change in a year</h4>
             <ul className={s.prices}>{panel.prices.map((d) => <li key={d.name}><span>{d.name}</span><b>{d.change}</b></li>)}</ul>
             <p className={s.cite}>Same homes resold, {panel.prices[0].period} · <a href={DIVISION_PRICE_SOURCE.href} target="_blank" rel="noreferrer noopener">{DIVISION_PRICE_SOURCE.name}</a></p>
           </div>}
