@@ -15,6 +15,9 @@ import { isRestricted, licenceLine } from "@/lib/sources";
  * find-in-page. It names the restricted sources from `GET /sources`, so a new one is
  * covered without anyone editing this, and printing opens it (globals.css): the terms
  * still travel with a printout.
+ *
+ * A phone's bar shows "Non-commercial" so the Menu fits beside it on one row; a screen
+ * reader still hears the full label (2026-12-01).
  */
 export async function LicenceLine() {
   const sources = await api.sources();
@@ -25,7 +28,7 @@ export async function LicenceLine() {
     <div className="licence">
       <details className="licence-box">
         <summary className="disclose">
-          <strong className="licence-label">Not for commercial use</strong>
+          <strong className="licence-label"><span className="licence-long">Not for commercial use</span><span className="licence-short" aria-hidden="true">Non-commercial</span></strong>
           <span className="disclose-hint">
             <span className="when-closed">Details</span>
             <span className="when-open">Hide</span>

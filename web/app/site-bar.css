@@ -86,6 +86,7 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
 .bar .licence-box > summary::-webkit-details-marker { display: none; }
 .bar .licence-label { font-weight: 600; }
 .bar .licence .disclose-hint { display: none; }
+.licence-short { display: none; }
 .bar .licence-text {
   position: absolute; top: calc(100% + 0.5rem); left: 50%; transform: translateX(-50%); z-index: 100;
   width: min(26rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: 0.8rem 0.9rem;
@@ -100,20 +101,24 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
   .bar-desktop-tools { display: none; }
   .bar-menu-main { display: contents; }
 }
-/* Phones: brand, terms and theme on the first row; search and Menu on the second. */
+/* Phones: brand, terms, Menu and theme on the first row; the search, when shown, on the
+   second. Menu had a row of its own on the home page, about 100px of sticky bar
+   (critique 2026-11-30); the terms shorten to "Non-commercial" to make room for it. */
 @media (max-width: 760px) {
   .bar-inner {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "trail licence theme" "search search menu"; gap: 0.45rem 0.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "trail licence menu theme" "search search search search"; gap: 0.45rem 0.5rem;
   }
-  .bar-inner:not(:has(.place-search)) { grid-template-areas: "trail licence theme" "menu menu menu"; }
+  .bar-inner:not(:has(.place-search)), .bar-inner:has(.bar-search-reveal:not([data-shown])) { grid-template-areas: "trail licence menu theme"; }
+  .bar .licence-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bar .licence-short { display: inline; }
   .bar-trail { grid-area: trail; min-width: 0; }
   /* A titled bar has no room for the wordmark beside the page's name: the mark stands for it. */
   .bar[data-titled] :is(.wordmark-text, .bar-sep) { display: none; }
   .bar[data-titled] .bar-trail { overflow: hidden; }
   .bar-title { min-width: 0; }
   /* Nor for the terms beside it: they take a slim row of their own, still on every page (#128). */
-  .bar[data-titled] .bar-inner { grid-template-areas: "trail trail theme" "search search menu" "licence licence licence"; }
+  .bar[data-titled] .bar-inner { grid-template-areas: "trail trail menu theme" "search search search search" "licence licence licence licence"; }
   .bar[data-titled] .licence { justify-self: start; }
   .bar[data-titled] .licence-box > summary { min-height: 24px; }
   /* Three rows held at the top would cost a phone a sixth of its screen, so this bar scrolls away. */
@@ -127,9 +132,17 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
   /* The terms open under the whole bar, gutter to gutter, rather than off the left edge. */
   .bar .licence { position: static; }
   .bar .licence-text { top: calc(100% + 0.25rem); left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+  /* So does the Menu, now that it sits mid-row rather than at the right edge. */
+  .bar-tool-menu { position: static; }
+  .bar .bar-tool-menu > .bar-controls { top: calc(100% + 0.25rem); left: var(--gutter); right: var(--gutter); min-width: 0; }
 }
 /* Too narrow for the code link beside the terms; the footer links the source too. */
 @media (max-width: 480px) { .bar-trail .bar-icon { display: none; } }
+/* Narrowest phones: the mark stands for the wordmark, so the terms and Menu keep one row.
+   The name stays for a screen reader. */
+@media (max-width: 359px) {
+  .bar .wordmark-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* Paper keeps the terms: the bar is print-hidden, so they print as a line of their own. */
 @media print {
