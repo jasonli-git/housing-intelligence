@@ -50,8 +50,8 @@ describe("regionPanel", () => {
   it("reads the new-home figures against a year earlier, each citing its own FRED series", () => {
     expect(panel.figures.map((f) => [f.id, f.value, f.change, f.period, f.source.href.split("/").at(-1)])).toEqual([
       ["price", "$647,000", "+7.8%", "Q3 2026", "MSPNE"],
-      ["sales", "15K/yr", "−25.0%", "3 months to Oct 2026", "HSN1FNE"],
-      ["starts", "95K/yr", "−5.0%", "3 months to Oct 2026", "HOUSTNE"],
+      ["sales", "15,000 a year", "−25.0%", "Averaged over Aug–Oct 2026", "HSN1FNE"],
+      ["starts", "95,000 a year", "−5.0%", "Averaged over Aug–Oct 2026", "HOUSTNE"],
     ]);
   });
   it("gives the region's share of the country's sales over the same three months", () => {

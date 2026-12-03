@@ -325,6 +325,28 @@ export function latestPrice(readings: readonly Reading[] | undefined): number | 
   return sorted(readings ?? []).at(-1)?.value ?? null;
 }
 
+/**
+ * Each figure's move in a buyer's words, for the home page's verdict (critique 2026-12-03):
+ * "fewer unsold new homes" rather than "new-home supply". By direction, so the phrase says
+ * what happened; a figure with no phrase here falls back to its label.
+ */
+const BUYER_PHRASES: Record<string, { up: string; down: string }> = {
+  rate: { up: "higher mortgage rates", down: "lower mortgage rates" },
+  afford: { up: "payments taking more of a typical income", down: "payments taking less of a typical income" },
+  listings: { up: "more homes for sale", down: "fewer homes for sale" },
+  days: { up: "homes taking longer to sell", down: "homes selling faster" },
+  rent: { up: "rents rising faster", down: "rents rising more slowly" },
+  vacancy: { up: "more empty rentals", down: "fewer empty rentals" },
+  starts: { up: "more new homes being built", down: "fewer new homes being built" },
+  supply: { up: "more unsold new homes", down: "fewer unsold new homes" },
+  income: { up: "higher household incomes", down: "lower household incomes" },
+};
+
+export function buyerPhrase(tile: ScoreTile): string {
+  const phrase = BUYER_PHRASES[tile.id];
+  return phrase && (tile.direction === "up" || tile.direction === "down") ? phrase[tile.direction] : tile.label.replace(/^./, (c) => c.toLowerCase());
+}
+
 export type Takeaway = { id: string; headline: string; detail: string };
 
 /**

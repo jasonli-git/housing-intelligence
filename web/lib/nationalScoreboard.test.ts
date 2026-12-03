@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualChanges, compact, latestPrice, marketTakeaways, monthlyPayment, oneIn, scoreboard, type ScoreSeries } from "./nationalScoreboard";
+import { annualChanges, buyerPhrase, compact, latestPrice, marketTakeaways, monthlyPayment, oneIn, scoreboard, type ScoreSeries, type ScoreTile } from "./nationalScoreboard";
 
 const month = (date: string, value: number) => ({ period_start: `${date}-01`, period_end: `${date}-28`, value });
 const day = (date: string, value: number) => ({ period_start: date, period_end: date, value });
@@ -159,5 +159,18 @@ describe("the scoreboard's 2026-11-05 additions", () => {
     expect(told.get("ownership")).toMatchObject({ headline: "Homeownership up" });
     expect(told.get("delinquency")).toMatchObject({ headline: "More owners behind on payments" });
     expect(told.get("delinquency")!.detail).toContain("Q2 2026");
+  });
+});
+
+describe("buyerPhrase", () => {
+  const at = (id: string, direction: ScoreTile["direction"], label = "New-home supply") => ({ id, direction, label }) as ScoreTile;
+  it("says what moved in a buyer's words, by direction", () => {
+    expect(buyerPhrase(at("supply", "down"))).toBe("fewer unsold new homes");
+    expect(buyerPhrase(at("rent", "down"))).toBe("rents rising more slowly");
+    expect(buyerPhrase(at("rate", "up"))).toBe("higher mortgage rates");
+  });
+  it("falls back to the label without a phrase or a direction", () => {
+    expect(buyerPhrase(at("supply", "flat"))).toBe("new-home supply");
+    expect(buyerPhrase(at("ownership", "up", "Homeownership"))).toBe("homeownership");
   });
 });
