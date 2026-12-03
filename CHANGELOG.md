@@ -13,6 +13,12 @@ are not yet recorded here.
 
 ### Added
 
+- **The budget explorer in Pennsylvania** (Milestone 68, ARCHITECTURE #554): the housing
+  map's budget card works in Pennsylvania on that state's own places, from a price, a rent
+  or an income. Buying is costed with Pennsylvania's own sale fees and a tax bill from the
+  Census's survey of what owners pay (table B25103), since the state publishes no tax
+  records like New Jersey's. The home page's budget links no longer say New Jersey only,
+  and each budget card opens either state.
 - **A home page for people deciding where to live** (Milestone 67, ARCHITECTURE
   #539–#541): it opens on "What would it cost to live there?", names the two covered
   states, and shows the newest posted story beside the search. The US map is back as its

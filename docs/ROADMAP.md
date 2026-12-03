@@ -567,6 +567,7 @@ before it. Decision 7 (the briefing and Compare share takeaways) is already buil
 | 67 | ✅ done | **Home page redesign** (owner, 2026-11-29 and 30; ARCHITECTURE #539–#541). Built and merged 2026-11-30 ([#340](https://github.com/jasonli-git/housing-intelligence/pull/340)); migration 0040 and the regional figures loaded the same day; to deploy after the Friday refresh of 2026-12-04. The first screen says what the site answers and where, beside the newest posted story; the search says which states are covered; the market block leads with a verdict; and the US map returns as its own band, explored by Census region with each region's prices and new homes, from FRED's regional series and FHFA's division index loaded against two new region levels |
 | 64 | ⬜ planned | **Bulk downloads** (#509). A versioned bundle per state with a data dictionary. Each source's terms read first; Zillow left out until its developer program answers |
 | 65 | ⬜ planned | **County briefings** (#511). The briefing for counties, reusing their published readings |
+| 68 | 🔨 in progress | **The budget explorer in Pennsylvania** (owner, 2026-12-03, step 6 of the home-page critique of that morning). The map's budget card opens on Pennsylvania's own places, priced with Pennsylvania's cost rules (Milestone 63) and a tax bill from Census ACS table B25103, the owner's choice "for now"; millage rates are in TODO. The home page's budget links stop saying New Jersey only |
 
 ## The completeness standing check
 

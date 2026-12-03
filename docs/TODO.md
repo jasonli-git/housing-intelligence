@@ -29,28 +29,44 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 67 merged, deploying Friday (2026-11-30)
+## Now — Milestone 68: the budget explorer in Pennsylvania (started 2026-12-03)
 
-Merged in [#340](https://github.com/jasonli-git/housing-intelligence/pull/340);
-ARCHITECTURE #539–#541. Migration 0040 ran on the warehouse on 2026-11-30 and the
-regional figures loaded (4 regions through October 2026, 9 divisions through August
-2026); the Friday refresh keeps them current. The milestone's worktree, branches and
-scratch database are removed.
+On `milestone/m68-pennsylvania-budget`. The owner chose Census ACS table B25103 (median
+real estate taxes paid) as Pennsylvania's tax figure, "for now" (2026-12-03); New Jersey
+keeps MOD-IV. Not part of the Friday deploy of 2026-12-04: the new Census layer loads on
+`main` after the merge, never into the served warehouse from this branch.
+
+- [x] Fetch B25103 as its own ACS layer (`taxes_`), staged as
+  `acs_median_real_estate_taxes` (unranked, with its margin)
+- [x] `affordData` reads it as the tax bill for Pennsylvania places; New Jersey's stays
+  MOD-IV
+- [x] The atlas offers the budget card in Pennsylvania, on that state's own places; the
+  card names each state's tax source
+- [x] Budget links and the home page's budget band no longer say New Jersey only
+- [x] Tests and docs (ARCHITECTURE #554)
+- [ ] PR, owner review and merge
+- [ ] After merge, on `main`: fetch the `taxes_` layer and rebuild (`make pipeline`, or
+  confirm `make refresh` picks up a layer it has never fetched), check Pennsylvania's
+  income mode on `/atlas?state=PA&budget=1`, then publish and deploy. Until the layer
+  loads, buying in Pennsylvania is offered from a price only (#554).
+
+Still from Milestone 67:
 
 - [ ] Deploy after the Friday refresh of 2026-12-04 (owner's choice); check the region
   panel's figures and the featured story on the live page
-- [ ] A follow-up Impeccable critique of the new home page, against the 19/36 of
-  2026-11-29
-
-Left for later, noted in passing: `app/homepage.module.css` still holds rules for the
-retired tool cards' glow and the old heading (`.heading`, `.find`, `[data-tool]`), which
-no page renders; removing them is a tidy-up of its own.
 
 ## Open
 
-- The map's budget explorer covers New Jersey only (#542): Pennsylvania places are
-  left out of it rather than shown as "No figure". Opening it to Pennsylvania needs
-  that state's ownership-cost rules checked against `budgetScenario`.
+- **Two Python tests fail on `main`** (found 2026-12-03 during Milestone 68, not caused
+  by it): `test_module_boundaries` (`src/hip/api/routers/catalog.py` imports
+  `hip.footprint`, which the API may not) and `test_publish`'s skipped-404 check (the
+  census regions of Milestone 67, such as 529105 Northeast, have no packet, report or
+  download).
+- **Pennsylvania tax bills from millage rates, later** (owner, 2026-12-03). Milestone 68
+  prices Pennsylvania's tax with the Census's self-reported median (B25103), which lags
+  and reflects long-held assessments. A bill built from county, municipal and school-
+  district millage times assessed value would be exact, but each of the 67 counties
+  assesses on its own base and ratio. Not scheduled.
 - Pennsylvania's FCC location files: download *By State, Pennsylvania: Served/Unserved*
   and *Fiber to the Premises* (edition D25, 13 Oct 2026) into
   `data/manual/fcc_bdc_locations/` (FCC refuses scripts). Until then Pennsylvania has no
