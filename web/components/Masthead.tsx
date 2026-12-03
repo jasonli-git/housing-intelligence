@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { HoverMenu } from "@/components/HoverMenu";
+import { BarPopovers } from "@/components/BarPopovers";
 import { BarAutoHide } from "@/components/BarAutoHide";
 import { BarSearchReveal } from "@/components/BarSearchReveal";
 import { PlaceSearch } from "@/components/PlaceSearch";
@@ -58,6 +59,7 @@ export function Masthead({
     <>
     <nav className="bar print-hide" aria-label="Sites">
       <BarAutoHide />
+      <BarPopovers />
       <div className="bar-inner">
         <div className="bar-trail">
           <Link className="wordmark" href="/">

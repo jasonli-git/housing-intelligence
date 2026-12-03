@@ -20,7 +20,10 @@ export function BarAutoHide() {
       const y = window.scrollY, moved = y - last;
       if (Math.abs(moved) < 6) return;
       last = y;
-      const busy = bar.contains(document.activeElement) || bar.querySelector("details[open]") !== null;
+      // A search being typed or an open disclosure keeps it; a button that merely kept focus
+      // after closing the Menu does not (critique 2026-12-03).
+      const typing = document.activeElement instanceof HTMLInputElement && bar.contains(document.activeElement);
+      const busy = typing || bar.querySelector("details[open]") !== null;
       if (phone.matches && moved > 0 && y > bar.offsetHeight * 2 && !busy) bar.setAttribute("data-tucked", "");
       else if (moved < 0 || !phone.matches) bar.removeAttribute("data-tucked");
     };
