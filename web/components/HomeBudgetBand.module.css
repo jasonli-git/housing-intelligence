@@ -12,13 +12,23 @@
 .budget h3 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 /* "Up to" reads as part of the price, on its line, not as a label above it. */
 .budget h3 span { margin-right: 2px; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
-.stateRow { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
-.stateRow p { margin: 0; font-size: 15px; }
+.stateRow { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 15px; }
 .stateRow b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.stateRow .towns { font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
-.towns a { color: var(--text-primary); }
-.towns small { color: var(--text-secondary); font-size: 12px; }
-.go { align-self: flex-start; margin-top: auto; font-size: var(--text-small); font-weight: 600; color: var(--text-primary); }
+/* The example towns, folded. The summary and each town are full-height tap targets (44px). */
+.examples { border-top: 1px solid var(--border); }
+.examples > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 600; }
+.examples > summary::-webkit-details-marker { display: none; }
+.examples > summary::after { content: ""; width: 0.45em; height: 0.45em; margin-right: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-0.15em) rotate(45deg); transition: transform 150ms; }
+.examples[open] > summary::after { transform: translateY(0.1em) rotate(-135deg); }
+.examples h4 { margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); }
+.examples ul { margin: 0; padding: 0; list-style: none; }
+.examples li + li { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.examples li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; color: var(--text-primary); text-decoration: none; }
+.examples li a span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.examples li a:hover span { text-decoration-color: currentColor; }
+.examples li small { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .examples > summary::after { transition: none; } }
+.go { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-size: var(--text-small); font-weight: 600; color: var(--text-primary); }
 
 /* A phone stacks the three prices; each card stays whole. */
-@media (max-width: 900px) { .budgets { grid-template-columns: 1fr; gap: 12px; } .budget { padding: 18px; } .budget h3 { font-size: 26px; } }
+@media (max-width: 900px) { .budgets { grid-template-columns: 1fr; gap: 12px; } .budget { gap: 8px; padding: 14px 18px 6px; } .budget h3 { font-size: 26px; } .stateRow { padding-top: 8px; } .stateRow b { font-size: 18px; } }

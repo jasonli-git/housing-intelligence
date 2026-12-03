@@ -11,7 +11,7 @@ const short = (n: number) => `$${Math.round(n / 1000)}k`;
 /**
  * What a budget buys in each covered state, right under the home page's search (owner,
  * 2026-12-03, version A of the home-page critique's sketch): at three price points, how many
- * towns have a typical home value at or under it, and three priced closest under it.
+ * towns have a typical home value at or under it, and, behind a tap, three priced closest under it.
  *
  * It reads Zillow's typical home value, not recorded sale prices: Zillow covers both states,
  * sale prices only New Jersey. The map's budget explorer covers New Jersey only, so the
@@ -26,13 +26,22 @@ export function HomeBudgetBand({ data }: { data: AffordData }) {
     <div className={band.budgets}>
       {HOME_BUDGETS.map((budget) => <section key={budget} className={band.budget} aria-labelledby={`buys-${budget}`}>
         <h3 id={`buys-${budget}`}><span>Up to</span> {money(budget)}</h3>
+        {/* Counts first; the example towns fold behind a tap (critique 2026-12-03): three
+            cards of nine linked towns each ran past 1,100px on a phone. */}
         {COVERED_STATES.map((state) => {
-          const { within, priced, examples } = budgetBuys(data.towns, state.code, budget);
-          return <div key={state.code} className={band.stateRow}>
-            <p><b>{within.toLocaleString("en-US")}</b> of {priced.toLocaleString("en-US")} priced {state.name} towns</p>
-            {examples.length > 0 && <p className={band.towns}>{examples.map((t, i) => <span key={t.id}>{i ? " · " : ""}<Link href={regionPath(t.id)}>{t.name}</Link> <small>{short(t.home!)}</small></span>)}</p>}
-          </div>;
+          const { within, priced } = budgetBuys(data.towns, state.code, budget);
+          return <p key={state.code} className={band.stateRow}><b>{within.toLocaleString("en-US")}</b> of {priced.toLocaleString("en-US")} priced {state.name} towns</p>;
         })}
+        <details className={band.examples}>
+          <summary>Towns near {short(budget)}</summary>
+          {COVERED_STATES.map((state) => {
+            const { examples } = budgetBuys(data.towns, state.code, budget);
+            return examples.length > 0 && <div key={state.code}>
+              <h4>{state.name}</h4>
+              <ul>{examples.map((t) => <li key={t.id}><Link href={regionPath(t.id)}><span>{t.name}</span><small>{short(t.home!)}</small></Link></li>)}</ul>
+            </div>;
+          })}
+        </details>
         <Link className={band.go} href={budgetHref(budget)}>See New Jersey&apos;s on the map →</Link>
       </section>)}
     </div>
