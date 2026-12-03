@@ -185,3 +185,8 @@
 @media (max-width: 700px) { .compact[data-mixed] { grid-template-areas: "harder" "easier" "mixed"; } .compact[data-mixed="wide"] .compactMixed ul { columns: 1; } }
 /* The market's verdict in one sentence, above the figures (Milestone 67). */
 .verdict { max-width: 70ch; margin: 0 0 8px; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; text-wrap: pretty; }
+
+/* The market's figures, folded under its verdict (2026-12-03). */
+.marketMore > summary { cursor: pointer; justify-self: start; font-size: var(--text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.marketMore > summary::-webkit-details-marker { display: none; }
+.marketMore[open] > summary { margin-bottom: 14px; }

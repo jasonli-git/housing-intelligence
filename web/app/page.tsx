@@ -13,6 +13,8 @@ import { RegionMap } from "@/components/RegionMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
+import { HomeBudgetBand } from "@/components/HomeBudgetBand";
+import { affordData } from "@/lib/affordData";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
 import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
@@ -106,9 +108,10 @@ export default async function HousingLandingPage() {
   const fallback = LIBRARY_STORIES.at(-1)!;
   const story = featuredOn(posts, easternDate(new Date())) ?? { date: "", slug: storySlug(fallback), title: fallback.title, href: fallback.href };
   // The region map's figures and the covered states' cards, read at build time.
-  const [regionSeries, townCounts] = await Promise.all([
+  const [regionSeries, townCounts, afford] = await Promise.all([
     censusRegionSeries(),
     Promise.all(COVERED_STATES.map(async (c) => (await api.regions(`level=municipality&state=${c.code}&limit=1`))?.total ?? 0)),
+    affordData(),
   ]);
   const panels = regionSeries.map((r) => regionPanel(r, series.newHomeSales ?? []));
   const covered = COVERED_STATES.map((c, i) => ({
@@ -164,10 +167,10 @@ export default async function HousingLandingPage() {
         <FeaturedStory entries={posts} initial={story} artifactUrl={artifactUrl} />
       </section>
 
-      <section className={home.mapBand} aria-labelledby="home-map-heading">
-        <h2 id="home-map-heading" className={home.mapHeading}>Around the country</h2>
-        <div className={home.map}><RegionMap panels={panels} covered={covered} /></div>
-      </section>
+      {/* Under the search, what living in the covered states costs (owner, 2026-12-03); the US
+          market follows as its verdict line, then the region map. */}
+      {afford && <HomeBudgetBand data={afford} />}
+
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
@@ -175,6 +178,9 @@ export default async function HousingLandingPage() {
           {harder.length > 0 && <><b>Harder this year:</b> {named(harder)}. </>}
           {easier.length > 0 && <><b>Easier:</b> {named(easier)}.</>}
         </p>}
+        {/* The figures fold under the verdict (2026-12-03): the home page leads with the covered
+            states, and the national figures are a click away. */}
+        <details className={home.marketMore}><summary>See all {tiles.length} figures</summary>
         {/* MOCK (2026-11-11): the compact view by default — only the figures that moved for a
             buyer, harder beside easier, each with its latest and its change. The full table
             opens below as the expanded view. */}
@@ -224,7 +230,13 @@ export default async function HousingLandingPage() {
         </table>
         <p className={home.key}>Change is against a year earlier. Each line is two years; the dashed rule is the level a year ago.</p>
         </div>
+        </details>
       </section>}
+
+      <section className={home.mapBand} aria-labelledby="home-map-heading">
+        <h2 id="home-map-heading" className={home.mapHeading}>Around the country</h2>
+        <div className={home.map}><RegionMap panels={panels} covered={covered} /></div>
+      </section>
 
       <div className={home.storiesCard}><HomeStories /></div>
     </main>
