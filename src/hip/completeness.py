@@ -121,6 +121,7 @@ METRIC_SUBJECTS: dict[str, str] = {
     "nj_general_tax_rate": "taxes",
     "nj_effective_tax_rate": "taxes",
     "nj_director_ratio": "taxes",
+    "acs_median_real_estate_taxes": "taxes",
     "acs_median_home_insurance": "running",
     "acs_median_electricity": "running",
     "acs_median_gas": "running",

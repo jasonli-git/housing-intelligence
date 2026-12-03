@@ -98,6 +98,7 @@ export const KINDS: Record<string, RecordType> = {
   acs_median_electricity: "survey",
   acs_median_gas: "survey",
   acs_median_home_insurance: "survey",
+  acs_median_real_estate_taxes: "survey",
   acs_median_home_value: "survey",
   acs_median_other_fuel: "survey",
   acs_median_water_sewer: "survey",
