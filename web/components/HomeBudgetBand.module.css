@@ -1,0 +1,21 @@
+/* The home page's budget band (owner, 2026-12-03): three price points, both states. */
+.band { display: grid; gap: 6px; min-width: 0; padding-top: 8px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.head h2 { margin: 37px 0 6px; font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.02em; }
+.head > span { font-size: var(--text-small); color: var(--text-secondary); }
+.head a { color: inherit; }
+
+.budgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.budget { display: grid; align-content: start; gap: 14px; padding: 20px 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-card); }
+.budget h3 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.budget h3 span { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
+.stateRow { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
+.stateRow p { margin: 0; font-size: 15px; }
+.stateRow b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.stateRow .towns { font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
+.towns a { color: var(--text-primary); }
+.towns small { color: var(--text-secondary); font-size: 12px; }
+.go { justify-self: start; font-size: var(--text-small); font-weight: 600; }
+
+/* A phone stacks the three prices; each card stays whole. */
+@media (max-width: 900px) { .budgets { grid-template-columns: 1fr; gap: 12px; } .budget { padding: 18px; } .budget h3 { font-size: 26px; } }
