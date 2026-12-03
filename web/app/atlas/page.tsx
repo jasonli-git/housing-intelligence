@@ -87,10 +87,14 @@ export default async function AtlasPage() {
   const countiesByState=Object.fromEntries(perState.map(([code,,counties])=>[code,counties]));
   const entries=entriesByState.NJ??[], regions={items:countiesByState.NJ??[]};
   const [stateMeasures,afford]=await Promise.all([loadMeasures("state",stateRegions?.items??[],catalog??[],sources??[]),affordData()]);
+  // The map's budget prices New Jersey only (HousingAtlas passes it on the NJ layer), so it
+  // is given New Jersey's places: with Pennsylvania's too, "All NJ" listed 71 counties and
+  // the key counted 1,021 Pennsylvania towns as having no figure (found 2026-12-02).
+  const budgetData=afford?{...afford,counties:afford.counties.filter(p=>p.state==="NJ"),towns:afford.towns.filter(p=>p.state==="NJ")}:undefined;
   return <>
     {/* The atlas is a full-screen map with a bar of its own (AtlasBar), not the site bar. */}
     <main id="main-content" tabIndex={-1} className="housing-atlas-page horizon-page atlas-app" data-region-level="atlas">
-      {entries.length && stateMeasures.length && regions?.items.length ? <HousingAtlas budgetData={afford??undefined} bar={<AtlasBar />} entriesByState={entriesByState} countiesByState={countiesByState} artifactUrl={artifactUrl} stateMeasures={stateMeasures} states={(stateRegions?.items??[]).map(r=>({id:r.region_id,name:r.name,code:r.state_code}))} /> : <><AtlasBar /><p className="atlas-unavailable">Figures are unavailable in this build. <Link href="/states/new-jersey">Explore New Jersey instead.</Link></p></>}
+      {entries.length && stateMeasures.length && regions?.items.length ? <HousingAtlas budgetData={budgetData} bar={<AtlasBar />} entriesByState={entriesByState} countiesByState={countiesByState} artifactUrl={artifactUrl} stateMeasures={stateMeasures} states={(stateRegions?.items??[]).map(r=>({id:r.region_id,name:r.name,code:r.state_code}))} /> : <><AtlasBar /><p className="atlas-unavailable">Figures are unavailable in this build. <Link href="/states/new-jersey">Explore New Jersey instead.</Link></p></>}
     </main>
   </>;
 }

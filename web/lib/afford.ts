@@ -107,6 +107,23 @@ export function reach(
 }
 
 /**
+ * Every place against a price the reader names rather than an income (owner, 2026-12-01):
+ * a typical home price at most `cap` dollars to buy, or a typical rent at most `cap` a
+ * month to rent. Rows are shaped as `reach`'s, so the map shades them the same way, but
+ * `monthly` holds the price or rent compared, and nothing else is counted: no loan, tax
+ * or upkeep. A place with no figure for the comparison is left out, as `reach` does.
+ */
+export function withinPrice(places: Place[], mode: Mode, cap: number): Reached[] {
+  return places
+    .flatMap((place): Reached[] => {
+      const value = mode === "own" ? place.home : place.rent;
+      if (value === null || !(cap > 0)) return [];
+      return [{ place, monthly: value, within: value <= cap, share: value / cap, missing: [], upfront: null }];
+    })
+    .sort((a, b) => a.monthly - b.monthly);
+}
+
+/**
  * One place, owned and rented, at one income (Milestone 23's "can I afford this place?").
  * Either side is null where the place lacks a figure that side needs, by `reach`'s rule.
  */

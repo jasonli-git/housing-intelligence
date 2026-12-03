@@ -48,6 +48,9 @@ no page renders; removing them is a tidy-up of its own.
 
 ## Open
 
+- The map's budget explorer covers New Jersey only (#542): Pennsylvania places are
+  left out of it rather than shown as "No figure". Opening it to Pennsylvania needs
+  that state's ownership-cost rules checked against `budgetScenario`.
 - Pennsylvania's FCC location files: download *By State, Pennsylvania: Served/Unserved*
   and *Fiber to the Premises* (edition D25, 13 Oct 2026) into
   `data/manual/fcc_bdc_locations/` (FCC refuses scripts). Until then Pennsylvania has no
