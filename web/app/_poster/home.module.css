@@ -7,8 +7,12 @@
 .entry h1 { max-width: 14ch; margin: 0; font-family: Georgia, serif; font-size: clamp(38px, 5.2vw, 68px); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
 .sub { max-width: 60ch; margin: 14px 0 24px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; color: var(--h-soft); text-wrap: pretty; }
 /* A way in for a reader with a budget and no town yet (critique 2026-11-30, P2). */
-.budget { margin: 12px 0 0; font-size: var(--text-small); color: var(--h-soft); }
-.budget a { color: var(--h-ink); font-weight: 600; text-underline-offset: 3px; }
+/* The second way in, as a quiet button rather than the smallest text in the hero
+   (critique 2026-12-03): bordered like the search, never filled to compete with it. */
+.budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0 0; font-size: var(--text-small); color: var(--h-soft); }
+.budget a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--border-strong, var(--border)); border-radius: 999px; color: var(--h-ink); font-size: 14.5px; font-weight: 600; text-decoration: none; transition: border-color .15s, background-color .15s; }
+.budget a:hover { border-color: var(--h-ink); background: color-mix(in srgb, var(--h-ink) 6%, transparent); }
+.budget a:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; }
 .trust { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 22px 0 0; padding: 0; list-style: none; font-size: var(--text-small); color: var(--h-soft); }
 .trust b { color: var(--h-ink); }
 .trust a { color: inherit; }

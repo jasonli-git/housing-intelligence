@@ -77,7 +77,9 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   const [sortBy,setSortBy]=useState<"figure"|"cost">("figure");
   const [budgetOpen,setBudgetOpen]=useState(false);
   // On a phone the card starts as its one-line summary, so the map stays in view.
-  useEffect(()=>{if(budget.on&&!window.matchMedia("(max-width: 900px)").matches)setBudgetOpen(true);},[budget.on]);
+  // Arriving to ask about a budget (critique 2026-12-03), with no figure named yet, a phone
+  // opens the card too: the question is the first thing to answer.
+  useEffect(()=>{if(!budget.on)return;const named=/[?&](income|price-max)=/.test(window.location.search);if(!window.matchMedia("(max-width: 900px)").matches||!named)setBudgetOpen(true);},[budget.on]);
   // The budget card sits under the controls card, so it follows that card's height.
   const [controlsHeight,setControlsHeight]=useState(0);
   // Put away, the controls leave a chip in their place; the budget card sits under that instead.
@@ -135,6 +137,10 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   const [panels,setPanels]=useState({controls:true,results:true});
   const [mapOnly,setMapOnly]=useState(false);
   const [panelsRead,setPanelsRead]=useState(false);
+  // An address that opens the budget explorer opens it alone (critique 2026-12-03): the
+  // layers and the ranked list are put away for this visit, a chip each, and the reader's
+  // own saved choice of panels is left as it was.
+  const keepStored=useRef(false);
   useEffect(()=>{
     let stored:{controls?:unknown;results?:unknown;mapOnly?:unknown}|null=null;
     try{stored=JSON.parse(window.localStorage.getItem(PANELS_KEY)??"null");}catch{stored=null;}
@@ -142,10 +148,13 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
       setPanels({controls:stored.controls!==false,results:stored.results!==false});
       setMapOnly(stored.mapOnly===true);
     }else if(window.matchMedia("(max-width: 900px)").matches)setPanels(p=>({...p,controls:false}));
+    const q=new URLSearchParams(window.location.search);
+    if(atlasState==="NJ"&&(q.get("budget")==="1"||q.has("income")||q.has("price-max"))){setPanels({controls:false,results:false});setMapOnly(false);keepStored.current=true;}
     setPanelsRead(true);
   },[]);
   useEffect(()=>{
     if(!panelsRead)return;
+    if(keepStored.current){keepStored.current=false;return;}
     try{window.localStorage.setItem(PANELS_KEY,JSON.stringify({...panels,mapOnly}));}catch{/* private window: the choice lasts this visit */}
   },[panels,mapOnly,panelsRead]);
   const controls=useRef<HTMLDivElement>(null);
