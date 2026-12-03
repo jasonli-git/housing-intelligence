@@ -70,6 +70,11 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
 }
 @keyframes bar-search-in { from { opacity: 0; transform: translateY(-4px); } }
 .bar .place-search input { min-height: 36px; padding: 0.35rem 0.7rem; font-size: 14px; border-radius: 8px; }
+/* The home page's bar search sits on the left, beside the wordmark (critique 2026-12-03):
+   its list opens rightward from the box's left edge, or a long "No place by that name" or
+   "isn't covered yet" ran off the left of the screen. Elsewhere the box is on the right and
+   the list keeps growing leftward from it (globals.css). */
+.bar-search-reveal .search-results { left: 0; right: auto; }
 
 /* The non-commercial terms as a pill; opened, the terms drop below it. */
 /* The terms sat centred over the bar (2026-11-03) and ran into the links at laptop widths;
