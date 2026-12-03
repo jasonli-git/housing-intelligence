@@ -21,7 +21,7 @@ export type ScoreTile = {
   metricId: string;
   label: string;
   value: string;
-  /** How the change reads: "+5.4%", "−1 day", "+0.3 pts". */
+  /** How the change reads: "+5.4%", "−1 day", "+0.3 points". */
   change: string | null;
   direction: "up" | "down" | "flat" | null;
   tone: Tone;
@@ -55,7 +55,7 @@ function yearLabel(date: string): string {
 }
 
 function weekLabel(date: string): string {
-  return `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
+  return `Week of ${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}, ${date.slice(0, 4)}`;
 }
 
 function sorted(readings: readonly Reading[]): Reading[] {
@@ -197,7 +197,7 @@ export function scoreboard(series: ScoreSeries): ScoreTile[] {
       tiles.push(tile(
         { id: "rate", metricId: series.rate.metricId, label: "Mortgage rate", unit: "percent", easier: "down", source: { name: "Freddie Mac", href: "https://www.freddiemac.com/pmms" } },
         `${latest.value.toFixed(2)}%`,
-        d === null ? null : { text: `${signed(d, 2)} pts`, n: d, flatBelow: 0.005 },
+        d === null ? null : { text: `${signed(d, 2)} points`, n: d, flatBelow: 0.005 },
         weekly ? weekLabel(latest.period_start) : monthLabel(latest.period_start),
         trendOf(r, weekly),
         latest.value, pair?.[0].value ?? null,
@@ -212,11 +212,11 @@ export function scoreboard(series: ScoreSeries): ScoreTile[] {
     const pair = sameMonthLastYear(yoy);
     const d = pair ? latest.value - pair[0].value : null;
     tiles.push(tile(spec, `${signed(latest.value, 1)}%`,
-      d === null ? null : { text: `${signed(d, 1)} pts`, n: d, flatBelow: 0.05 },
+      d === null ? null : { text: `${signed(d, 1)} points`, n: d, flatBelow: 0.05 },
       monthLabel(latest.period_start), trendOf(yoy), latest.value, pair?.[0].value ?? null));
   };
 
-  percentChange({ id: "prices", metricId: "fhfa_hpi_us_monthly", label: "Home prices y/y", unit: "percent", easier: "down", source: { name: "FHFA", href: "https://www.fhfa.gov/data/hpi/datasets?tab=monthly-data" } }, series.hpi);
+  percentChange({ id: "prices", metricId: "fhfa_hpi_us_monthly", label: "Existing-home prices", unit: "percent", easier: "down", source: { name: "FHFA", href: "https://www.fhfa.gov/data/hpi/datasets?tab=monthly-data" } }, series.hpi);
 
   const level = (spec: Spec, readings: readonly Reading[], show: (n: number) => string, change: (now: number, then: number) => { text: string; n: number; flatBelow: number }, label: (date: string) => string = monthLabel) => {
     const r = sorted(readings);
@@ -238,18 +238,18 @@ export function scoreboard(series: ScoreSeries): ScoreTile[] {
       return { text: `${signed(n, 0)} ${Math.abs(n) === 1 ? "day" : "days"}`, n, flatBelow: 0.5 };
     });
   level({ id: "cuts", metricId: "realtor_price_reduced_share", label: "Price cuts", unit: "percent", easier: null, source: { name: "Realtor.com", href: FRED("PRIREDCOUUS") } },
-    series.priceCutShare, (n) => `${n.toFixed(1)}%`, (now, then) => ({ text: `${signed(now - then, 1)} pts`, n: now - then, flatBelow: 0.05 }));
+    series.priceCutShare, (n) => `${n.toFixed(1)}%`, (now, then) => ({ text: `${signed(now - then, 1)} points`, n: now - then, flatBelow: 0.05 }));
 
   percentChange({ id: "rent", metricId: "cpi_rent_primary_residence", label: "Rent inflation", unit: "percent", easier: "down", source: { name: "BLS", href: FRED("CUSR0000SEHA") } }, series.rentCpi);
 
   level({ id: "starts", metricId: "housing_starts_saar", label: "New homes started", unit: "count", easier: "up", source: { name: "Census", href: FRED("HOUST") } },
     series.starts, (n) => `${compact(n)}/yr`, pct);
   level({ id: "supply", metricId: "new_home_months_supply", label: "New-home supply", unit: "months", easier: "up", source: { name: "Census", href: FRED("MSACSR") } },
-    series.newHomeSupply, (n) => `${n.toFixed(1)} mo`, (now, then) => ({ text: `${signed(now - then, 1)} mo`, n: now - then, flatBelow: 0.05 }));
+    series.newHomeSupply, (n) => `${n.toFixed(1)} months`, (now, then) => ({ text: `${signed(now - then, 1)} months`, n: now - then, flatBelow: 0.05 }));
 
   // 2026-11-05. More sales is neither easier nor harder for a buyer, so it has no tone;
   // nor do homeownership and delinquencies, which describe owners rather than buyers.
-  const points = (now: number, then: number, digits = 1) => ({ text: `${signed(now - then, digits)} pts`, n: now - then, flatBelow: 0.5 * 10 ** -digits });
+  const points = (now: number, then: number, digits = 1) => ({ text: `${signed(now - then, digits)} points`, n: now - then, flatBelow: 0.5 * 10 ** -digits });
   level({ id: "sales", metricId: "new_home_sales_saar", label: "New-home sales", unit: "count", easier: null, source: { name: "Census", href: FRED("HSN1F") } },
     series.newHomeSales ?? [], (n) => `${compact(n)}/yr`, pct);
   level({ id: "vacancy", metricId: "hvs_rental_vacancy_rate", label: "Rental vacancy", unit: "percent", easier: "up", source: { name: "Census", href: FRED("RRVRUSQ156N") } },
@@ -293,7 +293,7 @@ function affordability(series: ScoreSeries): ScoreTile | null {
   return tile(
     { id: "afford", metricId: "us_median_hh_income", label: "Payment share of income", unit: "percent", easier: "down", source: { name: "Census", href: FRED("MEHOINUSA646N") } },
     `${now.toFixed(0)}%`,
-    then === null ? null : { text: `${signed(now - then, 1)} pts`, n: now - then, flatBelow: 0.5 },
+    then === null ? null : { text: `${signed(now - then, 1)} points`, n: now - then, flatBelow: 0.5 },
     weekLabel(latest.period_start), trend, now, then,
   );
 }

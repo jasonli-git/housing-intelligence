@@ -26,12 +26,12 @@ describe("the national scoreboard", () => {
 
   it("reads a fall in starts as harder and a cut share as neither", () => {
     expect(tile({ starts: [month("2025-09", 1_319_000), month("2026-09", 1_221_000)] }, "starts")).toMatchObject({ value: "1.22M/yr", change: "−7.4%", tone: "harder", direction: "down" });
-    expect(tile({ priceCutShare: [month("2025-09", 35.1), month("2026-09", 35.0)] }, "cuts")).toMatchObject({ change: "−0.1 pts", tone: "neutral" });
+    expect(tile({ priceCutShare: [month("2025-09", 35.1), month("2026-09", 35.0)] }, "cuts")).toMatchObject({ change: "−0.1 points", tone: "neutral" });
   });
 
   it("calls an unchanged figure flat, and speaks the change in words", () => {
     const supply = tile({ newHomeSupply: [month("2025-08", 8.5), month("2026-08", 8.5)] }, "supply")!;
-    expect(supply).toMatchObject({ value: "8.5 mo", change: "0.0 mo", direction: "flat", tone: "flat" });
+    expect(supply).toMatchObject({ value: "8.5 months", change: "0.0 months", direction: "flat", tone: "flat" });
     const days = tile({ daysOnMarket: [month("2025-09", 62), month("2026-09", 61)] }, "days")!;
     expect(days.change).toBe("−1 day");
     expect(days.summary).toBe("Days on market: 61 days, Sep 2026. minus 1 day from a year earlier, harder for buyers and renters.");
@@ -40,12 +40,12 @@ describe("the national scoreboard", () => {
   it("shows rent and prices as annual changes, compared with the annual change a year before", () => {
     const rows = [month("2024-09", 100), month("2025-09", 104), month("2026-09", 106.08)];
     expect(annualChanges(rows).map((r) => r.value.toFixed(1))).toEqual(["4.0", "2.0"]);
-    expect(tile({ rentCpi: rows }, "rent")).toMatchObject({ value: "+2.0%", change: "−2.0 pts", tone: "easier" });
+    expect(tile({ rentCpi: rows }, "rent")).toMatchObject({ value: "+2.0%", change: "−2.0 points", tone: "easier" });
   });
 
   it("compares this week's rate with the survey week 52 weeks earlier", () => {
     const rate = tile({ rate: { metricId: "mortgage_rate_30y_weekly", readings: [day("2025-10-23", 6.19), day("2026-10-22", 6.32)] } }, "rate")!;
-    expect(rate).toMatchObject({ value: "6.32%", change: "+0.13 pts", tone: "harder", period: "Oct 22" });
+    expect(rate).toMatchObject({ value: "6.32%", change: "+0.13 points", tone: "harder", period: "Week of Oct 22, 2026" });
     const far = tile({ rate: { metricId: "mortgage_rate_30y_weekly", readings: [day("2025-10-10", 6.19), day("2026-10-22", 6.32)] } }, "rate")!;
     expect(far.change).toBeNull();
   });
@@ -104,7 +104,7 @@ describe("the scoreboard's 2026-11-05 additions", () => {
     const vacancy = tile({ rentalVacancy: [quarter("2025-07-01", 7.1), quarter("2026-04-01", 7.3), quarter("2026-07-01", 7.6)] }, "vacancy")!;
     expect(vacancy.period).toBe("Q3 2026");
     expect(vacancy.value).toBe("7.6%");
-    expect(vacancy.change).toBe("+0.5 pts");
+    expect(vacancy.change).toBe("+0.5 points");
     // More empty rentals is easier for a renter.
     expect(vacancy.tone).toBe("easier");
   });
@@ -116,7 +116,7 @@ describe("the scoreboard's 2026-11-05 additions", () => {
       delinquency: [quarter("2025-04-01", 1.78), quarter("2026-04-01", 1.86)],
     };
     for (const id of ["sales", "ownership", "delinquency"]) expect(tile(series, id)!.tone).toBe("neutral");
-    expect(tile(series, "delinquency")!.change).toBe("+0.08 pts");
+    expect(tile(series, "delinquency")!.change).toBe("+0.08 points");
     expect(tile(series, "sales")!.value).toBe("676K/yr");
   });
 

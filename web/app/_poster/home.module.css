@@ -114,6 +114,15 @@
   .table { font-size: 13px; }
   .table th, .table td { padding: 8px 6px; }
   .sparkCell { width: 64px; }
+  /* "+0.98 points" and "8.0 months" may break before their unit rather than push the
+     table off a phone. */
+  .table .num { white-space: normal; }
+}
+/* The narrowest phones: a shorter line and smaller figures keep the four columns on screen. */
+@media (max-width: 359px) {
+  .sparkCell { width: 40px; }
+  .table td b { font-size: 15px; }
+  .table thead th { white-space: normal; }
 }
 .state { --kind: var(--kind-state); }
 @media (max-width: 1000px) and (min-width: 861px) { .places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
