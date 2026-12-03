@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { AffordData } from "@/lib/affordData";
-import { budgetBuys, HOME_BUDGETS } from "@/lib/homeBudget";
+import { budgetBuys, budgetHref, HOME_BUDGETS } from "@/lib/homeBudget";
 import { regionPath } from "@/lib/placeRoutes";
 import { COVERED_STATES } from "@/lib/states";
 import band from "./HomeBudgetBand.module.css";
@@ -33,7 +33,7 @@ export function HomeBudgetBand({ data }: { data: AffordData }) {
             {examples.length > 0 && <p className={band.towns}>{examples.map((t, i) => <span key={t.id}>{i ? " · " : ""}<Link href={regionPath(t.id)}>{t.name}</Link> <small>{short(t.home!)}</small></span>)}</p>}
           </div>;
         })}
-        <Link className={band.go} href={`/atlas?budget=1&start=price&price-max=${budget}&price=zillow`}>See New Jersey&apos;s on the map →</Link>
+        <Link className={band.go} href={budgetHref(budget)}>See New Jersey&apos;s on the map →</Link>
       </section>)}
     </div>
   </section>;

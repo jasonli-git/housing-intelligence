@@ -1,5 +1,14 @@
 import type { Place } from "@/lib/afford";
 
+/**
+ * The home page's ways into the Budget explorer, all opening it the same way (critique
+ * 2026-12-03): from a price, on Zillow's typical home value, the figure the budget band
+ * counts. The Menu's own entry keeps the explorer's defaults.
+ */
+export function budgetHref(priceMax?: number): string {
+  return `/atlas?budget=1&start=price${priceMax ? `&price-max=${priceMax}` : ""}&price=zillow`;
+}
+
 /** The price points the home page's budget band reads at (owner, 2026-12-03). */
 export const HOME_BUDGETS = [300_000, 450_000, 650_000] as const;
 

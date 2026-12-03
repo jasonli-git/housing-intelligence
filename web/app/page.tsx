@@ -14,6 +14,7 @@ import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
 import { HomeBudgetBand } from "@/components/HomeBudgetBand";
+import { budgetHref } from "@/lib/homeBudget";
 import { affordData } from "@/lib/affordData";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
 import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
@@ -156,7 +157,7 @@ export default async function HousingLandingPage() {
           <h1 id="home-find-heading">What would it cost to live there?</h1>
           <p className={home.sub}>Home prices, rents, property taxes and flood risk for every town in {coveredNames()}. Free, and every figure shows its source.</p>
           <div className="home-search"><PlaceSearch variant="hero" /></div>
-          <p className={home.budget}>Not sure where? <Link href="/atlas?budget=1">Start from a budget →</Link></p>
+          <p className={home.budget}>Not sure where? <Link href={budgetHref()}>Start from a budget →</Link></p>
           <ul className={home.trust}>
             <li><Link href="/sources"><b>{sources}</b> public sources</Link></li>
             <li>Every figure <b>dated</b> and sourced</li>
