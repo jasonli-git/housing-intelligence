@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualChanges, buyerPhrase, compact, latestPrice, marketTakeaways, monthlyPayment, oneIn, scoreboard, type ScoreSeries, type ScoreTile } from "./nationalScoreboard";
+import { annualChanges, buyerPhrase, compact, latestPrice, marketTakeaways, monthlyPayment, oneIn, paymentShareLine, scoreboard, type ScoreSeries, type ScoreTile } from "./nationalScoreboard";
 
 const month = (date: string, value: number) => ({ period_start: `${date}-01`, period_end: `${date}-28`, value });
 const day = (date: string, value: number) => ({ period_start: date, period_end: date, value });
@@ -172,5 +172,19 @@ describe("buyerPhrase", () => {
   it("falls back to the label without a phrase or a direction", () => {
     expect(buyerPhrase(at("supply", "flat"))).toBe("new-home supply");
     expect(buyerPhrase(at("ownership", "up", "Homeownership"))).toBe("homeownership");
+  });
+});
+
+describe("paymentShareLine", () => {
+  const t = (id: string, now: number, then: number, direction: ScoreTile["direction"], change: string | null) =>
+    ({ id, now, then, direction, change }) as unknown as ScoreTile;
+  it("names rising incomes when the payment's share holds (critique 2026-12-03, N2)", () => {
+    expect(paymentShareLine([t("afford", 29.2, 28.8, "flat", "No change"), t("income", 87460, 83160, "up", "+5.2%")]))
+      .toBe("Household incomes rose 5.2%, so the payment still takes about 29% of a typical household's income, as it did a year ago.");
+  });
+  it("gives both years when the share moved, and nothing without the figure", () => {
+    expect(paymentShareLine([t("afford", 31.4, 28.6, "up", "+2.8 points")]))
+      .toBe("The payment takes 31% of a typical household's income, against 29% a year ago.");
+    expect(paymentShareLine([t("rate", 7, 6, "up", "+1")])).toBeNull();
   });
 });

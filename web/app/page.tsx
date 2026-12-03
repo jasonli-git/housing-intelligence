@@ -21,7 +21,7 @@ import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
 import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
-import { buyerPhrase, latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
+import { buyerPhrase, latestPrice, marketTakeaways, monthLabel, paymentShareLine, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
 import { pageMetadata } from "@/lib/meta";
 import { BLUESKY_URL, X_URL } from "@/lib/site";
 import { LIBRARY_STORIES, storySlug } from "@/lib/storyLibrary";
@@ -137,6 +137,7 @@ export default async function HousingLandingPage() {
   // What the rate's move costs a month leads the verdict, in dollars (critique 2026-12-03):
   // the one figure a buyer feels directly.
   const rateLine = marketTakeaways(tiles, latestPrice(series.newHomePrice)).find((t) => t.id === "rate")?.detail;
+  const shareLine = paymentShareLine(tiles);
   // MOCK (2026-11-11): where the compact view's mixed panel goes. A moved figure is a tile about
   // twice a mixed row's height; each panel's heading counts as one more. The mixed panel goes
   // under the shorter side; if that still leaves the sides more than two tiles apart, and
@@ -178,10 +179,14 @@ export default async function HousingLandingPage() {
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
+        {/* Short lines, not one paragraph (critique 2026-12-03, N7): the rate's cost, what it
+            means against an income, then harder in the "Getting harder" panel's red and easier
+            in its green (owner, 2026-12-03). */}
         {(harder.length > 0 || easier.length > 0) && <p className={home.verdict}>
-          {rateLine && <>{rateLine} </>}
-          {harder.length > 0 && <><b>Harder this year:</b> {named(harder)}. </>}
-          {easier.length > 0 && <><b>Easier:</b> {named(easier)}.</>}
+          {rateLine && <span>{rateLine}</span>}
+          {shareLine && <span>{shareLine}</span>}
+          {harder.length > 0 && <span className={home.verdictHarder}><b>Harder this year:</b> {named(harder)}.</span>}
+          {easier.length > 0 && <span className={home.verdictEasier}><b>Easier:</b> {named(easier)}.</span>}
         </p>}
         {/* The figures fold under the verdict (2026-12-03): the home page leads with the covered
             states, and the national figures are a click away. */}

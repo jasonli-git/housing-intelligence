@@ -102,6 +102,9 @@
   /* Visual stories: above and below a baseline, told apart by lightness as well as hue. */
   --story-up: light-dark(#2f6db0, #7fb6ec);
   --story-down: light-dark(#b45309, #f0a35c);
+  /* The home page's market verdict: what got harder for a buyer, in red (owner,
+     2026-12-03). The diverging ramp's --div-pos-2, lightened in dark to read there. */
+  --verdict-harder: light-dark(#b63c2e, #f2836f);
   /* Story categories, in fixed order (the data-viz reference palette, validated for
      adjacent pairs in stacks and bars, light and dark). */
   --story-1: light-dark(#2a78d6, #3987e5);

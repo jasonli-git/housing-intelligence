@@ -443,3 +443,20 @@ export function marketTakeaways(tiles: readonly ScoreTile[], homePrice: number |
   }
   return out;
 }
+
+/**
+ * The verdict's second line: what the rate's extra dollars mean against a typical income,
+ * so "$200 more a month" never sits unexplained beside a payment share marked "No change"
+ * (critique 2026-12-03, N2). The share also moves with the new-home price and with income,
+ * so when it holds, the line names rising incomes as what kept it level.
+ */
+export function paymentShareLine(tiles: ScoreTile[]): string | null {
+  const afford = tiles.find((t) => t.id === "afford"), income = tiles.find((t) => t.id === "income");
+  if (!afford || afford.then == null || afford.direction === null) return null;
+  const now = `${afford.now.toFixed(0)}%`, then = `${afford.then.toFixed(0)}%`;
+  if (afford.direction === "flat") {
+    const rose = income?.direction === "up" && income.change ? `Household incomes rose ${income.change.replace(/^\+/, "")}, so the` : "The";
+    return `${rose} payment still takes about ${now} of a typical household's income, as it did a year ago.`;
+  }
+  return `The payment takes ${now} of a typical household's income, against ${then} a year ago.`;
+}
