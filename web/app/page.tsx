@@ -216,7 +216,7 @@ export default async function HousingLandingPage() {
           <thead><tr><th scope="col">Indicator</th><th scope="col" className={home.num}>Latest</th><th scope="col" className={`${home.num} ${home.wide}`}>A year ago</th><th scope="col" className={home.num}>Change</th><th scope="col">Two years</th><th scope="col" className={home.wide}>Reading</th><th scope="col" className={home.wide}>Period</th><th scope="col" className={home.wide}>Source</th></tr></thead>
           {grouped.map((group) => <tbody key={group.label}>
             <tr className={home.groupRow}><th colSpan={8} scope="rowgroup">{group.label}</th></tr>
-            {group.tiles.map((t) => { const tone = reading(t), then = t.then ?? yearAgo(t), kind = kindOf(t.metricId); return <tr key={t.id} className={home[tone]}>
+            {group.tiles.map((t) => { const tone = reading(t), then = t.then ?? yearAgo(t), kind = t.kind ?? kindOf(t.metricId); return <tr key={t.id} className={home[tone]}>
               <th scope="row"><Glossed text={t.label} defined={defined} /><small className={home.under}><b>{TONE_WORDS[tone]}</b> · {t.period} · <a href={t.source.href} target="_blank" rel="noreferrer noopener">{t.source.name}</a></small></th>
               <td className={home.num}><b>{t.value}</b></td>
               <td className={`${home.num} ${home.wide}`}>{then === null ? "—" : written(t, then)}</td>

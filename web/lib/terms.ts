@@ -1056,6 +1056,18 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
       "Zillow Observed Rent Index (ZORI): the typical rent asked for homes listed for rent, " +
       "smoothed and seasonally adjusted.",
   },
+  // The home page's one figure this site works out from others (critique 2026-12-03).
+  "payment_share": {
+    title: "Payment share of income",
+    phrases: ["Payment share of income"],
+    kind: "Calculated here",
+    what:
+      "The monthly payment on a typical new home as a share of a typical household’s " +
+      "monthly income: principal and interest on the median new-home price with 20% down, " +
+      "at the week’s 30-year rate (Freddie Mac), over a twelfth of the previous year’s " +
+      "median household income (Census).",
+    why: "It leaves out taxes and insurance, so what a household actually pays is higher.",
+  },
   // Carries the packet's `fhfa_state_only` caveat on the New Jersey page, in plainer
   // words, so the note is there for a reader who asks rather than a paragraph for all.
   "fhfa-hpi": {
