@@ -132,6 +132,9 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
   /* The terms open under the whole bar, gutter to gutter, rather than off the left edge. */
   .bar .licence { position: static; }
   .bar .licence-text { top: calc(100% + 0.25rem); left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+  /* Scrolling down tucks the sticky bar away; scrolling up brings it back (BarAutoHide). */
+  .bar:not([data-titled]) { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+  .bar:not([data-titled])[data-tucked] { transform: translateY(-100%); }
   /* So does the Menu, now that it sits mid-row rather than at the right edge. */
   .bar-tool-menu { position: static; }
   .bar .bar-tool-menu > .bar-controls { top: calc(100% + 0.25rem); left: var(--gutter); right: var(--gutter); min-width: 0; }
@@ -143,6 +146,8 @@ a.bar-icon svg { width: 16px; height: 16px; fill: currentColor; }
 @media (max-width: 359px) {
   .bar .wordmark-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+@media (prefers-reduced-motion: reduce) { .bar { transition: none !important; } }
 
 /* Paper keeps the terms: the bar is print-hidden, so they print as a line of their own. */
 @media print {
