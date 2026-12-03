@@ -194,3 +194,4 @@
 .marketMore > summary { cursor: pointer; justify-self: start; font-size: var(--text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .marketMore > summary::-webkit-details-marker { display: none; }
 .marketMore[open] > summary { margin-bottom: 14px; }
+.marketMore { margin-bottom: 28px; }
