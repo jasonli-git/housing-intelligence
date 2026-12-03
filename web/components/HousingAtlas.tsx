@@ -34,6 +34,8 @@ const isLevel=(value:string|null):value is Level=>value==="states"||ATLAS_LEVELS
 // (review of 2026-11-09). The country stays one click away.
 const OPENING_LEVEL:AtlasLevel="municipality";
 const OPENING_MEASURE="sr1a_median_sale_price";
+/** The two layers a home's price can be read from, which the budget's price basis picks between. */
+const PRICE_LAYERS=["sr1a_median_sale_price","zhvi_sfr"];
 const PANELS_KEY="atlas-panels";
 // The two home values (lib/atlasCatalogue.ts VARIANTS) are never mixed on one map; a town
 // Zillow leaves out shows the Census figure in its card instead, labelled as the survey's.
@@ -74,6 +76,12 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   // (#496) the Budget explorer as a filter on the map (components/AtlasBudget.tsx).
   // The budget explorer reads New Jersey's prices alone.
   const budget=useAtlasBudget(atlasState==="NJ"?budgetData:undefined,level,metric);
+  // The map's price layer follows the price the budget counts (critique 2026-12-03): pricing
+  // a home on Zillow's estimate shows Zillow's layer, so the legend and the count agree. Only
+  // between the two price layers: a reader who chose another measure keeps it.
+  useEffect(()=>{if(!budget.on||budget.mode!=="own")return;const want=budget.basis==="zillow"?"zhvi_sfr":"sr1a_median_sale_price";setMetric(current=>PRICE_LAYERS.includes(current)&&current!==want&&entries.some(e=>e.metric_id===want&&e.levels.includes(level as AtlasLevel))?want:current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[budget.on,budget.mode,budget.basis]);
   const [sortBy,setSortBy]=useState<"figure"|"cost">("figure");
   const [budgetOpen,setBudgetOpen]=useState(false);
   // On a phone the card starts as its one-line summary, so the map stays in view.

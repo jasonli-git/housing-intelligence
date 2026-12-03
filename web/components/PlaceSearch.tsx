@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { PlacePicker } from "@/components/PlacePicker";
+import { budgetHref } from "@/lib/homeBudget";
 import { entryPath, type SearchEntry } from "@/lib/search";
 import { COVERED_STATES, coveredNames } from "@/lib/states";
 
@@ -50,7 +51,7 @@ export function PlaceSearch({
       onFocus={load}
       onPick={(entry) => router.push(entryPath(entry))}
       label={`Search for a town, county or ZIP code in ${coveredNames()}`}
-      emptyAction={<a href="/atlas?budget=1">Or start from a budget →</a>}
+      emptyAction={<a href={budgetHref()}>Or start from a budget →</a>}
       placeholder={variant === "hero" ? `Town, county or ZIP in ${COVERED_STATES.map((state) => state.code).join(" or ")}` : "Town, county or ZIP"}
       name={variant === "hero" ? "home-place-query" : "place-query"}
     />
