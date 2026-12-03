@@ -18,7 +18,7 @@ import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
 import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
-import { latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
+import { monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
 import { pageMetadata } from "@/lib/meta";
 import { BLUESKY_URL, X_URL } from "@/lib/site";
 import { LIBRARY_STORIES, storySlug } from "@/lib/storyLibrary";
@@ -37,7 +37,9 @@ const EXAMPLE_TOWNS: Record<string, { name: string; slug: string }[]> = {
   PA: [{ name: "Philadelphia", slug: "philadelphia" }, { name: "Pittsburgh", slug: "pittsburgh" }],
 };
 
-const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Mixed", flat: "Little changed", context: "Neither" };
+// One word for each reading, in both views (critique 2026-12-03): a figure that did not move
+// either way for a buyer, for whatever reason, reads "Neither".
+const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Neither", flat: "Neither", context: "Neither" };
 const SHORT_KIND: Record<RecordType, string> = { survey: "Survey", administrative: "Records", determination: "Determination", benchmark: "Benchmark", calculated: "Calculated", modelled: "Modelled" };
 // Which figures back each takeaway; the takeaway leads, the figures are its evidence.
 const EVIDENCE: Record<string, string[]> = { rate: ["rate"], afford: ["afford", "income"], choice: ["listings", "days", "cuts"], prices: ["prices"], rent: ["rent"], vacancy: ["vacancy"], building: ["starts", "supply"], sales: ["sales"], ownership: ["ownership"], delinquency: ["delinquency"] };
@@ -50,6 +52,18 @@ const GROUPS = [
   { label: "Building", ids: ["building", "sales"] },
   { label: "Owners", ids: ["ownership", "delinquency"] },
 ];
+
+/** A change as both views write it: an arrow for the direction, the amount, and "No change"
+    when it rounds to nothing ("0 days", "0.0 points" read as errors). */
+function Change({ tile, year }: { tile: ScoreTile; year?: boolean }) {
+  const text = (tile.change ?? "").trim();
+  if (!text) return <>—</>;
+  if (!/^[+\u2212-]/.test(text)) return <>No change</>;
+  return <><span aria-hidden="true">{text.startsWith("+") ? "▲" : "▼"}</span>{text.replace(/^[+\u2212-]/, "")}{year && <small> in a year</small>}</>;
+}
+
+/** Figures named in a sentence: "a", "a and b", "a, b and c". */
+const named = (tiles: ScoreTile[]) => { const names = tiles.map((t) => t.label.replace(/^./, (c) => c.toLowerCase())); return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`; };
 
 const points = (tile: ScoreTile) => tile.trend.flatMap((p) => (p.value === null ? [] : [{ date: p.date, value: p.value }]));
 /** The reading a year before the latest one, or null when the series is shorter than that. */
@@ -104,15 +118,6 @@ export default async function HousingLandingPage() {
   }));
 
   const tiles = scoreboard(series);
-  // Prices still rising is no gift to buyers even when the rise slows, so that card reads mixed.
-  // Figures that are neither easier nor harder for a buyer (sales, homeownership, delinquencies) read as context.
-  const toneOf = (id: string, group: ScoreTile[]) => { const tones = new Set(group.map((t) => t.tone)); const only = tones.size === 1 ? [...tones][0] : "mixed"; return id === "prices" ? "mixed" as const : only === "neutral" ? "context" as const : only === "flat" ? "flat" as const : only as "harder" | "easier" | "mixed"; };
-  // Affordability's tone is its own: income rising is good news, but the card is about the share.
-  const told = marketTakeaways(tiles, latestPrice(series.newHomePrice)).map((t) => { const group = tiles.filter((tile) => EVIDENCE[t.id]?.includes(tile.id)); return { id: t.id, headline: t.headline, detail: t.detail, tiles: group, tone: toneOf(t.id, t.id === "afford" ? group.filter((tile) => tile.id === "afford") : group) }; });
-  // The verdict above the figures (Milestone 67): the takeaways that read harder, then
-  // easier, in the takeaways' own words.
-  const said = (tone: string) => told.filter((t) => t.tone === tone).map((t) => t.headline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase()));
-  const harder = said("harder"), easier = said("easier");
   // Every figure, under the group of the takeaway it backs; one no takeaway names joins the last.
   const groupOf = (id: string) => GROUPS.findIndex((g) => g.ids.some((story) => EVIDENCE[story]?.includes(id)));
   const order = GROUPS.flatMap((g) => g.ids.flatMap((story) => EVIDENCE[story] ?? []));
@@ -122,6 +127,9 @@ export default async function HousingLandingPage() {
   // A glossary word in a figure's name is defined once, at its first row.
   const defined = new Set<string>();
   const reading = (t: ScoreTile) => (t.id === "prices" ? "mixed" : t.tone === "neutral" ? "context" : t.tone);
+  // The verdict above the figures names the same figures as the panels under it, so the two
+  // never disagree (critique 2026-12-03; it used to be built from the takeaways).
+  const harder = tiles.filter((t) => reading(t) === "harder"), easier = tiles.filter((t) => reading(t) === "easier");
   // MOCK (2026-11-11): where the compact view's mixed panel goes. A moved figure is a tile about
   // twice a mixed row's height; each panel's heading counts as one more. The mixed panel goes
   // under the shorter side; if that still leaves the sides more than two tiles apart, and
@@ -164,8 +172,8 @@ export default async function HousingLandingPage() {
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
         {(harder.length > 0 || easier.length > 0) && <p className={home.verdict}>
-          {harder.length > 0 && <><b>Harder this year:</b> {harder.join("; ")}. </>}
-          {easier.length > 0 && <><b>Easier:</b> {easier.join("; ")}.</>}
+          {harder.length > 0 && <><b>Harder this year:</b> {named(harder)}. </>}
+          {easier.length > 0 && <><b>Easier:</b> {named(easier)}.</>}
         </p>}
         {/* MOCK (2026-11-11): the compact view by default — only the figures that moved for a
             buyer, harder beside easier, each with its latest and its change. The full table
@@ -178,18 +186,18 @@ export default async function HousingLandingPage() {
         </div>
         <div className={home.compact} data-mixed={mixedAt}>
           {(["harder", "easier"] as const).map((tone) => { const rows = tiles.filter((t) => reading(t) === tone); return <section key={tone} className={`${home.compactCol} ${home[tone]}`} data-tone={tone} aria-labelledby={`market-${tone}`}>
-            <h3 id={`market-${tone}`}><i aria-hidden="true">{tone === "harder" ? "↗" : "↘"}</i>Getting {tone} <span>{rows.length} of {tiles.length}</span></h3>
-            {rows.length ? <ul>{rows.map((t) => { const up = (t.change ?? "").trim().startsWith("+"); return <li key={t.id}>
+            <h3 id={`market-${tone}`}>Getting {tone} <span>{rows.length} of {tiles.length}</span></h3>
+            {rows.length ? <ul>{rows.map((t) => <li key={t.id}>
               <span className={home.compactName}><Glossed text={t.label} defined={compactDefined} /></span>
               <b>{t.value}</b>
-              <em><span aria-hidden="true">{up ? "▲" : "▼"}</span>{(t.change ?? "—").replace(/^[+−-]/, "")}<small> in a year</small></em>
+              <em><Change tile={t} year /></em>
               <span className={home.compactSpark}><Spark tile={t} /></span>
-            </li>; })}</ul> : <p>Nothing this year.</p>}
+            </li>)}</ul> : <p>Nothing this year.</p>}
           </section>; })}
           {/* The figures that did not move, as a muted third panel placed by `mixedAt`. */}
           {(() => { const rest = tiles.filter((t) => !["harder", "easier"].includes(reading(t))); return rest.length ? <section className={`${home.compactCol} ${home.compactMixed} ${home.mixed}`} aria-labelledby="market-mixed">
-            <h3 id="market-mixed"><i aria-hidden="true">→</i>Neither harder nor easier <span>{rest.length} of {tiles.length}</span></h3>
-            <ul>{rest.map((t) => <li key={t.id}><span className={home.compactName}><Glossed text={t.label} defined={compactDefined} /></span><b>{t.value}</b><em>{t.change ?? "—"}</em></li>)}</ul>
+            <h3 id="market-mixed">Neither harder nor easier <span>{rest.length} of {tiles.length}</span></h3>
+            <ul>{rest.map((t) => <li key={t.id}><span className={home.compactName}><Glossed text={t.label} defined={compactDefined} /></span><b>{t.value}</b><em><Change tile={t} /></em></li>)}</ul>
           </section> : null; })()}
         </div>
         <div className={home.full}>
@@ -206,7 +214,7 @@ export default async function HousingLandingPage() {
               <th scope="row"><Glossed text={t.label} defined={defined} /><small className={home.under}><b>{TONE_WORDS[tone]}</b> · {t.period} · <a href={t.source.href} target="_blank" rel="noreferrer noopener">{t.source.name}</a></small></th>
               <td className={home.num}><b>{t.value}</b></td>
               <td className={`${home.num} ${home.wide}`}>{then === null ? "—" : written(t, then)}</td>
-              <td className={`${home.num} ${home.change}`}>{t.change ?? "—"}</td>
+              <td className={`${home.num} ${home.change}`}><Change tile={t} /></td>
               <td className={home.sparkCell}><Spark tile={t} /></td>
               <td className={`${home.wide} ${home.reading}`}>{TONE_WORDS[tone]}</td>
               <td className={home.wide}>{t.period}</td>
