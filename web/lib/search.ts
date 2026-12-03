@@ -92,6 +92,48 @@ export function matchEntries(entries: SearchEntry[], query: string, limit = 8): 
     .map(([, entry]) => entry);
 }
 
+/** Edit distance between two strings, a swap of neighbours counting as one edit. */
+function distance(a: string, b: string, cap: number): number {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev2: number[] = [], prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+      row.push(d);
+      best = Math.min(best, d);
+    }
+    if (best > cap) return cap + 1;
+    prev2 = prev; prev = row;
+  }
+  return prev[b.length];
+}
+
+/**
+ * Near misses for a query that matched nothing (critique 2026-12-01): "Hobokn" finds
+ * Hoboken. A name, or the start of one as long as the query, within one edit (two from
+ * seven letters), best first. Queries under four letters get none: too many names are
+ * one edit from "Ab".
+ */
+export function suggestEntries(entries: SearchEntry[], query: string, limit = 3): SearchEntry[] {
+  const q = normalised(query);
+  if (q.length < 4) return [];
+  const cap = q.length >= 7 ? 2 : 1;
+  const scored: [number, SearchEntry][] = [];
+  for (const entry of entries) {
+    const name = normalised(entry.name);
+    const d = Math.min(distance(q, name, cap), name.length > q.length ? distance(q, name.slice(0, q.length), cap) : cap + 1);
+    if (d <= cap) scored.push([d, entry]);
+  }
+  return scored
+    .sort(([da, a], [db, b]) => da - db || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.name.length - b.name.length || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(([, entry]) => entry);
+}
+
 /**
  * MOCK (2026-11-15): the name a result shows when other places share it. New Jersey has
  * five Franklins and six Washingtons, so a shared name carries its county,

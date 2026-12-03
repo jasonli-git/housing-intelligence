@@ -8,10 +8,10 @@ afterEach(cleanup);
 
 it("keeps the shared header search wording", () => {
   render(<PlaceSearch />);
-  expect(screen.getByRole("combobox", { name: "Search by state, town, county or ZIP code" }).getAttribute("placeholder")).toBe("Town, county or ZIP");
+  expect(screen.getByRole("combobox", { name: "Search for a town, county or ZIP code in New Jersey and Pennsylvania" }).getAttribute("placeholder")).toBe("Town, county or ZIP");
 });
 
 it("keeps the original hero wording and full accessible label", () => {
   render(<PlaceSearch variant="hero" />);
-  expect(screen.getByRole("combobox", { name: "Search by state, town, county or ZIP code" }).getAttribute("placeholder")).toBe("Town, county or ZIP in NJ or PA");
+  expect(screen.getByRole("combobox", { name: "Search for a town, county or ZIP code in New Jersey and Pennsylvania" }).getAttribute("placeholder")).toBe("Town, county or ZIP in NJ or PA");
 });
