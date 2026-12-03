@@ -1,3 +1,4 @@
+import type { RecordType } from "./kinds";
 import { annualHomePriceChange, type TrendPoint } from "./nationalBenchmarks";
 
 /**
@@ -29,6 +30,9 @@ export type ScoreTile = {
   summary: string;
   period: string;
   source: { name: string; href: string };
+  /** What kind of figure it is, where its own metric's kind would mislead: a figure this
+      site works out borrows a metric id for its history but is not that metric. */
+  kind?: RecordType;
   /** Two years of what the value shows, for the tile's faint line. */
   trend: TrendPoint[];
   /** How the history's scale is written. */
@@ -150,12 +154,14 @@ type Spec = {
   source: ScoreTile["source"];
   unit: ScoreTile["unit"];
   easier: Easier;
+  kind?: RecordType;
 };
 
 function tile(spec: Spec, value: string, delta: { text: string; n: number; flatBelow: number } | null, period: string, trend: TrendPoint[], now: number, then: number | null): ScoreTile {
   const { direction, tone } = delta ? toneOf(delta.n, spec.easier, delta.flatBelow) : { direction: null, tone: "neutral" as Tone };
   return {
     id: spec.id, metricId: spec.metricId, label: spec.label, value, period, trend, unit: spec.unit, source: spec.source,
+    ...(spec.kind ? { kind: spec.kind } : {}),
     change: delta?.text ?? null, direction, tone, now, then,
     summary: sentence(spec.label, value, delta?.text ?? null, tone, period),
   };
@@ -291,7 +297,9 @@ function affordability(series: ScoreSeries): ScoreTile | null {
   const trend: TrendPoint[] = [...prices.filter((p) => p.period_start >= from).map((p) => p.period_start), latest.period_start]
     .flatMap((date) => { const value = shareOn(date); return value === null ? [] : [{ date, value }]; });
   return tile(
-    { id: "afford", metricId: "us_median_hh_income", label: "Payment share of income", unit: "percent", easier: "down", source: { name: "Census", href: FRED("MEHOINUSA646N") } },
+    // Calculated here, not a Census survey figure (critique 2026-12-03): the income metric
+    // lends its id, so the kind is set rather than read from it.
+    { id: "afford", metricId: "us_median_hh_income", label: "Payment share of income", unit: "percent", easier: "down", kind: "calculated", source: { name: "Freddie Mac, Census", href: "https://www.freddiemac.com/pmms" } },
     `${now.toFixed(0)}%`,
     then === null ? null : { text: `${signed(now - then, 1)} points`, n: now - then, flatBelow: 0.5 },
     weekLabel(latest.period_start), trend, now, then,

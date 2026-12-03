@@ -134,6 +134,9 @@ describe("the scoreboard's 2026-11-05 additions", () => {
     const then = (monthlyPayment(400_000 * 0.8, 6.17) / (83_160 / 12)) * 100;
     expect(afford.then).toBeCloseTo(then, 6);
     expect(afford.value).toBe(`${now.toFixed(0)}%`);
+    // Worked out here, not the income survey whose id it borrows (critique 2026-12-03).
+    expect(afford.kind).toBe("calculated");
+    expect(afford.source.name).toBe("Freddie Mac, Census");
     expect(afford.tone).toBe(now - then >= 0.5 ? "harder" : now - then <= -0.5 ? "easier" : "flat");
   });
 
