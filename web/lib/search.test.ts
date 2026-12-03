@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Region } from "@/lib/api";
-import { entryPath, matchEntries, searchEntries } from "@/lib/search";
+import { entryPath, matchEntries, searchEntries, suggestEntries } from "@/lib/search";
 
 function region(region_id: number, level: string, name: string, name_lsad: string, parent_id: number | null = null): Region {
   return { region_id, geoid: String(region_id), level, name, name_lsad, state_code: "NJ", parent_id };
@@ -65,5 +65,19 @@ describe("matchEntries", () => {
   it("ignores case and extra spaces, and finds nothing for nothing", () => {
     expect(matchEntries(entries, "  BOONTON ")).toHaveLength(2);
     expect(matchEntries(entries, "   ")).toEqual([]);
+  });
+});
+
+describe("suggestEntries", () => {
+  const e = (id: number, name: string, level = "municipality") => ({ id, name, detail: "", level });
+  const all = [e(1, "Hoboken"), e(2, "Princeton"), e(3, "Toms River"), e(4, "Vineland"), e(5, "Ocean"), e(6, "Bergen", "county")];
+  it("finds a name one edit away, a swap included, and the start of a longer one", () => {
+    expect(suggestEntries(all, "Hobokn").map((x) => x.name)).toEqual(["Hoboken"]);
+    expect(suggestEntries(all, "Prniceton").map((x) => x.name)).toEqual(["Princeton"]);
+    expect(suggestEntries(all, "Tmos").map((x) => x.name)).toEqual(["Toms River"]);
+  });
+  it("offers nothing for short or far-off queries", () => {
+    expect(suggestEntries(all, "Hob")).toEqual([]);
+    expect(suggestEntries(all, "zzzz")).toEqual([]);
   });
 });

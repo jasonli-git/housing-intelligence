@@ -34,3 +34,36 @@ it("names the covered states when nothing matches", () => {
   expect(screen.getByRole("status").textContent).toMatch(/No place by that name in New Jersey and Pennsylvania/);
   expect(screen.queryByRole("listbox")).toBeNull();
 });
+
+it("chooses nothing in advance under an uncovered state's notice, so Enter does not open the borough", () => {
+  let picked: string | null = null;
+  render(<PlacePicker entries={entries} onPick={(e) => { picked = e.name; }} label="Search" placeholder="" name="q" />);
+  const box = screen.getByRole("combobox");
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "California" } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(picked).toBeNull();
+  fireEvent.keyDown(box, { key: "ArrowDown" });
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(picked).toBe("California");
+});
+
+it("offers a near miss for a typo, chosen only on purpose", () => {
+  let picked: string | null = null;
+  render(<PlacePicker entries={entries} onPick={(e) => { picked = e.name; }} label="Search" placeholder="" name="q" />);
+  const box = screen.getByRole("combobox");
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "Hobokn" } });
+  expect(screen.getByText(/Did you mean/)).toBeTruthy();
+  expect(screen.getByRole("option").textContent).toContain("Hoboken");
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(picked).toBeNull();
+});
+
+it("adds the caller's way forward to the no-match message", () => {
+  render(<PlacePicker entries={entries} onPick={() => {}} label="Search" placeholder="" name="q" emptyAction={<a href="/atlas?budget=1">Or start from a budget</a>} />);
+  const box = screen.getByRole("combobox");
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "zzzz" } });
+  expect(screen.getByRole("link", { name: "Or start from a budget" })).toBeTruthy();
+});

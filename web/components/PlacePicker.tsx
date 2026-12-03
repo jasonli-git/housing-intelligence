@@ -1,8 +1,8 @@
 "use client";
 
-import { type KeyboardEvent, useId, useMemo, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useMemo, useState } from "react";
 
-import { matchEntries, shownNames, type SearchEntry } from "@/lib/search";
+import { matchEntries, shownNames, suggestEntries, type SearchEntry } from "@/lib/search";
 import { COVERED_STATES, coveredNames, uncoveredStateName } from "@/lib/states";
 
 /**
@@ -28,6 +28,7 @@ export function PlacePicker({
   failed = false,
   className,
   role,
+  emptyAction,
 }: {
   /** The places to match, or null while they load. */
   entries: SearchEntry[] | null;
@@ -43,15 +44,23 @@ export function PlacePicker({
   failed?: boolean;
   className?: string;
   role?: string;
+  /** Offered after "No place by that name", such as the home page's budget way in. */
+  emptyAction?: ReactNode;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const id = useId();
 
-  const results = entries ? matchEntries(entries, query) : [];
+  const matched = entries ? matchEntries(entries, query) : [];
   const showing = open && query.trim().length > 0;
   const uncovered = uncoveredStateName(query);
+  // Near misses when nothing matched (critique 2026-12-01): "Hobokn" offers Hoboken.
+  const suggested = useMemo(() => (entries && showing && matched.length === 0 && !uncovered ? suggestEntries(entries, query) : []), [entries, showing, matched.length, uncovered, query]);
+  const results = matched.length ? matched : suggested;
+  // Nothing is chosen in advance under a notice or a guess: Enter on "California" must not
+  // open the borough in Pennsylvania the notice has just said is not the state.
+  const firstActive = (text: string) => (uncoveredStateName(text) || (entries && matchEntries(entries, text).length === 0) ? -1 : 0);
 
   function pick(entry: SearchEntry) {
     setOpen(false);
@@ -66,7 +75,7 @@ export function PlacePicker({
       setOpen(true);
       if (results.length === 0) return;
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((at) => showing ? (at + step + results.length) % results.length : step === 1 ? 0 : results.length - 1);
+      setActive((at) => showing && at >= 0 ? (at + step + results.length) % results.length : step === 1 ? 0 : results.length - 1);
     } else if (event.key === "Enter" && showing && results[active]) {
       event.preventDefault();
       pick(results[active]);
@@ -103,7 +112,7 @@ export function PlacePicker({
         onBlur={() => setOpen(false)}
         onChange={(event) => {
           setQuery(event.target.value);
-          setActive(0);
+          setActive(firstActive(event.target.value));
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
@@ -113,8 +122,9 @@ export function PlacePicker({
       {showing && (uncovered || results.length > 0) && <div className="search-results" onMouseDown={(event) => event.preventDefault()}>
         {uncovered && <p className="search-coverage" role="status">{uncovered} isn&apos;t covered yet. <CoveredLinks /></p>}
         {uncovered && results.length > 0 && <p className="search-group" id={`${id}-group`}>Places named {uncovered} in {coveredNames()}</p>}
+        {suggested.length > 0 && <p className="search-group" role="status">No place by that name. Did you mean:</p>}
         {results.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" className="search-list" aria-label={uncovered ? `Places named ${uncovered}` : "Places"}>
+        <ul id={`${id}-list`} role="listbox" className="search-list" aria-label={uncovered ? `Places named ${uncovered}` : suggested.length ? "Places with a similar name" : "Places"}>
           {results.map((entry, index) => (
             <li
               key={entry.id}
@@ -136,7 +146,7 @@ export function PlacePicker({
         )}
       </div>}
       {showing && results.length === 0 && !uncovered && <div className="search-results search-empty" role="status" onMouseDown={(event) => event.preventDefault()}>
-        {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks /></> : "Loading places…"}
+        {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks />{emptyAction && <> {emptyAction}</>}</> : "Loading places…"}
       </div>}
     </div>
   );
