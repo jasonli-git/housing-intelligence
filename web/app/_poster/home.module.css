@@ -189,6 +189,13 @@
 @media (max-width: 700px) { .compact[data-mixed] { grid-template-areas: "harder" "easier" "mixed"; } .compact[data-mixed="wide"] .compactMixed ul { columns: 1; } }
 /* The market's verdict in one sentence, above the figures (Milestone 67). */
 .verdict { max-width: 70ch; margin: 0 0 8px; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; text-wrap: pretty; }
+/* One short line each (critique 2026-12-03, N7), with a little air between them. */
+.verdict > span { display: block; }
+.verdict > span + span { margin-top: 6px; }
+/* Harder in red, easier in green (owner, 2026-12-03); the panels' --poster-tone-9 turns
+   pink in dark, so the red is a token of its own. */
+.verdictHarder { color: var(--verdict-harder); }
+.verdictEasier { color: var(--poster-tone-1); }
 
 /* The market's figures, folded under its verdict (2026-12-03). */
 .marketMore > summary { cursor: pointer; justify-self: start; font-size: var(--text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
