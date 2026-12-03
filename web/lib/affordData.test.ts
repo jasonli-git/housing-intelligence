@@ -26,7 +26,8 @@ it("reads unranked cost inputs in bounded batches and uses the latest annual obs
   expect(data?.counties[0]).toMatchObject({ insurance: 100, utilities: 210 });
   expect(data?.towns).toHaveLength(95);
   expect(data?.towns[94]).toMatchObject({ insurance: 100, utilities: 210 });
-  expect(api.costObservations).toHaveBeenCalledTimes(8);
+  // Five inputs (insurance, three utilities, the survey tax, Milestone 68), two batches each.
+  expect(api.costObservations).toHaveBeenCalledTimes(10);
   for (const [, ids] of vi.mocked(api.costObservations).mock.calls) expect(ids.length).toBeLessThanOrEqual(90);
   for (const [metric] of vi.mocked(api.rankings).mock.calls) expect(metric).not.toContain("acs_");
 });
@@ -56,7 +57,23 @@ it("keeps Zillow's index and recorded sales as two separate prices, never one fi
   const read = new Set(vi.mocked(api.rankings).mock.calls.map(([metric]) => metric));
   expect([...read].sort()).toEqual(["modiv_median_tax_bill", "sr1a_median_sale_price", "zhvi_sfr", "zori_all"]);
   for (const [metric] of vi.mocked(api.costObservations).mock.calls) {
-    expect(metric).toMatch(/^acs_median_(home_insurance|electricity|gas|water_sewer)$/);
+    expect(metric).toMatch(/^acs_median_(home_insurance|electricity|gas|water_sewer|real_estate_taxes)$/);
   }
 });
 
+
+it("takes each state's tax bill from its own source: New Jersey's records, Pennsylvania's survey (Milestone 68)", async () => {
+  vi.mocked(api.allRegions).mockImplementation(async (query) => ({ items: query.includes("county")
+    ? (query.includes("state=NJ") ? [{ region_id: 1, name: "Test County", level: "county", parent_id: null, state_code: "NJ" }] : [{ region_id: 50, name: "Penn County", level: "county", parent_id: null, state_code: "PA" }])
+    : (query.includes("state=NJ") ? [{ region_id: 2, name: "Jersey Town", level: "municipality", parent_id: 1, state_code: "NJ" }] : [{ region_id: 51, name: "Penn Borough", level: "municipality", parent_id: 50, state_code: "PA" }]),
+  total: 1 }) as never);
+  vi.mocked(api.rankings).mockImplementation(async (metric) => ({ items: metric === "modiv_median_tax_bill" ? [{ region_id: 2, value: 9000 }, { region_id: 51, value: 1 }] : [] }) as never);
+  vi.mocked(api.costObservations).mockImplementation(async (metric, ids) => ({ regions: ids.map((id) => ({
+    region_id: id, series: [{ value: metric === "acs_median_real_estate_taxes" ? 4100 : 100, period_start: "2019-01-01" }],
+  })) }) as never);
+  const data = await affordData();
+  expect(data?.towns.find((t) => t.id === 2)?.tax).toBe(9000);
+  // A New Jersey figure never stands in for Pennsylvania's, nor the survey for New Jersey's.
+  expect(data?.towns.find((t) => t.id === 51)?.tax).toBe(4100);
+  expect(data?.counties.find((t) => t.id === 50)?.tax).toBe(4100);
+});

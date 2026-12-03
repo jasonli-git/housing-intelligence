@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetFit, checkPlace, monthlyBudget, type Place, priceBy, reach, withinPrice } from "@/lib/afford";
+import { budgetFit, checkPlace, monthlyBudget, type Place, priceBy, reach, setAsideUnpriced, withinPrice } from "@/lib/afford";
 import { ownershipInputs, cashFit, utilityTotal } from "./budgetScenario";
 import { eachMonth, upFront } from "./ownership";
 
@@ -135,5 +135,24 @@ describe("withinPrice", () => {
   });
   it("finds nothing within a cap of zero", () => {
     expect(withinPrice(places, "own", 0)).toEqual([]);
+  });
+});
+
+describe("setAsideUnpriced", () => {
+  const place = (id: number, state: string, level: Place["level"], parentId: number | null, priced: boolean): Place =>
+    ({ id, name: `P${id}`, level, state, parentId, detail: null, home: priced ? 300_000 : null, sale: null, tax: null, rent: null });
+  it("lists the places a budget can price and counts the rest by state and county (Milestone 68)", () => {
+    const data = setAsideUnpriced({
+      counties: [place(1, "PA", "county", null, true), place(2, "PA", "county", null, false)],
+      towns: [place(10, "PA", "municipality", 1, true), place(11, "PA", "municipality", 1, false), place(12, "PA", "municipality", 2, false), place(20, "NJ", "municipality", 5, false)],
+    });
+    expect(data.counties.map((p) => p.id)).toEqual([1]);
+    expect(data.towns.map((p) => p.id)).toEqual([10]);
+    expect(data.unpriced).toEqual({ PA: { counties: 1, towns: { all: 2, 1: 1, 2: 1 } }, NJ: { counties: 0, towns: { all: 1, 5: 1 } } });
+  });
+  it("keeps a place with only a rent or only a sale price", () => {
+    const rent = { ...place(3, "NJ", "municipality", 5, false), rent: 1_800 };
+    const sale = { ...place(4, "NJ", "municipality", 5, false), sale: 410_000 };
+    expect(setAsideUnpriced({ counties: [], towns: [rent, sale] }).towns).toHaveLength(2);
   });
 });

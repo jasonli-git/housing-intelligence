@@ -13,7 +13,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Gloss } from "@/components/Gloss";
-import { budgetFit, monthlyBudget, priceBy, reach, withinPrice, type BudgetFit, type Mode, type Place, type PriceBasis, type Reached } from "@/lib/afford";
+import { budgetFit, monthlyBudget, priceBy, reach, TAX_FROM, withinPrice, type BudgetFit, type Mode, type Place, type PriceBasis, type Reached, type Unpriced } from "@/lib/afford";
 import { affordScope } from "@/lib/affordScope";
 import { DEFAULT_DOWN, DOWN_PAYMENTS, incomeFor } from "@/lib/cost";
 import { FHA_DOWN, FHA_LIMITS, UPKEEP_PCT } from "@/lib/costRules";
@@ -23,11 +23,22 @@ import { readHousehold } from "@/lib/household";
 import { useBudgetScenario } from "./useBudgetScenario";
 
 export type AtlasBudgetData = {
+  /** The state whose places these are: the map hands the budget one state at a time. */
+  state?: string;
+  /** Places with no price or rent, counted rather than listed (`setAsideUnpriced`). */
+  unpriced?: Unpriced;
   counties: Place[];
   towns: Place[];
   rate: { value: number; asOf: string };
-  asOf: { home: string; rent: string; tax: string; sale?: string; insurance?: string; utilities?: string };
+  asOf: { home: string; rent: string; tax: string; sale?: string; insurance?: string; utilities?: string; taxSurvey?: string };
 };
+
+/** Where the tax bill in a state's monthly cost comes from, for the card's chip. */
+function taxSource(data: AtlasBudgetData): string {
+  return TAX_FROM[data.state ?? "NJ"] === "survey"
+    ? `Census survey, what owners report paying, ${data.asOf.taxSurvey ?? "latest"}`
+    : `NJ assessment records, ${data.asOf.tax}`;
+}
 
 const money = (value: number) => formatValue(value, "usd");
 const MAX_DOWN = DOWN_PAYMENTS[DOWN_PAYMENTS.length - 1];
@@ -51,6 +62,13 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
   const [countyId, setCountyId] = useState<number | null>(null);
   const [addressRead, setAddressRead] = useState(false);
   const { personal, household, savePersonal, saveHousehold } = useBudgetScenario();
+  // Recorded sale prices are New Jersey's alone: a state without them is priced on Zillow's
+  // estimate, and the switch between the two is not offered (Milestone 68).
+  const hasSales = Boolean(data && [...data.counties, ...data.towns].some((p) => p.sale != null));
+  // A state with no tax bill anywhere cannot price buying from an income, only from a price:
+  // Pennsylvania's (Census B25103) loads after Milestone 68 merges, and a build before
+  // then must not show every town there as "No figure".
+  const hasTax = Boolean(data && [...data.counties, ...data.towns].some((p) => p.tax != null));
   useEffect(() => { setDown(personal.downPct ?? DEFAULT_DOWN); }, [personal.downPct]);
   useEffect(() => { setIncomeText(household.income === undefined ? "" : String(household.income)); }, [household.income]);
 
@@ -69,10 +87,11 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
     if (params.get("start") === "price" || priceMax) setStart("price");
     if (params.get("budget") === "1" || income || priceMax) setOn(true);
     setMode(params.get("mode") === "rent" || (!params.has("mode") && params.get("for") === "rent") ? "rent" : "own");
-    setBasis(params.get("price") === "zillow" ? "zillow" : "sales");
+    setBasis(params.get("price") === "zillow" || !hasSales ? "zillow" : "sales");
     const downParam = Number(params.get("down"));
     if ((DOWN_PAYMENTS as readonly number[]).includes(downParam)) setDown(downParam);
-    if (params.has("place") || params.has("county")) setCountyId(affordScope(params, [...data.counties, ...data.towns]).countyId);
+    // Read again when the map changes state, so a county of the last state is not kept.
+    setCountyId(params.has("place") || params.has("county") ? affordScope(params, [...data.counties, ...data.towns]).countyId : null);
     setAddressRead(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
@@ -85,9 +104,10 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
       for (const key of ["budget", "mode", "for", "price", "county", "income", "start", "price-max"]) if (key !== "income" || !on) p.delete(key);
       if (on) {
         p.set("budget", "1");
+        // Without sale prices, Zillow's estimate is the only basis, so the address needs no word for it.
         if (start === "price") { p.set("start", "price"); const cap = parseAmount(priceText); if (cap) p.set("price-max", String(cap)); }
         if (mode === "rent") p.set("mode", "rent");
-        if (mode === "own" && basis === "zillow") p.set("price", "zillow");
+        if (mode === "own" && basis === "zillow" && hasSales) p.set("price", "zillow");
         if (countyId !== null) p.set("county", String(countyId));
         if (p.has("income")) { const value = parseAmount(incomeText); if (value) p.set("income", String(value)); else p.delete("income"); }
       }
@@ -98,7 +118,8 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
 
   const income = parseAmount(incomeText) ?? 0;
   const cap = parseAmount(priceText) ?? 0;
-  const byPrice = start === "price";
+  const incomeOpen = hasTax || mode === "rent";
+  const byPrice = start === "price" || !incomeOpen;
   const ratePct = personal.ratePct ?? data?.rate.value ?? 0;
   const options = { mode, income, downPct: down, ratePct, personal };
   // The line each place is held against: a month's budget from an income, or the price
@@ -112,6 +133,8 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
     if (!data || !active) return null;
     const pool = atTowns ? data.towns : data.counties;
     const scoped = atTowns && countyId !== null ? pool.filter((p) => p.parentId === countyId) : pool;
+    const aside = data.unpriced?.[data.state ?? "NJ"];
+    const setAside = !aside ? 0 : atTowns ? aside.towns[countyId ?? "all"] ?? 0 : aside.counties;
     const rows = byPrice ? withinPrice(priceBy(scoped, basis), mode, cap) : reach(priceBy(scoped, basis), options);
     const byId = new Map<number, { row: Reached; fit: BudgetFit }>(rows.map((row) => [row.place.id, { row, fit: budgetFit(row, line) }]));
     const within = rows.filter((r) => r.within);
@@ -120,7 +143,8 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
       byId,
       within: within.length,
       outOf: rows.length,
-      unlisted: scoped.length - rows.length,
+      // Listed places the mode could not price, and those set aside with no figure at all.
+      unlisted: scoped.length - rows.length + setAside,
       nearMisses: rows.filter((r) => !r.within && r.missing.length === 0).slice(0, 4),
       // A named price is a home's or a rent, so switching modes changes what it means: no tips.
       otherModeFits: byPrice ? 0 : count({ ...options, mode: mode === "own" ? "rent" : "own" }).filter((r) => r.within).length,
@@ -131,7 +155,7 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
   }, [data, active, atTowns, countyId, basis, mode, income, down, ratePct, personal, byPrice, cap]);
 
   return {
-    data, on, setOn, incomeText, mode, basis, setBasis, down, countyId, setCountyId,
+    data, on, setOn, incomeText, mode, basis, setBasis, hasSales, incomeOpen, down, countyId, setCountyId,
     income, line, ratePct, reading, active, atTowns, metric, personal, household, savePersonal,
     start, setStart, priceText, setPriceText, byPrice, amount,
     /** A named price is a home's or a month's rent, so it is cleared when the mode changes. */
@@ -148,7 +172,7 @@ export function useAtlasBudget(data: AtlasBudgetData | undefined, level: string,
       if (byPrice) { p.set("start", "price"); if (cap > 0) p.set("price-max", String(cap)); }
       else if (income > 0) p.set("income", String(income));
       if (mode === "rent") p.set("mode", "rent");
-      else { if (basis === "zillow") p.set("price", "zillow"); if (down !== DEFAULT_DOWN) p.set("down", String(down)); }
+      else { if (basis === "zillow" && hasSales) p.set("price", "zillow"); if (down !== DEFAULT_DOWN) p.set("down", String(down)); }
       if (countyId !== null) p.set("county", String(countyId));
     },
     setCash(text: string) { saveHousehold({ ...household, cash: parseAmount(text) ?? undefined }); },
@@ -190,16 +214,16 @@ export function BudgetPanel({ budget, onShowTowns }: { budget: AtlasBudget; onSh
   ].filter((t): t is { key: string; label: string; act: () => void } => Boolean(t)) : [];
   return <fieldset className="atlas-budget">
     <legend>Exclude what’s out of reach</legend>
-    <div className="atlas-seg atlas-seg-small" role="radiogroup" aria-label="Start from">{(["income", "price"] as const).map((key) => <button type="button" role="radio" key={key} aria-checked={b.start === key} onClick={() => b.setStart(key)}>{key === "income" ? "My income" : b.mode === "rent" ? "A rent" : "A price"}</button>)}</div>
+    {b.incomeOpen && <div className="atlas-seg atlas-seg-small" role="radiogroup" aria-label="Start from">{(["income", "price"] as const).map((key) => <button type="button" role="radio" key={key} aria-checked={b.start === key} onClick={() => b.setStart(key)}>{key === "income" ? "My income" : b.mode === "rent" ? "A rent" : "A price"}</button>)}</div>}
     {b.byPrice
       ? <label className="atlas-budget-income"><span aria-hidden="true">$</span><input inputMode="numeric" autoComplete="off" value={b.priceText} placeholder={b.mode === "rent" ? "Rent up to" : "Price up to"} aria-label={b.mode === "rent" ? "Most you would pay in rent a month" : "Most you would pay for a home"} onChange={(e) => b.setPriceText(e.target.value)} />{b.mode === "rent" && <small aria-hidden="true">/ mo</small>}</label>
       : <label className="atlas-budget-income"><span aria-hidden="true">$</span><input inputMode="numeric" autoComplete="off" value={b.incomeText} placeholder="Income a year" aria-label="Household income a year, before tax" onChange={(e) => b.setIncome(e.target.value)} /><small aria-hidden="true">/ yr</small></label>}
     <div className="atlas-budget-row">
       <div className="atlas-seg" role="radiogroup" aria-label="Buy or rent">{(["own", "rent"] as const).map((m) => <button type="button" role="radio" key={m} aria-checked={b.mode === m} onClick={() => b.setMode(m)}>{m === "own" ? "Buy" : "Rent"}</button>)}</div>
       {b.mode === "own" && !b.byPrice && <select className="atlas-budget-select" aria-label="Down payment" value={b.down} onChange={(e) => b.setDownPct(Number(e.target.value))}>{DOWN_PAYMENTS.map((d) => <option key={d} value={d}>{d}% down</option>)}</select>}
-      {b.atTowns && <select className="atlas-budget-select" aria-label="Search in" value={b.countyId ?? "all"} onChange={(e) => b.setCountyId(e.target.value === "all" ? null : Number(e.target.value))}><option value="all">All NJ</option>{counties.map((c) => <option key={c.id} value={c.id}>{c.name.replace(/ County$/, "")}</option>)}</select>}
+      {b.atTowns && <select className="atlas-budget-select" aria-label="Search in" value={b.countyId ?? "all"} onChange={(e) => b.setCountyId(e.target.value === "all" ? null : Number(e.target.value))}><option value="all">All {b.data.state ?? "NJ"}</option>{counties.map((c) => <option key={c.id} value={c.id}>{c.name.replace(/ County$/, "")}</option>)}</select>}
     </div>
-    {b.mode === "own" && <div className="atlas-seg atlas-seg-small" role="radiogroup" aria-label="Price homes by" title="Which price the budget uses; the map shows the same one.">{(["sales", "zillow"] as const).map((key) => <button type="button" role="radio" key={key} aria-checked={b.basis === key} onClick={() => b.setBasis(key)}>{key === "zillow" ? "Zillow estimate" : "Sale prices"}</button>)}</div>}
+    {b.mode === "own" && b.hasSales && <div className="atlas-seg atlas-seg-small" role="radiogroup" aria-label="Price homes by" title="Which price the budget uses; the map shows the same one.">{(["sales", "zillow"] as const).map((key) => <button type="button" role="radio" key={key} aria-checked={b.basis === key} onClick={() => b.setBasis(key)}>{key === "zillow" ? "Zillow estimate" : "Sale prices"}</button>)}</div>}
 
     {!b.atTowns && !b.active && b.amount > 0 ? <p className="atlas-budget-hint">Budgets price towns and counties. <button type="button" className="atlas-inline-link" onClick={onShowTowns}>Show towns</button></p>
       : b.amount <= 0 ? <p className="atlas-budget-hint">{b.byPrice ? `Enter ${b.mode === "rent" ? "a rent" : "a price"} to fade what’s out of reach.` : "Enter an income to fade what’s out of reach."}</p>
@@ -234,14 +258,14 @@ export function BudgetPanel({ budget, onShowTowns }: { budget: AtlasBudget; onSh
           <ul className="atlas-budget-chips">
             <li title={b.basis === "sales" ? `NJ deed records, ${asOf.sale ?? "latest"}` : `Zillow, ${asOf.home}`}>{b.basis === "sales" ? "Median sale price" : "Zillow home value"}</li>
             <li title={b.personal.ratePct === undefined ? `National average, ${b.data.rate.asOf}` : "Your rate"}>30-yr loan {b.ratePct.toFixed(2)}%</li>
-            <li title={`NJ assessment records, ${asOf.tax}`}>Tax bill</li>
+            <li title={taxSource(b.data)}>Tax bill</li>
             <li>Insurance</li><li>Utilities</li><li>PMI if due</li><li>Upkeep {b.personal.upkeepPct ?? UPKEEP_PCT}%</li>
           </ul>
           <ul className="atlas-budget-chips" data-off><li>HOA fees</li><li>Flood insurance</li></ul>
         </> : <ul className="atlas-budget-chips"><li title={`Zillow, ${asOf.rent}`}>Asking rent</li></ul>}
       </section>
 
-      {b.byPrice ? <p className="atlas-budget-fine">Compares each place’s typical {b.mode === "rent" ? "rent" : "price"} with yours. {b.mode === "own" && "The loan, tax bill and upkeep are not counted: start from your income for a monthly cost. "}<button type="button" className="atlas-inline-link" onClick={() => b.setStart("income")}>Start from my income</button></p> : <p className="atlas-budget-fine"><Gloss>{"Fits at 30% of income before tax (HUD's cost-burden line). Not loan approval."}</Gloss> Saved in this browser.{b.mode === "own" && b.down === FHA_DOWN && <> <a href={FHA_LIMITS.url} target="_blank" rel="noreferrer">FHA loan limits</a> not checked.</>}</p>}
+      {b.byPrice ? <p className="atlas-budget-fine">Compares each place’s typical {b.mode === "rent" ? "rent" : "price"} with yours. {b.mode === "own" && "The loan, tax bill and upkeep are not counted" + (b.incomeOpen ? ": start from your income for a monthly cost. " : ". ")}{b.incomeOpen && <button type="button" className="atlas-inline-link" onClick={() => b.setStart("income")}>Start from my income</button>}</p> : <p className="atlas-budget-fine"><Gloss>{"Fits at 30% of income before tax (HUD's cost-burden line). Not loan approval."}</Gloss> Saved in this browser.{b.mode === "own" && b.down === FHA_DOWN && <> <a href={FHA_LIMITS.url} target="_blank" rel="noreferrer">FHA loan limits</a> not checked.</>}</p>}
     </details>}
   </fieldset>;
 }

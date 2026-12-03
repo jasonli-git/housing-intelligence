@@ -14,8 +14,9 @@ const short = (n: number) => `$${Math.round(n / 1000)}k`;
  * towns have a typical home value at or under it, and, behind a tap, three priced closest under it.
  *
  * It reads Zillow's typical home value, not recorded sale prices: Zillow covers both states,
- * sale prices only New Jersey. The map's budget explorer covers New Jersey only, so the
- * link opens it on Zillow's values at the same price, where the count matches this one.
+ * sale prices only New Jersey. Each state's link opens the map's budget explorer in that
+ * state on Zillow's values at the same price, where the count matches this one (both
+ * states since Milestone 68; New Jersey's alone before).
  */
 export function HomeBudgetBand({ data }: { data: AffordData }) {
   return <section className={band.band} aria-labelledby="budget-band-heading">
@@ -45,7 +46,7 @@ export function HomeBudgetBand({ data }: { data: AffordData }) {
             </div>;
           })}
         </details>
-        <Link className={band.go} href={budgetHref(budget)}>See New Jersey&apos;s on the map →</Link>
+        <p className={band.go}>On the map: {COVERED_STATES.map((state, i) => <span key={state.code}>{i > 0 && " · "}<Link href={budgetHref(budget, state.code)}>{state.name}</Link></span>)}</p>
       </section>)}
     </div>
   </section>;

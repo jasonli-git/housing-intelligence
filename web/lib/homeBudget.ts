@@ -5,8 +5,9 @@ import type { Place } from "@/lib/afford";
  * 2026-12-03): from a price, on Zillow's typical home value, the figure the budget band
  * counts. The Menu's own entry keeps the explorer's defaults.
  */
-export function budgetHref(priceMax?: number): string {
-  return `/atlas?budget=1&start=price${priceMax ? `&price-max=${priceMax}` : ""}&price=zillow`;
+export function budgetHref(priceMax?: number, state?: string): string {
+  // The map opens on New Jersey; another covered state is named (Milestone 68).
+  return `/atlas?budget=1&start=price${priceMax ? `&price-max=${priceMax}` : ""}&price=zillow${state && state !== "NJ" ? `&state=${state}` : ""}`;
 }
 
 /** The price points the home page's budget band reads at (owner, 2026-12-03). */
