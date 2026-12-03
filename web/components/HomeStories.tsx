@@ -1,21 +1,23 @@
 import Link from "next/link";
-import { StoryCard } from "./StoryCard";
-import { EDITOR_PICKS, LIBRARY_STORIES, storyBySlug } from "@/lib/storyLibrary";
+import { LIBRARY_STORIES } from "@/lib/storyLibrary";
+import { ThemedShot } from "./ThemedShot";
 
-/**
- * Three real stories, each its own way in, and a link to the rest (critique 2026-12-03: the
- * collage of cropped chart fragments named no story and could not be picked from). The
- * editor's picks, less the story the first screen features, so none shows twice.
- */
-export function HomeStories({ exclude }: { exclude?: string }) {
-  const picks = EDITOR_PICKS.filter((slug) => slug !== exclude).slice(0, 3).map(storyBySlug);
+// The X and Bluesky marks are in the first screen's trust list, so not repeated here
+// (critique 2026-11-30).
+export function HomeStories() {
   return <section className="home-stories" aria-labelledby="home-stories-heading">
-    <div className="home-stories-head">
-      <h2 id="home-stories-heading">Visual stories</h2>
-      <Link href="/stories" prefetch={false}>All {LIBRARY_STORIES.length} stories →</Link>
-    </div>
-    <ul className="home-stories-picks">
-      {picks.map((story) => <li key={story.href}><StoryCard story={story} /></li>)}
-    </ul>
+    <Link className="home-stories-gateway" href="/stories" prefetch={false}>
+      <div className="home-stories-copy">
+        <h2 id="home-stories-heading">Visual stories</h2>
+        <p className="home-stories-count"><strong>{LIBRARY_STORIES.length} stories</strong><span aria-hidden="true"> · </span>New Jersey</p>
+      </div>
+      {/* Real chart fragments form one decorative composition, not new plotted data
+          or separate destinations. The collection supplies full charts and sources. */}
+      <div className="home-stories-gallery" aria-hidden="true">
+        <ThemedShot name="stories/the-wawa-line" width={1440} height={900} className="gallery-fragment gallery-map" />
+        <ThemedShot name="stories/the-starbucks-index" width={1440} height={900} className="gallery-fragment gallery-dots" />
+        <ThemedShot name="stories/the-flood-claims-calendar" width={1440} height={900} className="gallery-fragment gallery-calendar" />
+      </div>
+    </Link>
   </section>;
 }
