@@ -29,8 +29,11 @@ export function HomeBudgetBand({ data }: { data: AffordData }) {
         {/* Counts first; the example towns fold behind a tap (critique 2026-12-03): three
             cards of nine linked towns each ran past 1,100px on a phone. */}
         {COVERED_STATES.map((state) => {
-          const { within, priced } = budgetBuys(data.towns, state.code, budget);
-          return <p key={state.code} className={band.stateRow}><b>{within.toLocaleString("en-US")}</b> of {priced.toLocaleString("en-US")} priced {state.name} towns</p>;
+          // Says how many towns have a value, out of how many the state has (critique
+          // 2026-12-03): "of 240 priced" read as if Pennsylvania had 240 towns.
+          const { within, priced, total } = budgetBuys(data.towns, state.code, budget);
+          const n = (x: number) => x.toLocaleString("en-US");
+          return <p key={state.code} className={band.stateRow}><b>{n(within)}</b> of the {n(priced)} {state.name} towns with a Zillow value <span>(of {n(total)})</span></p>;
         })}
         <details className={band.examples}>
           <summary>Towns near {short(budget)}</summary>

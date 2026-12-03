@@ -6,7 +6,8 @@
 .head > span { font-size: var(--text-small); color: var(--text-secondary); }
 .head a { color: inherit; }
 
-.budgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* `start`: opening one card's towns grows that card alone (critique 2026-12-03). */
+.budgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
 /* A column, so every card's map link sits on the same line whatever wraps above it. */
 .budget { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-card); }
 .budget h3 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -14,6 +15,7 @@
 .budget h3 span { margin-right: 2px; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
 .stateRow { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 15px; }
 .stateRow b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.stateRow span { color: var(--text-secondary); white-space: nowrap; }
 /* The example towns, folded. The summary and each town are full-height tap targets (44px). */
 .examples { border-top: 1px solid var(--border); }
 .examples > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 600; }

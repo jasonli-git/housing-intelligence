@@ -20,10 +20,11 @@ async function latest(metricId: string, level: string): Promise<Map<number, Rank
   return new Map((ranking?.items ?? []).map((item) => [item.region_id, item]));
 }
 
-/** A level's regions in every covered state, or null if any state's request failed. */
-async function coveredRegions(level: string, limit: number) {
+/** A level's regions in every covered state, or null if any state's request failed. Paged
+ *  (critique 2026-12-03): one request of 1,000 cut Pennsylvania's 2,571 towns short. */
+async function coveredRegions(level: string) {
   const parts = await Promise.all(
-    COVERED_STATES.map((state) => api.regions(`level=${level}&state=${state.code}&limit=${limit}`)),
+    COVERED_STATES.map((state) => api.allRegions(`level=${level}&state=${state.code}`)),
   );
   return parts.every((part) => part) ? { items: parts.flatMap((part) => part!.items) } : null;
 }
@@ -31,8 +32,8 @@ async function coveredRegions(level: string, limit: number) {
 /** The one server-built affordability payload shared by `/` and the durable `/afford` URL. */
 export async function affordData(): Promise<AffordData | null> {
   const [counties, towns, catalog, rate, ...series] = await Promise.all([
-    coveredRegions("county", 50),
-    coveredRegions("municipality", 1000),
+    coveredRegions("county"),
+    coveredRegions("municipality"),
     api.metrics(),
     nationalMortgageRate(),
     latest("zhvi_sfr", "county"),
