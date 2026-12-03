@@ -6,6 +6,7 @@ import home from "./_poster/home.module.css";
 import original from "./homepage.module.css";
 import "./housing-entry.css";
 import "./state-navigation.css";
+import "./stories/story-cards.css";
 import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
 import { FeaturedStory } from "@/components/FeaturedStory";
@@ -243,7 +244,7 @@ export default async function HousingLandingPage() {
         <div className={home.map}><RegionMap panels={panels} covered={covered} /></div>
       </section>
 
-      <div className={home.storiesCard}><HomeStories /></div>
+      <div className={home.storiesCard}><HomeStories exclude={story.slug} /></div>
     </main>
   </div>;
 }

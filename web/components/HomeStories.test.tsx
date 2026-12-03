@@ -2,23 +2,24 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { HomeStories } from "./HomeStories";
-import { LIBRARY_STORIES } from "@/lib/storyLibrary";
+import { EDITOR_PICKS, LIBRARY_STORIES, storyBySlug } from "@/lib/storyLibrary";
 
 afterEach(cleanup);
 
-it("provides one collection gateway with the real story count and decorative chart fragments", () => {
+it("shows three real stories by title, each its own link, and the way to the rest", () => {
   render(<HomeStories />);
   const section = screen.getByRole("region", { name: "Visual stories" });
-  // One gateway into the collection; the follow marks are in the first screen, not here.
-  const links = within(section).getAllByRole("link");
-  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/stories"]);
-  expect(within(section).getByText(`${LIBRARY_STORIES.length} stories`)).toBeTruthy();
-  expect(links[0].textContent).toContain("New Jersey");
-  expect(within(section).queryByText(/Explore collection/)).toBeNull();
-  expect(section.querySelectorAll(".gallery-fragment")).toHaveLength(3);
-  expect(section.querySelector(".home-stories-gallery")?.getAttribute("aria-hidden")).toBe("true");
-  expect(section.querySelectorAll("img")).toHaveLength(6);
-  expect(section.querySelector('img[src*="stories-index"]')).toBeNull();
-  expect(within(section).queryByRole("button")).toBeNull();
-  expect(within(section).queryByRole("list")).toBeNull();
+  const stories = within(section).getAllByRole("listitem");
+  expect(stories).toHaveLength(3);
+  const picks = EDITOR_PICKS.slice(0, 3).map(storyBySlug);
+  expect(stories.map((s) => within(s).getByRole("heading").textContent)).toEqual(picks.map((p) => p.title));
+  expect(stories.map((s) => within(s).getByRole("link").getAttribute("href"))).toEqual(picks.map((p) => p.href));
+  expect(within(section).getByRole("link", { name: `All ${LIBRARY_STORIES.length} stories →` }).getAttribute("href")).toBe("/stories");
+});
+
+it("leaves out the story the first screen already features", () => {
+  render(<HomeStories exclude={EDITOR_PICKS[0]} />);
+  const hrefs = within(screen.getByRole("list")).getAllByRole("link").map((a) => a.getAttribute("href"));
+  expect(hrefs).toHaveLength(3);
+  expect(hrefs).not.toContain(storyBySlug(EDITOR_PICKS[0]).href);
 });
