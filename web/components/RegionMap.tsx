@@ -120,7 +120,7 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
             {REGIONS.map((r) => { const p = panels.find((x) => x.name === r), price = p?.figures.find((f) => f.id === "price"); return <li key={r}>
               <button type="button" onClick={() => choose(r)} aria-controls="region-panel">
                 <b>{r}</b>
-                <span>{price ? <>New homes {price.value}</> : "Figures not loaded"}{p?.salesShare != null && <> · {percent(p.salesShare)} of sales</>}</span>
+                <span>{price ? <>Newly built homes {price.value}</> : "Figures not loaded"}{p?.salesShare != null && <> · {percent(p.salesShare)} of sales</>}</span>
                 <i aria-hidden="true">→</i>
               </button>
             </li>; })}

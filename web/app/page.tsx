@@ -37,7 +37,7 @@ const EXAMPLE_TOWNS: Record<string, { name: string; slug: string }[]> = {
   PA: [{ name: "Philadelphia", slug: "philadelphia" }, { name: "Pittsburgh", slug: "pittsburgh" }],
 };
 
-const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Mixed", flat: "Little changed", context: "Context" };
+const TONE_WORDS = { harder: "Harder", easier: "Easier", mixed: "Mixed", flat: "Little changed", context: "Neither" };
 const SHORT_KIND: Record<RecordType, string> = { survey: "Survey", administrative: "Records", determination: "Determination", benchmark: "Benchmark", calculated: "Calculated", modelled: "Modelled" };
 // Which figures back each takeaway; the takeaway leads, the figures are its evidence.
 const EVIDENCE: Record<string, string[]> = { rate: ["rate"], afford: ["afford", "income"], choice: ["listings", "days", "cuts"], prices: ["prices"], rent: ["rent"], vacancy: ["vacancy"], building: ["starts", "supply"], sales: ["sales"], ownership: ["ownership"], delinquency: ["delinquency"] };
@@ -188,7 +188,7 @@ export default async function HousingLandingPage() {
           </section>; })}
           {/* The figures that did not move, as a muted third panel placed by `mixedAt`. */}
           {(() => { const rest = tiles.filter((t) => !["harder", "easier"].includes(reading(t))); return rest.length ? <section className={`${home.compactCol} ${home.compactMixed} ${home.mixed}`} aria-labelledby="market-mixed">
-            <h3 id="market-mixed"><i aria-hidden="true">→</i>Mixed or little changed <span>{rest.length} of {tiles.length}</span></h3>
+            <h3 id="market-mixed"><i aria-hidden="true">→</i>Neither harder nor easier <span>{rest.length} of {tiles.length}</span></h3>
             <ul>{rest.map((t) => <li key={t.id}><span className={home.compactName}><Glossed text={t.label} defined={compactDefined} /></span><b>{t.value}</b><em>{t.change ?? "—"}</em></li>)}</ul>
           </section> : null; })()}
         </div>
