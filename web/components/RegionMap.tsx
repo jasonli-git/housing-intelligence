@@ -7,7 +7,7 @@ import s from "./RegionMap.module.css";
 import { unpack, type PackedOutline } from "@/lib/mapdata";
 import type { Outline } from "@/lib/globe";
 import { COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, stateLabels, type CoverageRegion, type CoverageViewport } from "@/lib/coverageMap";
-import { DIVISION_PRICE_SOURCE, type RegionPanel } from "@/lib/regionFigures";
+import { DIVISION_PRICE_SOURCE, DIVISION_STATES, type RegionPanel } from "@/lib/regionFigures";
 
 export type CoveredCard = { code: string; name: string; path: string; towns: number; examples: { name: string; href: string }[] };
 
@@ -96,14 +96,14 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
           <h3>{panel.name}</h3>
           {panel.prices.length > 0 && <div className={s.block}>
             <h4>Existing homes, price change in a year</h4>
-            <ul className={s.prices}>{panel.prices.map((d) => <li key={d.name}><span>{d.name}</span><b>{d.change}</b></li>)}</ul>
+            <ul className={s.prices}>{panel.prices.map((d) => <li key={d.name}><span>{d.name}{DIVISION_STATES[d.name] && <small className={s.states}>{DIVISION_STATES[d.name]}</small>}</span><b>{d.change}</b></li>)}</ul>
             <p className={s.cite}>Same homes resold, {panel.prices[0].period} · <a href={DIVISION_PRICE_SOURCE.href} target="_blank" rel="noreferrer noopener">{DIVISION_PRICE_SOURCE.name}</a></p>
           </div>}
           <dl className={s.figures}>
             {panel.figures.map((f) => <div key={f.id}>
               <dt>{f.label}</dt>
               <dd><b>{f.value}</b>{f.change && <span>{f.change} in a year</span>}</dd>
-              <dd className={s.cite}>{f.period} · <a href={f.source.href} target="_blank" rel="noreferrer noopener">{f.source.name}</a>{f.id === "sales" && panel.salesShare !== null && <> · {percent(panel.salesShare)} of the US</>}</dd>
+              <dd className={s.cite}>{f.period} · <a href={f.source.href} target="_blank" rel="noreferrer noopener">{f.source.name}</a>{f.id === "sales" && panel.salesShare !== null && <> · {percent(panel.salesShare)} of US new-home sales</>}</dd>
             </div>)}
           </dl>
           {here.length > 0 ? <div className={s.cards}>
@@ -120,7 +120,7 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
             {REGIONS.map((r) => { const p = panels.find((x) => x.name === r), price = p?.figures.find((f) => f.id === "price"); return <li key={r}>
               <button type="button" onClick={() => choose(r)} aria-controls="region-panel">
                 <b>{r}</b>
-                <span>{price ? <>Newly built homes {price.value}</> : "Figures not loaded"}{p?.salesShare != null && <> · {percent(p.salesShare)} of sales</>}</span>
+                <span>{price ? <>New homes sell for about {price.value}</> : "Figures not loaded"}{p?.salesShare != null && <> · {percent(p.salesShare)} of US new-home sales</>}</span>
                 <i aria-hidden="true">→</i>
               </button>
             </li>; })}

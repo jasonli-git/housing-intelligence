@@ -1,4 +1,4 @@
-import { compact, monthLabel, quarterLabel } from "./nationalScoreboard";
+import { monthLabel, quarterLabel } from "./nationalScoreboard";
 
 /**
  * What the home page's region map says about each of the Census Bureau's four regions
@@ -78,6 +78,23 @@ export function threeMonthMean(readings: readonly Reading[]): Reading[] {
   });
 }
 
+/** The states in each Census division, so a division's name says where it is (critique 2026-12-03). */
+export const DIVISION_STATES: Record<string, string> = {
+  "New England": "CT, ME, MA, NH, RI, VT",
+  "Middle Atlantic": "NJ, NY, PA",
+  "East North Central": "IL, IN, MI, OH, WI",
+  "West North Central": "IA, KS, MN, MO, NE, ND, SD",
+  "South Atlantic": "DE, DC, FL, GA, MD, NC, SC, VA, WV",
+  "East South Central": "AL, KY, MS, TN",
+  "West South Central": "AR, LA, OK, TX",
+  "Mountain": "AZ, CO, ID, MT, NV, NM, UT, WY",
+  "Pacific": "AK, CA, HI, OR, WA",
+};
+
+/** 21,400 → "21,000 a year": a yearly pace in words rather than "21K/yr". */
+const perYear = (n: number) => `${(n >= 10_000 ? Math.round(n / 1_000) * 1_000 : Math.round(n / 100) * 100).toLocaleString("en-US")} a year`;
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 /** One region's panel. `nationSales` gives the region's share of the country's sales. */
 export function regionPanel(series: RegionSeries, nationSales: readonly Reading[] = []): RegionPanel {
   const prices = series.divisions.flatMap((d) => {
@@ -93,9 +110,10 @@ export function regionPanel(series: RegionSeries, nationSales: readonly Reading[
     figures.push({ id, label, value: show(now.value), change: pair ? signedPercent(pair.now.value, pair.then.value) : null, period: period(now.period_start), source: { name: "Census", href: FRED(series) } });
   };
   add("price", "Newly built homes, median price", series.price, dollars, quarterLabel, `MSP${series.fred}`);
-  const threeMonths = (d: string) => `3 months to ${monthLabel(d)}`;
-  add("sales", "New homes sold", threeMonthMean(series.sales), (n) => `${compact(n)}/yr`, threeMonths, `HSN1F${series.fred}`);
-  add("starts", "New homes started", threeMonthMean(series.starts), (n) => `${compact(n)}/yr`, threeMonths, `HOUST${series.fred}`);
+  // "Averaged over Aug–Oct 2026": the three months the figure is the mean of.
+  const threeMonths = (d: string) => { const m = Number(d.slice(5, 7)) - 1; return `Averaged over ${MONTH_NAMES[(m + 10) % 12]}–${monthLabel(d)}`; };
+  add("sales", "New homes sold", threeMonthMean(series.sales), perYear, threeMonths, `HSN1F${series.fred}`);
+  add("starts", "New homes started", threeMonthMean(series.starts), perYear, threeMonths, `HOUST${series.fred}`);
 
   // The share of the country's sales, over the same three months.
   const sold = threeMonthMean(series.sales).at(-1);

@@ -194,4 +194,10 @@
 .marketMore > summary { cursor: pointer; justify-self: start; font-size: var(--text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .marketMore > summary::-webkit-details-marker { display: none; }
 .marketMore[open] > summary { margin-bottom: 14px; }
+/* Says what it will do, and turns over when open (critique 2026-12-03). */
+.marketMore > summary::after { content: ""; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.5em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-0.2em) rotate(45deg); transition: transform 150ms; }
+.marketMore[open] > summary::after { transform: translateY(0.05em) rotate(-135deg); }
+.marketMore .hide, .marketMore[open] .show { display: none; }
+.marketMore[open] .hide { display: inline; }
+@media (prefers-reduced-motion: reduce) { .marketMore > summary::after { transition: none; } }
 .marketMore { margin-bottom: 28px; }

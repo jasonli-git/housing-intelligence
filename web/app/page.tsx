@@ -21,7 +21,7 @@ import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
 import { regionPanel } from "@/lib/regionFigures";
 import { KIND_LABELS, KIND_MEANINGS, kindOf, type RecordType } from "@/lib/kinds";
-import { monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
+import { buyerPhrase, latestPrice, marketTakeaways, monthLabel, scoreboard, type ScoreTile } from "@/lib/nationalScoreboard";
 import { pageMetadata } from "@/lib/meta";
 import { BLUESKY_URL, X_URL } from "@/lib/site";
 import { LIBRARY_STORIES, storySlug } from "@/lib/storyLibrary";
@@ -66,7 +66,7 @@ function Change({ tile, year }: { tile: ScoreTile; year?: boolean }) {
 }
 
 /** Figures named in a sentence: "a", "a and b", "a, b and c". */
-const named = (tiles: ScoreTile[]) => { const names = tiles.map((t) => t.label.replace(/^./, (c) => c.toLowerCase())); return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`; };
+const named = (tiles: ScoreTile[]) => { const names = tiles.map(buyerPhrase); return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`; };
 
 const points = (tile: ScoreTile) => tile.trend.flatMap((p) => (p.value === null ? [] : [{ date: p.date, value: p.value }]));
 /** The reading a year before the latest one, or null when the series is shorter than that. */
@@ -134,6 +134,9 @@ export default async function HousingLandingPage() {
   // The verdict above the figures names the same figures as the panels under it, so the two
   // never disagree (critique 2026-12-03; it used to be built from the takeaways).
   const harder = tiles.filter((t) => reading(t) === "harder"), easier = tiles.filter((t) => reading(t) === "easier");
+  // What the rate's move costs a month leads the verdict, in dollars (critique 2026-12-03):
+  // the one figure a buyer feels directly.
+  const rateLine = marketTakeaways(tiles, latestPrice(series.newHomePrice)).find((t) => t.id === "rate")?.detail;
   // MOCK (2026-11-11): where the compact view's mixed panel goes. A moved figure is a tile about
   // twice a mixed row's height; each panel's heading counts as one more. The mixed panel goes
   // under the shorter side; if that still leaves the sides more than two tiles apart, and
@@ -176,20 +179,21 @@ export default async function HousingLandingPage() {
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
         {(harder.length > 0 || easier.length > 0) && <p className={home.verdict}>
+          {rateLine && <>{rateLine} </>}
           {harder.length > 0 && <><b>Harder this year:</b> {named(harder)}. </>}
           {easier.length > 0 && <><b>Easier:</b> {named(easier)}.</>}
         </p>}
         {/* The figures fold under the verdict (2026-12-03): the home page leads with the covered
             states, and the national figures are a click away. */}
-        <details className={home.marketMore}><summary>See all {tiles.length} figures</summary>
+        <details className={home.marketMore}><summary><span className={home.show}>Show the {tiles.length} figures</span><span className={home.hide}>Hide the figures</span></summary>
         {/* MOCK (2026-11-11): the compact view by default — only the figures that moved for a
             buyer, harder beside easier, each with its latest and its change. The full table
             opens below as the expanded view. */}
         {/* A switch between the two views, as radios so it needs no script: what moved by
             default, every figure in the full table on demand. */}
         <div className={home.viewSwitch} role="radiogroup" aria-label="Figures shown">
-          <label><input type="radio" name="market-view" value="moved" defaultChecked /><span>What moved</span></label>
-          <label><input type="radio" name="market-view" value="all" /><span>All {tiles.length} figures</span></label>
+          <label><input type="radio" name="market-view" value="moved" defaultChecked /><span>By direction</span></label>
+          <label><input type="radio" name="market-view" value="all" /><span>Table</span></label>
         </div>
         <div className={home.compact} data-mixed={mixedAt}>
           {(["harder", "easier"] as const).map((tone) => { const rows = tiles.filter((t) => reading(t) === tone); return <section key={tone} className={`${home.compactCol} ${home[tone]}`} data-tone={tone} aria-labelledby={`market-${tone}`}>
