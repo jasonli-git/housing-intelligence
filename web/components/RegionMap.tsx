@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import s from "./RegionMap.module.css";
+import { ChangeArrow } from "./ChangeArrow";
 import { unpack, type PackedOutline } from "@/lib/mapdata";
 import type { Outline } from "@/lib/globe";
 import { COVERAGE_HOME, COVERAGE_REGIONS, coverageScene, regionViewport, STATE_DESTINATIONS, stateLabels, type CoverageRegion, type CoverageViewport } from "@/lib/coverageMap";
@@ -84,9 +85,6 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
               {labels.filter((l) => regionOf(l.code) === region).map((l) => <text key={l.code} x={l.x} y={l.y}>{l.code}</text>)}
             </g>}
           </g>
-          <g className={s.guides} aria-hidden="true">
-            <path d="M38 393H862M86 44V425M814 44V425" />
-          </g>
         </svg> : <div className={s.placeholder}><p>{failed ? "The map didn't load. The regions' figures are still here." : "Loading the map…"}</p></div>}
         <p className={s.key}><i aria-hidden="true" />Filled: figures for every town. Others: regional figures only. Alaska and Hawaii not shown.</p>
       </div>
@@ -96,13 +94,13 @@ export function RegionMap({ panels, covered }: { panels: RegionPanel[]; covered:
           <h3>{panel.name}</h3>
           {panel.prices.length > 0 && <div className={s.block}>
             <h4>Existing homes, price change in a year</h4>
-            <ul className={s.prices}>{panel.prices.map((d) => <li key={d.name}><span>{d.name}{DIVISION_STATES[d.name] && <small className={s.states}>{DIVISION_STATES[d.name]}</small>}</span><b>{d.change}</b></li>)}</ul>
+            <ul className={s.prices}>{panel.prices.map((d) => <li key={d.name}><span>{d.name}{DIVISION_STATES[d.name] && <small className={s.states}>{DIVISION_STATES[d.name]}</small>}</span><b><ChangeArrow text={d.change} /></b></li>)}</ul>
             <p className={s.cite}>Same homes resold, {panel.prices[0].period} · <a href={DIVISION_PRICE_SOURCE.href} target="_blank" rel="noreferrer noopener">{DIVISION_PRICE_SOURCE.name}</a></p>
           </div>}
           <dl className={s.figures}>
             {panel.figures.map((f) => <div key={f.id}>
               <dt>{f.label}</dt>
-              <dd><b>{f.value}</b>{f.change && <span>{f.change} in a year</span>}</dd>
+              <dd><b>{f.value}</b>{f.change && <span><ChangeArrow text={f.change} /> in a year</span>}</dd>
               <dd className={s.cite}>{f.period} · <a href={f.source.href} target="_blank" rel="noreferrer noopener">{f.source.name}</a>{f.id === "sales" && panel.salesShare !== null && <> · {percent(panel.salesShare)} of US new-home sales</>}</dd>
             </div>)}
           </dl>

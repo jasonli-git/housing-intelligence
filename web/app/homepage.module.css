@@ -46,6 +46,10 @@
 /* The stories: several lights at once, in the colours their charts use. */
 .home:has(:global(.home-stories-gateway):is(:hover, :focus-visible)) { --glow-1: var(--story-1); --glow-2: var(--story-2); --glow-3: var(--story-3); }
 @media (prefers-reduced-motion: reduce) { .home::before { transition: none; } }
+/* A touch screen keeps :hover after a tap, so the page-wide glow bloomed behind the region
+   panel and the footer on a phone (critique 2026-12-03, N6). There the stories' colours stay
+   inside the card, in its collage; the glow is for a pointer that hovers. */
+@media (hover: none) { .home::before { display: none; } }
 @media print { .home::before { display: none; } }
 .home .main { padding-bottom: 1rem; }
 .heading { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 0 0 1.75rem; }
