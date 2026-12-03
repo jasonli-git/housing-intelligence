@@ -3,14 +3,14 @@ import { api, nationalMortgageRate } from "./api";
 import { affordData } from "./affordData";
 
 vi.mock("./api", () => ({
-  api: { regions: vi.fn(), metrics: vi.fn(), rankings: vi.fn(), costObservations: vi.fn() },
+  api: { allRegions: vi.fn(), metrics: vi.fn(), rankings: vi.fn(), costObservations: vi.fn() },
   nationalMortgageRate: vi.fn(),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   // One covered state's places; the others' (Pennsylvania, Milestone 63) come back empty.
-  vi.mocked(api.regions).mockImplementation(async (query) => ({ items: !query.includes("state=NJ") ? [] : query.includes("county")
+  vi.mocked(api.allRegions).mockImplementation(async (query) => ({ items: !query.includes("state=NJ") ? [] : query.includes("county")
     ? [{ region_id: 1, name: "Test County", level: "county", parent_id: null }]
     : Array.from({ length: 95 }, (_, i) => ({ region_id: i + 2, name: `Town ${i}`, level: "municipality", parent_id: 1 })), total: 1 }) as never);
   vi.mocked(api.metrics).mockResolvedValue([]);

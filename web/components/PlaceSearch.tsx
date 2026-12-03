@@ -51,7 +51,7 @@ export function PlaceSearch({
       onFocus={load}
       onPick={(entry) => router.push(entryPath(entry))}
       label={`Search for a town, county or ZIP code in ${coveredNames()}`}
-      emptyAction={<a href={budgetHref()}>Or start from a budget →</a>}
+      emptyAction={<a href={budgetHref()}>Or start from a budget in New Jersey →</a>}
       placeholder={variant === "hero" ? `Town, county or ZIP in ${COVERED_STATES.map((state) => state.code).join(" or ")}` : "Town, county or ZIP"}
       name={variant === "hero" ? "home-place-query" : "place-query"}
     />

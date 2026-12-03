@@ -7,8 +7,8 @@ const town = (id: number, state: string, home: number | null): Place =>
 const towns = [town(1, "NJ", 280_000), town(2, "NJ", 449_000), town(3, "NJ", 450_000), town(4, "NJ", 500_000), town(5, "NJ", null), town(6, "PA", 200_000)];
 
 it("counts one state's priced towns at or under the budget, and leaves out towns with no value", () => {
-  const { within, priced } = budgetBuys(towns, "NJ", 450_000);
-  expect([within, priced]).toEqual([3, 4]);
+  const { within, priced, total } = budgetBuys(towns, "NJ", 450_000);
+  expect([within, priced, total]).toEqual([3, 4, 5]);
 });
 
 it("gives the towns priced closest under the budget as examples", () => {
