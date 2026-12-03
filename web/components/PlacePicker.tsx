@@ -146,7 +146,7 @@ export function PlacePicker({
         )}
       </div>}
       {showing && results.length === 0 && !uncovered && <div className="search-results search-empty" role="status" onMouseDown={(event) => event.preventDefault()}>
-        {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks />{emptyAction && <> {emptyAction}</>}</> : "Loading places…"}
+        {failed ? "Search is unavailable right now." : entries ? <>No place by that name in {coveredNames()}. <CoveredLinks />{emptyAction && <span className="search-empty-action">{emptyAction}</span>}</> : "Loading places…"}
       </div>}
     </div>
   );
