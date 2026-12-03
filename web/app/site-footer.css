@@ -5,6 +5,8 @@
 /* minmax(0, 1fr), not the implicit auto track, which grows to a row's unwrapped width
    and carries the footer past a phone's edge. */
 .site-foot-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.45rem; padding-block: 1rem; border-top: 1px solid var(--border); }
+/* The publishers' notices ran ~123 characters a line at desktop width (critique 2026-12-03). */
+.site-foot-notices { max-width: 80ch; }
 /* From 760px, each band's label is a narrow left column and its content runs beside it
    to the right edge, so the footer uses the page's width rather than a ragged left half. */
 @media (min-width: 760px) {

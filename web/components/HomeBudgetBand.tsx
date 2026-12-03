@@ -29,7 +29,7 @@ export function HomeBudgetBand({ data }: { data: AffordData }) {
         {COVERED_STATES.map((state) => {
           const { within, priced, examples } = budgetBuys(data.towns, state.code, budget);
           return <div key={state.code} className={band.stateRow}>
-            <p><b>{within.toLocaleString("en-US")}</b> of {priced.toLocaleString("en-US")} {state.name} towns with a typical value</p>
+            <p><b>{within.toLocaleString("en-US")}</b> of {priced.toLocaleString("en-US")} priced {state.name} towns</p>
             {examples.length > 0 && <p className={band.towns}>{examples.map((t, i) => <span key={t.id}>{i ? " · " : ""}<Link href={regionPath(t.id)}>{t.name}</Link> <small>{short(t.home!)}</small></span>)}</p>}
           </div>;
         })}
