@@ -72,6 +72,12 @@
 /* Card-wide (owner, 2026-12-03): the collage runs under the heading too, held back on the
    left so the heading stays readable over it. */
 .home :global(.home-stories-gallery) { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mask-image: linear-gradient(90deg, color-mix(in srgb, var(--text-primary) 30%, transparent), color-mix(in srgb, var(--text-primary) 45%, transparent) 30%, var(--text-primary) 55%); }
+/* The stories' three colours wash over the collage (owner, 2026-12-03), blue, orange and
+   green from left to right, the same lights the page shows when the card is pointed at. */
+.home :global(.home-stories-gallery)::after { content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: color; background:
+  radial-gradient(60% 120% at 12% 60%, var(--story-1), transparent 70%),
+  radial-gradient(55% 120% at 50% 40%, var(--story-2), transparent 70%),
+  radial-gradient(60% 120% at 88% 60%, var(--story-3), transparent 70%); }
 .home :global(.gallery-fragment) { position: absolute; display: block; top: -10%; height: 125%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, var(--text-primary) 12%, var(--text-primary) 84%, transparent); transition: translate 220ms ease; }
 /* A slight blur (owner, 2026-12-03): the fragments read as texture, so the text in three
    overlapping screenshots no longer competes with the card's own heading. */
