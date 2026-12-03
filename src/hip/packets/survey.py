@@ -94,6 +94,7 @@ SURVEY_METRICS = frozenset(
         "acs_median_home_insurance",
         "acs_median_home_value",
         "acs_median_other_fuel",
+        "acs_median_real_estate_taxes",
         "acs_median_water_sewer",
         "acs_population",
         "acs_renter_cost_burden",

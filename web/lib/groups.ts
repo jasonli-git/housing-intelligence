@@ -102,6 +102,8 @@ export const GROUPS: readonly Group[] = [
       "acs_owner_costs_mortgage",
       "acs_owner_costs_no_mortgage",
       "modiv_median_tax_bill",
+      // Pennsylvania's tax bill: what owners report, from the Census (Milestone 68).
+      "acs_median_real_estate_taxes",
       "nj_effective_tax_rate",
       "nj_general_tax_rate",
       // Not an affordability measure, but the figure that explains why the two rates

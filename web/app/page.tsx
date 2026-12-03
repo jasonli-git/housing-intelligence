@@ -158,7 +158,7 @@ export default async function HousingLandingPage() {
           <h1 id="home-find-heading">What would it cost to live there?</h1>
           <p className={home.sub}>Home prices, rents, property taxes and flood risk for every town in {coveredNames()}. Free, and every figure shows its source.</p>
           <div className="home-search"><PlaceSearch variant="hero" /></div>
-          <p className={home.budget}>Not sure where? <Link href={budgetHref()}>Start from a budget in New Jersey →</Link></p>
+          <p className={home.budget}>Not sure where? <Link href={budgetHref()}>Start from a budget →</Link></p>
           <ul className={home.trust}>
             <li><Link href="/sources"><b>{sources}</b> public sources</Link></li>
             <li>Every figure <b>dated</b> and sourced</li>

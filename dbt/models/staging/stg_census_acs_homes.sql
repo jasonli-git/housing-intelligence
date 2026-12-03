@@ -2,12 +2,12 @@
 -- spread, owner costs by mortgage, the severely burdened, the kind and age of the homes,
 -- their size and condition, crowding, why the empty ones are empty, and heating fuel —
 -- at county, municipality and ZCTA, each with its margin of error. Reads the `rent_`,
--- `stock_`, `rooms_` and `vacancy_` layers.
+-- `stock_`, `rooms_`, `vacancy_` and `taxes_` layers (the last since Milestone 68).
 {{ config(materialized='table') }}
 
 {%- set medians = ['B25031_002', 'B25031_003', 'B25031_004', 'B25031_005', 'B25031_006',
                    'B25057_001', 'B25059_001', 'B25088_002', 'B25088_003',
-                   'B25035_001', 'B25010_001'] %}
+                   'B25035_001', 'B25010_001', 'B25103_001'] %}
 
 {%- set layers = {
     'rent_': ['B25031_002', 'B25031_003', 'B25031_004', 'B25031_005', 'B25031_006',
@@ -30,6 +30,7 @@
                  'B25003_001', 'B25003_002', 'B25003_003',
                  'B25040_001', 'B25040_002', 'B25040_003', 'B25040_004', 'B25040_005',
                  'B25040_006', 'B25040_007', 'B25040_008', 'B25040_009', 'B25040_010'],
+    'taxes_': ['B25103_001'],
 } %}
 
 with
@@ -53,6 +54,9 @@ unpivoted as (
     union all {{ acs_level('acs_rent_upper_quartile', 'B25059_001', relation='rent_keyed') }}
     union all {{ acs_level('acs_owner_costs_mortgage', 'B25088_002', relation='rent_keyed') }}
     union all {{ acs_level('acs_owner_costs_no_mortgage', 'B25088_003', relation='rent_keyed') }}
+    -- Real estate taxes a year, the median owners report (Milestone 68). A median in the
+    -- Census's top bracket is a bound, not a median, and is NULL (`medians` above).
+    union all {{ acs_level('acs_median_real_estate_taxes', 'B25103_001', relation='taxes_keyed') }}
     -- Half of income or more, over the households whose burden could be computed — the
     -- universe acs_renter_cost_burden has used since Milestone 28.
     union all {{ acs_share('acs_renter_severe_burden', ['B25070_010'],

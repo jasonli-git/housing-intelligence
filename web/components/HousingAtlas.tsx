@@ -34,6 +34,10 @@ const isLevel=(value:string|null):value is Level=>value==="states"||ATLAS_LEVELS
 // (review of 2026-11-09). The country stays one click away.
 const OPENING_LEVEL:AtlasLevel="municipality";
 const OPENING_MEASURE="sr1a_median_sale_price";
+// Where the opening measure is not published, Zillow's typical value opens instead:
+// Pennsylvania has no recorded sales, and opened on whichever measure sorted first
+// ("People per household") until Milestone 68.
+const openingOf=(ids:string[])=>[OPENING_MEASURE,"zhvi_sfr"].find(id=>ids.includes(id))??ids[0];
 /** The two layers a home's price can be read from, which the budget's price basis picks between. */
 const PRICE_LAYERS=["sr1a_median_sale_price","zhvi_sfr"];
 const PANELS_KEY="atlas-panels";
@@ -74,8 +78,10 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   const [expanded,setExpanded]=useState(false);
   const [descending,setDescending]=useState(true);
   // (#496) the Budget explorer as a filter on the map (components/AtlasBudget.tsx).
-  // The budget explorer reads New Jersey's prices alone.
-  const budget=useAtlasBudget(atlasState==="NJ"?budgetData:undefined,level,metric);
+  // The budget reads the places of the state on the map, never both states pooled (#524):
+  // New Jersey's alone until Milestone 68, which priced Pennsylvania's too.
+  const stateBudget=useMemo(()=>budgetData&&{...budgetData,state:atlasState,counties:budgetData.counties.filter(p=>p.state===atlasState),towns:budgetData.towns.filter(p=>p.state===atlasState)},[budgetData,atlasState]);
+  const budget=useAtlasBudget(stateBudget,level,metric);
   // The map's price layer follows the price the budget counts (critique 2026-12-03): pricing
   // a home on Zillow's estimate shows Zillow's layer, so the legend and the count agree. Only
   // between the two price layers: a reader who chose another measure keeps it.
@@ -157,7 +163,7 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
       setMapOnly(stored.mapOnly===true);
     }else if(window.matchMedia("(max-width: 900px)").matches)setPanels(p=>({...p,controls:false}));
     const q=new URLSearchParams(window.location.search);
-    if(atlasState==="NJ"&&(q.get("budget")==="1"||q.has("income")||q.has("price-max"))){setPanels({controls:false,results:false});setMapOnly(false);keepStored.current=true;}
+    if(q.get("budget")==="1"||q.has("income")||q.has("price-max")){setPanels({controls:false,results:false});setMapOnly(false);keepStored.current=true;}
     setPanelsRead(true);
   },[]);
   useEffect(()=>{
@@ -189,7 +195,7 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
       const nextLevel:Level=isLevel(next)?next:OPENING_LEVEL;
       const ids=nextLevel==="states"?stateMeasures.map(m=>m.metric_id):(entriesByState[wanted]??[]).filter(e=>e.levels.includes(nextLevel)).map(e=>e.metric_id);
       const requestedMeasure=params.get("measure");
-      const picked=requestedMeasure&&ids.includes(requestedMeasure)?requestedMeasure:ids.includes(OPENING_MEASURE)?OPENING_MEASURE:ids[0];
+      const picked=requestedMeasure&&ids.includes(requestedMeasure)?requestedMeasure:openingOf(ids);
       const requested=params.get("view") as AtlasMode;
       setLevel(nextLevel);setMetric(picked);setMode(requested&&WINDOWS.some(w=>w.key===requested)?requested:"latest");
       const id=Number(params.get("place"));
@@ -451,9 +457,9 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
     if(code!==atlasState){setAtlasState(code);setOutlinesByLevel({});setDetailByLevel({});setLoaded({});setPicks([]);setCountySearch("");}
     const ids=(entriesByState[code]??[]).filter(e=>e.levels.includes(next)).map(e=>e.metric_id);
     setLevel(next);setStateLayer(next);setSelected(null);home.current=true;setViewport({scale:1,x:0,y:0});
-    setMetric(current=>ids.includes(current)?current:ids.includes(OPENING_MEASURE)?OPENING_MEASURE:ids[0]);
+    setMetric(current=>ids.includes(current)?current:openingOf(ids));
   };
-  const changeLevel=(next:Level)=>{const reframe=next==="states"||level==="states";setLevel(next);setSelected(null);if(next!=="states")setStateLayer(next);if(reframe){home.current=true;setViewport({scale:1,x:0,y:0});}const ids=next==="states"?stateMeasures.map(m=>m.metric_id):entries.filter(e=>e.levels.includes(next)).map(e=>e.metric_id);if(!ids.includes(metric))setMetric(ids.includes(OPENING_MEASURE)?OPENING_MEASURE:ids[0]);if(next!==level&&(next==="states"||level==="states"))setPicks([]);};
+  const changeLevel=(next:Level)=>{const reframe=next==="states"||level==="states";setLevel(next);setSelected(null);if(next!=="states")setStateLayer(next);if(reframe){home.current=true;setViewport({scale:1,x:0,y:0});}const ids=next==="states"?stateMeasures.map(m=>m.metric_id):entries.filter(e=>e.levels.includes(next)).map(e=>e.metric_id);if(!ids.includes(metric))setMetric(openingOf(ids));if(next!==level&&(next==="states"||level==="states"))setPicks([]);};
   // Zooming in on the nation opens New Jersey; zooming out of New Jersey returns to it.
   useEffect(()=>{
     if(!restored)return;

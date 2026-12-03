@@ -35,6 +35,35 @@ export type Place = {
   utilities?: number | null;
 };
 
+/** Where each state's tax bill comes from (Milestone 68): New Jersey's assessment records,
+ *  and, for Pennsylvania, which publishes nothing like them statewide, the Census's
+ *  median of what owners report paying (B25103), the owner's choice "for now"; millage
+ *  rates are in TODO. A state not listed here has no tax bill, so owning is not priced. */
+export const TAX_FROM: Readonly<Record<string, "records" | "survey">> = { NJ: "records", PA: "survey" };
+
+/** Places with no price and no rent, counted rather than listed: by state, then counties,
+ *  and towns by their county's id, "all" for the whole state. */
+export type Unpriced = Record<string, { counties: number; towns: Record<string, number> }>;
+
+/**
+ * The places a budget can price, with the rest counted (Milestone 68). A place with no home
+ * value, sale price or rent can never be within or over a budget, only "No figure", so the
+ * map needs how many there are, not each one: Pennsylvania's 1,894 such towns were about
+ * 430 KB of the map page's 600 KB of budget data.
+ */
+export function setAsideUnpriced<T extends { counties: Place[]; towns: Place[] }>(data: T): T & { unpriced: Unpriced } {
+  const unpriced: Unpriced = {};
+  const priced = (p: Place) => p.home != null || p.sale != null || p.rent != null;
+  const tally = (p: Place) => {
+    const state = (unpriced[p.state] ??= { counties: 0, towns: {} });
+    if (p.level === "county") { state.counties += 1; return; }
+    state.towns.all = (state.towns.all ?? 0) + 1;
+    if (p.parentId != null) state.towns[p.parentId] = (state.towns[p.parentId] ?? 0) + 1;
+  };
+  for (const p of [...data.counties, ...data.towns]) if (!priced(p)) tally(p);
+  return { ...data, counties: data.counties.filter(priced), towns: data.towns.filter(priced), unpriced };
+}
+
 export type Mode = "own" | "rent";
 
 /** Which price a comparison is run on: Zillow's estimate, or what homes sold for. */

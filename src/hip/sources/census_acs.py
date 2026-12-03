@@ -156,6 +156,12 @@ DEPTH_LAYERS: dict[str, tuple[str, ...]] = {
         "B18101_001E",
         *_cells("B18101", 4, 7, 10, 13, 16, 19, 23, 26, 29, 32, 35, 38),
     ),
+    # Real estate taxes owners report paying (B25103, the median over every owner-occupied
+    # home), Milestone 68: Pennsylvania's tax bill for the budget explorer, where New
+    # Jersey has its assessment records (MOD-IV) and Pennsylvania has none. A layer of its
+    # own, not a variable added to another: the raw cache is keyed by layer, and a
+    # widened request would be answered from the cached file that lacks the column.
+    "taxes_": ("B25103_001E",),
     # Where children who live here go to school (2026-10-28): kindergarten to grade 12
     # by public or private school (B14002), each sex's four grade bands. Charter, county
     # vocational and choice schools are public schools in this table.

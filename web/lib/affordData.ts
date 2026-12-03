@@ -1,4 +1,4 @@
-import type { Place } from "@/lib/afford";
+import { TAX_FROM, type Place } from "@/lib/afford";
 import { api, nationalMortgageRate, type RankedRegion } from "@/lib/api";
 import { displayName } from "@/lib/names";
 import { periodLabel } from "@/lib/periods";
@@ -10,7 +10,7 @@ export type AffordData = {
   counties: Place[];
   towns: Place[];
   rate: { value: number; asOf: string };
-  asOf: { home: string; rent: string; tax: string; sale?: string; insurance?: string; utilities?: string };
+  asOf: { home: string; rent: string; tax: string; sale?: string; insurance?: string; utilities?: string; taxSurvey?: string };
 };
 
 async function latest(metricId: string, level: string): Promise<Map<number, RankedRegion>> {
@@ -53,8 +53,8 @@ export async function affordData(): Promise<AffordData | null> {
   // Each ACS survey has a fixed five-year span, so latest start is also latest end.
   const ids = [...counties.items, ...towns.items].map((region) => region.region_id);
   const chunks = Array.from({ length: Math.ceil(ids.length / 90) }, (_, i) => ids.slice(i * 90, (i + 1) * 90));
-  const [insurance, electric, gas, water] = await Promise.all(
-    ["acs_median_home_insurance", "acs_median_electricity", "acs_median_gas", "acs_median_water_sewer"].map(async (metric) => {
+  const [insurance, electric, gas, water, surveyTax] = await Promise.all(
+    ["acs_median_home_insurance", "acs_median_electricity", "acs_median_gas", "acs_median_water_sewer", "acs_median_real_estate_taxes"].map(async (metric) => {
       const batches = await Promise.all(chunks.map((chunk) => api.costObservations(metric, chunk)));
       return new Map(batches.flatMap((batch) => (batch?.regions ?? []).flatMap((region) => {
         const last = region.series.at(-1);
@@ -64,15 +64,19 @@ export async function affordData(): Promise<AffordData | null> {
   );
   const costValue = (map: Map<number, number>, id: number) => map.get(id) ?? null;
   const value = (map: Map<number, RankedRegion>, id: number) => map.get(id)?.value ?? null;
+  // Each place's tax bill from its own state's source, never one state's filling in for
+  // another's (Milestone 68).
+  const taxOf = (state: string, records: Map<number, RankedRegion>, id: number) =>
+    TAX_FROM[state] === "records" ? value(records, id) : TAX_FROM[state] === "survey" ? costValue(surveyTax, id) : null;
   const details = new Map(searchEntries([...counties.items, ...towns.items]).map((entry) => [entry.id, entry.detail]));
   const countyPlaces: Place[] = counties.items.map((county) => ({
     id: county.region_id, name: displayName(county), level: "county", parentId: null, detail: null, state: county.state_code,
-    home: value(homeC, county.region_id), sale: value(saleC, county.region_id), tax: value(taxC, county.region_id), rent: value(rentC, county.region_id),
+    home: value(homeC, county.region_id), sale: value(saleC, county.region_id), tax: taxOf(county.state_code, taxC, county.region_id), rent: value(rentC, county.region_id),
     insurance: costValue(insurance, county.region_id), utilities: utilityTotal(costValue(electric, county.region_id), costValue(gas, county.region_id), costValue(water, county.region_id)),
   }));
   const townPlaces: Place[] = towns.items.map((town): Place => ({
     id: town.region_id, name: town.name, level: "municipality", parentId: town.parent_id, detail: details.get(town.region_id) ?? null, state: town.state_code,
-    home: value(homeM, town.region_id), sale: value(saleM, town.region_id), tax: value(taxM, town.region_id), rent: value(rentM, town.region_id),
+    home: value(homeM, town.region_id), sale: value(saleM, town.region_id), tax: taxOf(town.state_code, taxM, town.region_id), rent: value(rentM, town.region_id),
     insurance: costValue(insurance, town.region_id), utilities: utilityTotal(costValue(electric, town.region_id), costValue(gas, town.region_id), costValue(water, town.region_id)),
   })); // Keep missing-data towns selectable. Sale prices ride beside Zillow's, never in its place (#359, #493).
   const lastPeriod = (metricId: string) => {
@@ -86,6 +90,7 @@ export async function affordData(): Promise<AffordData | null> {
     asOf: {
       home: lastPeriod("zhvi_sfr"), sale: lastPeriod("sr1a_median_sale_price"), rent: lastPeriod("zori_all"), tax: lastPeriod("modiv_median_tax_bill"),
       insurance: lastPeriod("acs_median_home_insurance"), utilities: lastPeriod("acs_median_electricity"),
+      taxSurvey: lastPeriod("acs_median_real_estate_taxes"),
     },
   };
 }

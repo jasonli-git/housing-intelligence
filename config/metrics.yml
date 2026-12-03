@@ -1067,6 +1067,25 @@ metrics:
     source_id: census_acs
     record_type: survey
 
+  # Pennsylvania's tax bill for the budget explorer (Milestone 68, owner's choice "for
+  # now", 2026-12-03): New Jersey's comes from its assessment records (MOD-IV), and
+  # Pennsylvania publishes nothing like them statewide. Unranked: an input to a cost,
+  # read beside insurance and utilities, not a figure to rank places by.
+  acs_median_real_estate_taxes:
+    label: Property taxes a year, what owners report paying
+    unit: usd
+    frequency: annual
+    direction: neutral
+    description: >-
+      The median real estate taxes owner-occupied homes report paying a year, ACS 5-year
+      table B25103, with its margin of error. Owners report it themselves, over the five
+      survey years, so it trails a new bill, and it is what current owners pay on their
+      assessments, which can be well under what a buyer's reassessed bill would be. A
+      median in the Census's top bracket is a bound rather than a median and is left out.
+    source_id: census_acs
+    record_type: survey
+    ranked: false
+
   acs_renter_severe_burden:
     label: Renters paying half their income or more
     unit: ratio

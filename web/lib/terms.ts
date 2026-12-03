@@ -202,6 +202,10 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
     what: "What the middle homeowner with a mortgage pays a year to insure the home, as owners told the Census. Worked out from the Census’s price brackets, so no margin is given.",
     why: "Lenders require it, so it is part of the monthly cost; a new policy can cost more than owners already insured pay.",
   },
+  acs_median_real_estate_taxes: {
+    what: "What the middle owner-occupied home here pays in property tax a year, as owners told the Census over five years of surveys.",
+    why: "Part of the monthly cost of owning. It trails new bills, and a buyer whose home is reassessed on sale can pay more.",
+  },
   acs_median_electricity: {
     what: "The middle monthly electricity bill among homes here that pay one, owners and renters alike, as households told the Census. Worked out from the Census’s price brackets, so no margin is given.",
     why: "Part of what a home costs to run every month, on top of the mortgage or the rent.",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { setAsideUnpriced } from "@/lib/afford";
 import Link from "next/link";
 import { AtlasBar } from "@/components/AtlasBar";
 import { HousingAtlas } from "@/components/HousingAtlas";
@@ -87,10 +88,9 @@ export default async function AtlasPage() {
   const countiesByState=Object.fromEntries(perState.map(([code,,counties])=>[code,counties]));
   const entries=entriesByState.NJ??[], regions={items:countiesByState.NJ??[]};
   const [stateMeasures,afford]=await Promise.all([loadMeasures("state",stateRegions?.items??[],catalog??[],sources??[]),affordData()]);
-  // The map's budget prices New Jersey only (HousingAtlas passes it on the NJ layer), so it
-  // is given New Jersey's places: with Pennsylvania's too, "All NJ" listed 71 counties and
-  // the key counted 1,021 Pennsylvania towns as having no figure (found 2026-12-02).
-  const budgetData=afford?{...afford,counties:afford.counties.filter(p=>p.state==="NJ"),towns:afford.towns.filter(p=>p.state==="NJ")}:undefined;
+  // Every covered state's places: the map hands the budget the state it shows (Milestone
+  // 68; until then New Jersey's alone, #542).
+  const budgetData=afford?setAsideUnpriced(afford):undefined;
   return <>
     {/* The atlas is a full-screen map with a bar of its own (AtlasBar), not the site bar. */}
     <main id="main-content" tabIndex={-1} className="housing-atlas-page horizon-page atlas-app" data-region-level="atlas">
