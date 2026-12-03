@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkPlace, monthlyBudget, type Place, reach } from "@/lib/afford";
+import { budgetFit, checkPlace, monthlyBudget, type Place, priceBy, reach, withinPrice } from "@/lib/afford";
 import { ownershipInputs, cashFit, utilityTotal } from "./budgetScenario";
 import { eachMonth, upFront } from "./ownership";
 
@@ -117,4 +117,23 @@ it("shades a town within budget, just over it, or over it, and never as fitting 
   expect(budgetFit(row(3400, false), 3000)).toBe("near");
   expect(budgetFit(row(3500, false), 3000)).toBe("over");
   expect(budgetFit(row(2000, false, ["Insurance"]), 3000)).toBe("none");
+});
+
+describe("withinPrice", () => {
+  const place = (id: number, home: number | null, rent: number | null, sale: number | null = null) => ({ id, name: `P${id}`, level: "municipality" as const, state: "NJ", detail: null, home, sale, tax: 9000, rent });
+  const places = [place(1, 520_000, 2_600, 480_000), place(2, 400_000, 2_000, 410_000), place(3, null, 1_800, null)];
+  it("compares each typical price with the reader's, cheapest first, leaving out places without one", () => {
+    const rows = withinPrice(places, "own", 450_000);
+    expect(rows.map((r) => [r.place.id, r.monthly, r.within])).toEqual([[2, 400_000, true], [1, 520_000, false]]);
+    expect(budgetFit(rows[1], 450_000)).toBe("over");
+    expect(budgetFit(withinPrice(places, "own", 460_000)[1], 460_000)).toBe("near");
+  });
+  it("uses the price basis the caller chose, and rents for renting", () => {
+    expect(withinPrice(priceBy(places, "sales"), "own", 450_000).map((r) => r.place.id)).toEqual([2, 1]);
+    expect(withinPrice(priceBy(places, "sales"), "own", 450_000)[1].monthly).toBe(480_000);
+    expect(withinPrice(places, "rent", 2_000).filter((r) => r.within).map((r) => r.place.id)).toEqual([3, 2]);
+  });
+  it("finds nothing within a cap of zero", () => {
+    expect(withinPrice(places, "own", 0)).toEqual([]);
+  });
 });
