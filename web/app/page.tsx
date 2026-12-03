@@ -176,12 +176,11 @@ export default async function HousingLandingPage() {
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>
         <div className={home.head}><h2>The US housing market</h2>{newest && <span>Latest through {monthLabel(newest)}, against a year earlier</span>}</div>
-        {/* Short lines, not one paragraph (critique 2026-12-03, N7): the rate's cost, what it
-            means against an income, then harder in the "Getting harder" panel's red and easier
-            in its green (owner, 2026-12-03). */}
+        {/* Short lines, not one paragraph (critique 2026-12-03, N7): the rate's cost and what it
+            means against an income as one paragraph (owner, 2026-12-03), then harder in red and
+            easier in green. */}
         {(harder.length > 0 || easier.length > 0) && <p className={home.verdict}>
-          {rateLine && <span>{rateLine}</span>}
-          {shareLine && <span>{shareLine}</span>}
+          {(rateLine || shareLine) && <span>{[rateLine, shareLine].filter(Boolean).join(" ")}</span>}
           {harder.length > 0 && <span className={home.verdictHarder}><b>Harder this year:</b> {named(harder)}.</span>}
           {easier.length > 0 && <span className={home.verdictEasier}><b>Easier:</b> {named(easier)}.</span>}
         </p>}
