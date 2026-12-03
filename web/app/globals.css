@@ -631,6 +631,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 .search-results .search-list { margin: 0; padding: 0; list-style: none; }
 .search-results .search-coverage, .search-results.search-empty { margin: 0; padding: 0.5rem 0.7rem; font-size: var(--text-small); color: var(--text-secondary); white-space: normal; }
 .search-results .search-coverage { border-bottom: 1px solid var(--border); }
+.search-results .search-empty-action { display: block; margin-top: 0.35rem; }
 .search-results .search-group { margin: 0; padding: 0.4rem 0.7rem 0.1rem; font-size: var(--text-note); color: var(--text-muted); }
 
 /* Since the year you moved here (Milestone 17): a year picker and one line per trend,
