@@ -14,6 +14,7 @@ import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
 import { HomeBudgetBand } from "@/components/HomeBudgetBand";
+import { ChangeArrow } from "@/components/ChangeArrow";
 import { budgetHref } from "@/lib/homeBudget";
 import { affordData } from "@/lib/affordData";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
@@ -56,13 +57,9 @@ const GROUPS = [
   { label: "Owners", ids: ["ownership", "delinquency"] },
 ];
 
-/** A change as both views write it: an arrow for the direction, the amount, and "No change"
-    when it rounds to nothing ("0 days", "0.0 points" read as errors). */
+/** A figure's change, as both views write it (`ChangeArrow`). */
 function Change({ tile, year }: { tile: ScoreTile; year?: boolean }) {
-  const text = (tile.change ?? "").trim();
-  if (!text) return <>—</>;
-  if (!/^[+\u2212-]/.test(text)) return <>No change</>;
-  return <><span aria-hidden="true">{text.startsWith("+") ? "▲" : "▼"}</span>{text.replace(/^[+\u2212-]/, "")}{year && <small> in a year</small>}</>;
+  return <ChangeArrow text={tile.change} year={year} />;
 }
 
 /** Figures named in a sentence: "a", "a and b", "a, b and c". */
