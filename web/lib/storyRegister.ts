@@ -190,6 +190,25 @@ export const REVIEWS: Record<string, StoryReview> = {
     ],
     ideas: ["The 2021–2025 ACS is expected around December 2026; the story recomputes on the refresh that loads it."],
   },
+  "court-circle-lane": {
+    status: "live",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "census_tiger_roads", use: "each town's distinct local street names (class S1400), the share ending Court, Circle, Lane, Way, Place or Terrace, and Street or Avenue", asOf: "2025 TIGER/Line, fetched 2026-10-22",
+        coverage: "559 of 564 towns; towns with fewer than ten names left out" },
+      { id: "census_acs", use: "median year homes were built", asOf: "2020–2024 ACS" },
+      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county", asOf: "through October 2026", coverage: "403 of the 559 towns" },
+    ],
+    issues: [
+      "The clock has one step more than a slope: the fifths' median years run 1960, 1965, 1968, 1967 and 1979, so the middle three are flat and the takeaway rests mostly on the top fifth. Across towns the two correlate at 0.38.",
+      "The lists show a town's bare name: \"Harrison\" is Harrison township in Gloucester (56%), not Harrison town in Hudson (14%), and \"Lebanon\" is the borough (61%), not the township. The links are right; the labels give no county.",
+      "Small towns with just over ten names reach the top list (Lebanon borough, Mantoloking, Sea Bright).",
+    ],
+    ideas: [
+      "Price: +2.5% per 10 points of Court-style names, correlation 0.09, so the chart's heading reads \"Hardly related\" (checked 2026-12-03).",
+      "Add the county beside each name in the two lists, as Diner capital's town list does.",
+    ],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
@@ -212,6 +231,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-11", slug: "boroughitis", state: "planned" },
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
   { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
+  { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
 ];
 
 const where = (slug: string) => [

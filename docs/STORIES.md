@@ -39,7 +39,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The Starbucks index](../web/app/stories/the-starbucks-index/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
 | [Diner capital](../web/app/stories/diner-capital/page.tsx) | Only in New Jersey | yes | needs review | 2026-12-03 |
 | [The leafy premium](../web/app/stories/the-leafy-premium/page.tsx) | The feel of a place | yes | not yet reviewed | — |
-| [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | not yet reviewed | — |
+| [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | live | 2026-12-03 |
 | [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
@@ -75,6 +75,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-12-11 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | planned |
 | 2026-12-14 | [What goes with pricier towns](../web/app/stories/pricier-towns/page.tsx) | planned |
 | 2026-12-21 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | planned |
+| 2027-01-08 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | planned |
 
 ## Reviews
 
@@ -172,6 +173,27 @@ Reviewed 2026-12-03 · needs review
 **Ideas** (not decided)
 
 - Move to Overture as the Wawa line did (#472): diners and Starbucks from the same source, with a note that a category is Overture's own.
+
+### Court, Circle, Lane
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `census_tiger_roads` | each town's distinct local street names (class S1400), the share ending Court, Circle, Lane, Way, Place or Terrace, and Street or Avenue | 2025 TIGER/Line, fetched 2026-10-22 | 559 of 564 towns; towns with fewer than ten names left out |
+| `census_acs` | median year homes were built | 2020–2024 ACS | — |
+| `zillow_zhvi` | typical single-family home value, each town against its county | through October 2026 | 403 of the 559 towns |
+
+**Issues**
+
+- The clock has one step more than a slope: the fifths' median years run 1960, 1965, 1968, 1967 and 1979, so the middle three are flat and the takeaway rests mostly on the top fifth. Across towns the two correlate at 0.38.
+- The lists show a town's bare name: "Harrison" is Harrison township in Gloucester (56%), not Harrison town in Hudson (14%), and "Lebanon" is the borough (61%), not the township. The links are right; the labels give no county.
+- Small towns with just over ten names reach the top list (Lebanon borough, Mantoloking, Sea Bright).
+
+**Ideas** (not decided)
+
+- Price: +2.5% per 10 points of Court-style names, correlation 0.09, so the chart's heading reads "Hardly related" (checked 2026-12-03).
+- Add the county beside each name in the two lists, as Diner capital's town list does.
 
 ### Where you can see the stars
 
