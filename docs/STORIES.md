@@ -30,7 +30,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The mortgage market](../web/app/stories/the-mortgage-market/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Water you can check](../web/app/stories/water-you-can-check/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Is today unusual here?](../web/app/stories/is-today-unusual/page.tsx) | place pages | yes | not yet reviewed | — |
-| [What’s in a name?](../web/app/stories/whats-in-a-name/page.tsx) | Only in New Jersey | yes | not yet reviewed | — |
+| [What’s in a name?](../web/app/stories/whats-in-a-name/page.tsx) | Only in New Jersey | yes | needs review | 2026-12-03 |
 | [The long commute premium](../web/app/stories/the-long-commute-premium/page.tsx) | What your money buys | yes | not yet reviewed | — |
 | [What a house buys in land](../web/app/stories/what-a-house-buys-in-land/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Your town's time machine](../web/app/stories/your-towns-time-machine/page.tsx) | place pages | yes | not yet reviewed | — |
@@ -126,6 +126,24 @@ Reviewed 2026-12-03 · live
 
 - Checked 2026-12-03: 558 towns on the chart, Winfield (23.4%) and Audubon Park (6.9%) set aside; rate against log home value correlates at −0.69; a $500,000 house owes $1,742 in Avalon and $22,524 in Salem.
 - The 2026 rates are published around March 2027; the story recomputes on the refresh that loads them.
+
+### What’s in a name?
+
+Reviewed 2026-12-03 · needs review
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `zillow_zhvi` | typical single-family home value, each town against its county; town names from the region spine | through October 2026 | 405 of 564 towns priced; 18 of the 38 words reach five towns |
+
+**Issues**
+
+- The takeaway leads with the dearest and cheapest word, but only Park (−11%, range −19% to −1%) and Brook (−23%, −33% to −11%) have 95% ranges that leave zero. "City", the headline, is +17% with a range of −16% to +63%, and rests on the Shore's cities (Ocean, Sea Isle, Margate, Ventnor). The Wawa line states a gap only when its range leaves zero (ARCHITECTURE #472).
+- A word matches anywhere in the name: 4 of the 9 "Ridge" towns are Bridges (Bridgeton, Woodbridge, Bridgewater, High Bridge), "Lake" takes Interlaken and "New" takes Newark and East Newark. The note mentions Ridgewood and Wood-Ridge, not these.
+
+**Ideas** (not decided)
+
+- Match a word at the start of a name's words (`\bRidge`, so Ridgewood and Glen Ridge but not Woodbridge), and keep the bars but state a word in the takeaway only when its range leaves zero, as the Wawa line does.
+- Show each word's range on its bar.
 
 ### The winter-empty Shore
 
