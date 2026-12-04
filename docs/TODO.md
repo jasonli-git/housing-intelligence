@@ -29,33 +29,25 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 68: the budget explorer in Pennsylvania (started 2026-12-03)
+## Now — story fixes for the posting order (approved 2026-12-03)
 
-On `milestone/m68-pennsylvania-budget`. The owner chose Census ACS table B25103 (median
-real estate taxes paid) as Pennsylvania's tax figure, "for now" (2026-12-03); New Jersey
-keeps MOD-IV. Not part of the Friday deploy of 2026-12-04: the new Census layer loads on
-`main` after the merge, never into the served warehouse from this branch.
+Milestones 67 and 68 shipped with the Friday refresh of 2026-12-04 and were checked on
+the live site the same day (ROADMAP). Next, one PR with the story fixes the owner
+approved during the reviews of 2026-12-03 (docs/STORIES.md), then Milestone 64, bulk
+downloads.
 
-- [x] Fetch B25103 as its own ACS layer (`taxes_`), staged as
-  `acs_median_real_estate_taxes` (unranked, with its margin)
-- [x] `affordData` reads it as the tax bill for Pennsylvania places; New Jersey's stays
-  MOD-IV
-- [x] The atlas offers the budget card in Pennsylvania, on that state's own places; the
-  card names each state's tax source
-- [x] Budget links and the home page's budget band no longer say New Jersey only
-- [x] Tests and docs (ARCHITECTURE #554)
-- [x] PR, owner review and merge ([#369](https://github.com/jasonli-git/housing-intelligence/pull/369);
-  the staging test's layer list followed in #370)
-- [x] Loaded on `main` 2026-12-04 with `hip refresh --source census_acs` (27,989
-  observations; Pennsylvania: all 67 counties, 2,537 of 2,571 towns). `/atlas?state=PA`
-  prices buying from an income: 576 towns within $3,000/mo at $120,000
-- [ ] Ships with the Friday refresh of 2026-12-04 (owner, 2026-12-03); check
-  `/atlas?state=PA&budget=1` on the live site
-
-Still from Milestone 67:
-
-- [ ] Deploy after the Friday refresh of 2026-12-04 (owner's choice); check the region
-  panel's figures and the featured story on the live page
+- [ ] Diner capital counts diners and Starbucks from Overture, the last story off
+  OpenStreetMap (#468, #472); then live and posted 2026-12-18
+- [ ] Court, Circle, Lane names each town's county in its two lists (two Harrisons, two
+  Lebanons)
+- [ ] Same house, different tax bill: the map's screen-reader description names the
+  Director's Ratio, which shades it
+- [ ] What's in a name? matches a word at the start of a name's words, names a word in
+  its takeaway only when its 95% range leaves zero, and shows each range; then live and
+  posted 2027-01-15
+- [ ] What quiet costs words its price heading from the slope's range, not a fixed 5%
+- [ ] How big the houses really are reads a county's median within its bin, so the lede
+  names the largest county (Hunterdon) rather than the first of a tie
 
 ## Open
 
