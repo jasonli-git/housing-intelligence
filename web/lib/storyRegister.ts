@@ -209,6 +209,25 @@ export const REVIEWS: Record<string, StoryReview> = {
       "Add the county beside each name in the two lists, as Diner capital's town list does.",
     ],
   },
+  "same-house-different-tax-bill": {
+    status: "live",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "nj_tax_rates", use: "each town's effective tax rate and Director's Ratio", asOf: "2025 rates, fetched 2026-09-20", coverage: "all 564 towns" },
+      { id: "census_acs", use: "median owner-reported home value", asOf: "2020–2024 ACS (two towns 2013–2017)", coverage: "560 of 564 towns" },
+      { id: "nj_revaluations", use: "the year of the last town-wide revaluation, in the map's tooltips", asOf: "fetched 2026-10-01", coverage: "268 of 564 towns" },
+    ],
+    issues: [
+      "The map's description for screen readers says it is shaded by when each town last revalued; it is shaded by the Director's Ratio.",
+      "417 of 564 towns (74%) are under 85% and called overdue, so the map is mostly one colour; the worst have no revaluation year to show (Union township 8.9%, Scotch Plains 15.7%, Kearny 16.1%).",
+      "A ratio can run high in a town with few sales: Loch Arbour's is 138.7%, which raises its effective rate; it is still the second lowest.",
+      "The lede's dearest town is Salem city, where the median home is worth $79,800, so a $500,000 house there is hypothetical.",
+    ],
+    ideas: [
+      "Checked 2026-12-03: 558 towns on the chart, Winfield (23.4%) and Audubon Park (6.9%) set aside; rate against log home value correlates at −0.69; a $500,000 house owes $1,742 in Avalon and $22,524 in Salem.",
+      "The 2026 rates are published around March 2027; the story recomputes on the refresh that loads them.",
+    ],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
@@ -232,6 +251,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
   { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
   { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
+  { date: "2027-01-11", slug: "same-house-different-tax-bill", state: "planned" },
 ];
 
 const where = (slug: string) => [
