@@ -26,7 +26,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [Is New Jersey building?](../web/app/stories/is-new-jersey-building/page.tsx) | place pages | yes | not yet reviewed | — |
 | [What the housing is](../web/app/stories/what-the-housing-is/page.tsx) | place pages | yes | not yet reviewed | — |
 | [The true monthly cost](../web/app/stories/the-true-monthly-cost/page.tsx) | place pages | yes | not yet reviewed | — |
-| [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | place pages | yes | not yet reviewed | — |
+| [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | place pages | yes | live | 2026-12-03 |
 | [The mortgage market](../web/app/stories/the-mortgage-market/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Water you can check](../web/app/stories/water-you-can-check/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Is today unusual here?](../web/app/stories/is-today-unusual/page.tsx) | place pages | yes | not yet reviewed | — |
@@ -76,6 +76,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-12-14 | [What goes with pricier towns](../web/app/stories/pricier-towns/page.tsx) | planned |
 | 2026-12-21 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | planned |
 | 2027-01-08 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | planned |
+| 2027-01-11 | [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | planned |
 
 ## Reviews
 
@@ -103,6 +104,28 @@ Reviewed 2026-11-06 · live
 **Ideas** (not decided)
 
 - Show each premium's range, or drop traits under about 50 towns; count contaminated sites per 1,000 homes.
+
+### Same house, different tax bill
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `nj_tax_rates` | each town's effective tax rate and Director's Ratio | 2025 rates, fetched 2026-09-20 | all 564 towns |
+| `census_acs` | median owner-reported home value | 2020–2024 ACS (two towns 2013–2017) | 560 of 564 towns |
+| `nj_revaluations` | the year of the last town-wide revaluation, in the map's tooltips | fetched 2026-10-01 | 268 of 564 towns |
+
+**Issues**
+
+- The map's description for screen readers says it is shaded by when each town last revalued; it is shaded by the Director's Ratio.
+- 417 of 564 towns (74%) are under 85% and called overdue, so the map is mostly one colour; the worst have no revaluation year to show (Union township 8.9%, Scotch Plains 15.7%, Kearny 16.1%).
+- A ratio can run high in a town with few sales: Loch Arbour's is 138.7%, which raises its effective rate; it is still the second lowest.
+- The lede's dearest town is Salem city, where the median home is worth $79,800, so a $500,000 house there is hypothetical.
+
+**Ideas** (not decided)
+
+- Checked 2026-12-03: 558 towns on the chart, Winfield (23.4%) and Audubon Park (6.9%) set aside; rate against log home value correlates at −0.69; a $500,000 house owes $1,742 in Avalon and $22,524 in Salem.
+- The 2026 rates are published around March 2027; the story recomputes on the refresh that loads them.
 
 ### The winter-empty Shore
 
