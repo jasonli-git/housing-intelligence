@@ -44,11 +44,13 @@ keeps MOD-IV. Not part of the Friday deploy of 2026-12-04: the new Census layer 
   card names each state's tax source
 - [x] Budget links and the home page's budget band no longer say New Jersey only
 - [x] Tests and docs (ARCHITECTURE #554)
-- [ ] PR, owner review and merge
-- [ ] After merge, on `main`: fetch the `taxes_` layer and rebuild (`make pipeline`, or
-  confirm `make refresh` picks up a layer it has never fetched), check Pennsylvania's
-  income mode on `/atlas?state=PA&budget=1`, then publish and deploy. Until the layer
-  loads, buying in Pennsylvania is offered from a price only (#554).
+- [x] PR, owner review and merge ([#369](https://github.com/jasonli-git/housing-intelligence/pull/369);
+  the staging test's layer list followed in #370)
+- [x] Loaded on `main` 2026-12-04 with `hip refresh --source census_acs` (27,989
+  observations; Pennsylvania: all 67 counties, 2,537 of 2,571 towns). `/atlas?state=PA`
+  prices buying from an income: 576 towns within $3,000/mo at $120,000
+- [ ] Ships with the Friday refresh of 2026-12-04 (owner, 2026-12-03); check
+  `/atlas?state=PA&budget=1` on the live site
 
 Still from Milestone 67:
 
