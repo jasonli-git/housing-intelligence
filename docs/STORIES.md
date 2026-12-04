@@ -34,10 +34,10 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The long commute premium](../web/app/stories/the-long-commute-premium/page.tsx) | What your money buys | yes | not yet reviewed | — |
 | [What a house buys in land](../web/app/stories/what-a-house-buys-in-land/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Your town's time machine](../web/app/stories/your-towns-time-machine/page.tsx) | place pages | yes | not yet reviewed | — |
-| [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | place pages | yes | not yet reviewed | — |
+| [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | place pages | yes | live | 2026-12-03 |
 | [The Wawa line](../web/app/stories/the-wawa-line/page.tsx) | featured, Only in New Jersey | yes | live | 2026-11-03 |
 | [The Starbucks index](../web/app/stories/the-starbucks-index/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
-| [Diner capital](../web/app/stories/diner-capital/page.tsx) | Only in New Jersey | yes | not yet reviewed | — |
+| [Diner capital](../web/app/stories/diner-capital/page.tsx) | Only in New Jersey | yes | needs review | 2026-12-03 |
 | [The leafy premium](../web/app/stories/the-leafy-premium/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | not yet reviewed | — |
 | [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | not yet reviewed | — |
@@ -74,6 +74,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-12-07 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | planned |
 | 2026-12-11 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | planned |
 | 2026-12-14 | [What goes with pricier towns](../web/app/stories/pricier-towns/page.tsx) | planned |
+| 2026-12-21 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | planned |
 
 ## Reviews
 
@@ -101,6 +102,23 @@ Reviewed 2026-11-06 · live
 **Ideas** (not decided)
 
 - Show each premium's range, or drop traits under about 50 towns; count contaminated sites per 1,000 homes.
+
+### The winter-empty Shore
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `census_acs` | homes vacant for seasonal, recreational or occasional use, as a share of all homes (seasonal share of vacant homes × vacancy rate) | 2020–2024 ACS | 563 of 564 towns; 128,577 homes, 91% of them in Cape May (39%), Ocean (31%), Atlantic (13%) and Monmouth (8%); 23 towns at half or more |
+
+**Issues**
+
+- The survey's category includes occasional use, so city towns count pieds-à-terre: Hudson holds about 2,000 of the homes. The lede's "lived in for weeks a year" fits the Shore, not those.
+- The share is a product of two estimates, each with its own margin; the margins on the top 20 towns are within a few points, but the story shows none.
+
+**Ideas** (not decided)
+
+- The 2021–2025 ACS is expected around December 2026; the story recomputes on the refresh that loads it.
 
 ### The Wawa line
 
@@ -136,6 +154,24 @@ Reviewed 2026-11-03 · live
 
 - Before 2026-11-03 the bubbles were 8 chains with groups as small as 13 towns; the list now holds 13 kinds of place, each in 25 to two in three of the towns (ARCHITECTURE #471).
 - Before Milestone 60 it read OpenStreetMap (Starbucks ~69%, Dunkin' ~74%): more Starbucks than Dunkin' +25%, a Starbucks +5%, a Dunkin' −15%; on Overture +34%, +0% and −17%.
+
+### Diner capital
+
+Reviewed 2026-12-03 · needs review
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `osm_nj` | diners and Starbucks by county and town | fetched 2026-11-27 | 241 diners, against about 500–600 often cited for New Jersey and 586 in Overture (release 2026-10-21.0); 239 Starbucks of about 345 (~69%) |
+| `census_acs` | residents, the denominator | 2020–2024 ACS | — |
+
+**Issues**
+
+- The last story on OpenStreetMap (ARCHITECTURE #472), which holds well under half of the state's diners. Its two findings change on Overture: the most diners for its size is Cape May (29.5 per 100,000), not Salem (10.7), and diners outnumber Starbucks in 20 of 21 counties, not 10.
+- Overture's diners are its own category: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so its count runs high where OpenStreetMap's runs low.
+
+**Ideas** (not decided)
+
+- Move to Overture as the Wawa line did (#472): diners and Starbucks from the same source, with a note that a category is Overture's own.
 
 ### Where you can see the stars
 
