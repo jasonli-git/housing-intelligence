@@ -41,7 +41,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The leafy premium](../web/app/stories/the-leafy-premium/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | live | 2026-12-03 |
 | [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
-| [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | not yet reviewed | — |
+| [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How data gets rewritten](../web/app/stories/how-data-gets-rewritten/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | editor's pick, Only in New Jersey | yes | live | 2026-11-06 |
@@ -78,6 +78,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2027-01-08 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | planned |
 | 2027-01-11 | [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | planned |
 | 2027-01-18 | [Living higher](../web/app/stories/living-higher/page.tsx) | planned |
+| 2027-01-22 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | planned |
 
 ## Reviews
 
@@ -256,6 +257,25 @@ Reviewed 2026-12-03 · live
 
 - Checked 2026-12-03: highest homes in Hopatcong (1,024 ft), lowest in West Wildwood (3 ft); price −0.2% per doubling of height (95% range −2.1% to +1.8%), so the chart's "Barely, if at all" holds.
 - Break the 100% ties by the number of homes, or show homes rather than share.
+
+### What quiet costs
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `bts_noise` | share of each town's homes in modelled transportation noise of 55 and 65 dB(A) or more, weighted by census blocks' homes | National Transportation Noise Map 2022/2023 (road 2023, rail and aviation 2022), downloaded 2026-10-22 | all 564 towns; 11.5% of the state's homes at 55 dB+, 0.7% at 65 dB+; 172 towns at none |
+| `zillow_zhvi` | typical single-family home value, each town against its county | through October 2026 | 405 towns priced |
+
+**Issues**
+
+- The price chart's heading reads "Does quiet cost more? Hardly" because the slope is under a fixed 5%: it is −4.1% per 10 points of homes in noise, with a 95% range of −6.7% to −1.4%, so quieter towns are clearly, if modestly, dearer. The Wawa line moved from a fixed cutoff to its range for this reason (ARCHITECTURE #472).
+- The loudest list starts with Teterboro, 39 homes; Harrison (95%) and Elizabeth (86%) follow.
+- EPA's 55 dB is a day-night level with a night-time penalty; the map's figure is a plain 24-hour average, so the comparison in the note is approximate.
+
+**Ideas** (not decided)
+
+- Word the heading from the slope's range rather than a fixed 5%, as the Wawa line does.
 
 ### Where you can see the stars
 

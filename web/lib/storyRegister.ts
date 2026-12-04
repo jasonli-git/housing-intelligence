@@ -260,6 +260,20 @@ export const REVIEWS: Record<string, StoryReview> = {
       "Break the 100% ties by the number of homes, or show homes rather than share.",
     ],
   },
+  "what-quiet-costs": {
+    status: "live",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "bts_noise", use: "share of each town's homes in modelled transportation noise of 55 and 65 dB(A) or more, weighted by census blocks' homes", asOf: "National Transportation Noise Map 2022/2023 (road 2023, rail and aviation 2022), downloaded 2026-10-22", coverage: "all 564 towns; 11.5% of the state's homes at 55 dB+, 0.7% at 65 dB+; 172 towns at none" },
+      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county", asOf: "through October 2026", coverage: "405 towns priced" },
+    ],
+    issues: [
+      "The price chart's heading reads \"Does quiet cost more? Hardly\" because the slope is under a fixed 5%: it is −4.1% per 10 points of homes in noise, with a 95% range of −6.7% to −1.4%, so quieter towns are clearly, if modestly, dearer. The Wawa line moved from a fixed cutoff to its range for this reason (ARCHITECTURE #472).",
+      "The loudest list starts with Teterboro, 39 homes; Harrison (95%) and Elizabeth (86%) follow.",
+      "EPA's 55 dB is a day-night level with a night-time penalty; the map's figure is a plain 24-hour average, so the comparison in the note is approximate.",
+    ],
+    ideas: ["Word the heading from the slope's range rather than a fixed 5%, as the Wawa line does."],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
@@ -285,6 +299,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
   { date: "2027-01-11", slug: "same-house-different-tax-bill", state: "planned" },
   { date: "2027-01-18", slug: "living-higher", state: "planned" },
+  { date: "2027-01-22", slug: "what-quiet-costs", state: "planned" },
 ];
 
 const where = (slug: string) => [
