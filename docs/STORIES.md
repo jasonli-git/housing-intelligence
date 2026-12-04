@@ -40,7 +40,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [Diner capital](../web/app/stories/diner-capital/page.tsx) | Only in New Jersey | yes | needs review | 2026-12-03 |
 | [The leafy premium](../web/app/stories/the-leafy-premium/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | live | 2026-12-03 |
-| [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | not yet reviewed | — |
+| [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How data gets rewritten](../web/app/stories/how-data-gets-rewritten/page.tsx) | place pages | yes | not yet reviewed | — |
@@ -77,6 +77,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-12-21 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | planned |
 | 2027-01-08 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | planned |
 | 2027-01-11 | [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | planned |
+| 2027-01-18 | [Living higher](../web/app/stories/living-higher/page.tsx) | planned |
 
 ## Reviews
 
@@ -235,6 +236,26 @@ Reviewed 2026-12-03 · live
 
 - Price: +2.5% per 10 points of Court-style names, correlation 0.09, so the chart's heading reads "Hardly related" (checked 2026-12-03).
 - Add the county beside each name in the two lists, as Diner capital's town list does.
+
+### Living higher
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `usgs_3dep` | ground height at each 2020 census block holding homes, read at about 100 metres, weighted by its homes; the share of homes under 10 feet | current 3DEP, fetched 2026-10-22 | all 564 towns; 210 have homes under 10 feet |
+| `census_acs` | homes per town, to count those under 10 feet | 2020–2024 ACS | — |
+| `zillow_zhvi` | typical single-family home value, each town against its county | through October 2026 | 405 towns priced |
+
+**Issues**
+
+- The list of most homes under 10 feet is 14 towns tied at 100%, then Seaside Heights at 99%, so its order among them says nothing; Teterboro, with a few dozen homes, sits beside Atlantic City.
+- About 349,000 homes under 10 feet has not been checked against an outside count. Heights read at about 100 metres smooth dunes, fill and bulkheads, and the note says ground height is not flood risk.
+
+**Ideas** (not decided)
+
+- Checked 2026-12-03: highest homes in Hopatcong (1,024 ft), lowest in West Wildwood (3 ft); price −0.2% per doubling of height (95% range −2.1% to +1.8%), so the chart's "Barely, if at all" holds.
+- Break the 100% ties by the number of homes, or show homes rather than share.
 
 ### Where you can see the stars
 
