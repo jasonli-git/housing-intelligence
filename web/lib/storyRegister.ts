@@ -162,6 +162,34 @@ export const REVIEWS: Record<string, StoryReview> = {
     ],
     ideas: ["A version for Pennsylvania once story sources open to it (#532).", "Population change 2010 to 2020 as rising and falling spikes."],
   },
+  // Reviewed 2026-12-03 for the posting order's December slots.
+  "diner-capital": {
+    status: "needs review",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "osm_nj", use: "diners and Starbucks by county and town", asOf: "fetched 2026-11-27",
+        coverage: "241 diners, against about 500–600 often cited for New Jersey and 586 in Overture (release 2026-10-21.0); 239 Starbucks of about 345 (~69%)" },
+      { id: "census_acs", use: "residents, the denominator", asOf: "2020–2024 ACS" },
+    ],
+    issues: [
+      "The last story on OpenStreetMap (ARCHITECTURE #472), which holds well under half of the state's diners. Its two findings change on Overture: the most diners for its size is Cape May (29.5 per 100,000), not Salem (10.7), and diners outnumber Starbucks in 20 of 21 counties, not 10.",
+      "Overture's diners are its own category: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so its count runs high where OpenStreetMap's runs low.",
+    ],
+    ideas: ["Move to Overture as the Wawa line did (#472): diners and Starbucks from the same source, with a note that a category is Overture's own."],
+  },
+  "the-winter-empty-shore": {
+    status: "live",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "census_acs", use: "homes vacant for seasonal, recreational or occasional use, as a share of all homes (seasonal share of vacant homes × vacancy rate)", asOf: "2020–2024 ACS",
+        coverage: "563 of 564 towns; 128,577 homes, 91% of them in Cape May (39%), Ocean (31%), Atlantic (13%) and Monmouth (8%); 23 towns at half or more" },
+    ],
+    issues: [
+      "The survey's category includes occasional use, so city towns count pieds-à-terre: Hudson holds about 2,000 of the homes. The lede's \"lived in for weeks a year\" fits the Shore, not those.",
+      "The share is a product of two estimates, each with its own margin; the margins on the top 20 towns are within a few points, but the story shows none.",
+    ],
+    ideas: ["The 2021–2025 ACS is expected around December 2026; the story recomputes on the refresh that loads it."],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
@@ -183,6 +211,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-07", slug: "where-you-can-see-the-stars", state: "planned" },
   { date: "2026-12-11", slug: "boroughitis", state: "planned" },
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
+  { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
 ];
 
 const where = (slug: string) => [
