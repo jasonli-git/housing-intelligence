@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from hip.api.main import app
 from hip.config import get_settings
 from hip.publish import (
+    OBSERVATION_LIMIT,
     PUBLISHED_WINDOWS,
     UNPUBLISHABLE,
     RegionIdentityChanged,
@@ -41,6 +42,17 @@ def test_plan_maps_query_windows_onto_path_segments() -> None:
     assert plan["/regions/11/summary?window=5y"] == "regions/11/summary/5y.json"
     assert plan["/regions/11/packet?window=5y"] == "regions/11/packet/5y.json"
     assert plan["/regions/11/report?window=5y"] == "regions/11/report/5y.md"
+
+
+def test_plan_gives_census_regions_their_series_alone() -> None:
+    """#555: the home page reads a Census region's series; it has no page or packet."""
+    plan = dict(_plan([11, 12], [], series_only={12}))
+    regions = {api: out for api, out in plan.items() if api.startswith("/regions/12")}
+    assert regions == {
+        "/regions/12": "regions/12.json",
+        f"/regions/12/metrics?limit={OBSERVATION_LIMIT}": "regions/12/metrics.json",
+    }
+    assert "/regions/11/packet?window=5y" in plan
 
 
 def test_plan_publishes_both_explanation_shapes() -> None:

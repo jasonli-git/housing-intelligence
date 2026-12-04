@@ -1,7 +1,9 @@
 """What the warehouse costs on disk, per storage tier and per state.
 
-An infrastructure leaf like `hip.config` and `hip.duck`: importable from anywhere,
-holds no pipeline logic (ARCHITECTURE #23).
+Part of `hip.warehouse`, which it measures and whose engine it uses, so the API may
+read it like any other warehouse module (ARCHITECTURE #555). It was `hip.footprint`
+until 2026-12-03, described as a leaf like `hip.config` and `hip.duck`, but #23 names
+only those two, and the boundary test refused the API's import of it.
 
 This exists because the two tools already measuring the platform answer a different
 question. `mac-sitrep` profiles `make pipeline` end to end and reports wall clock, CPU,

@@ -31,7 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import warnings
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -155,6 +155,23 @@ def _region_geoids(engine_conn) -> dict[str, str]:  # type: ignore[no-untyped-de
     }
 
 
+# The Census Bureau's regions and divisions (Milestone 67, ARCHITECTURE #539): the home
+# page reads their series and nothing else. No page, packet, report or download is made
+# for them, so asking the API for those only collects 404s (#555).
+SERIES_ONLY_LEVELS = ("census_region", "census_division")
+
+
+def _series_only_regions(engine_conn) -> set[int]:  # type: ignore[no-untyped-def]
+    """Ids of the regions published as a record and a series, nothing more."""
+    return {
+        row.region_id
+        for row in engine_conn.execute(
+            text("SELECT region_id FROM regions WHERE level::text = ANY(:levels)"),
+            {"levels": list(SERIES_ONLY_LEVELS)},
+        )
+    }
+
+
 def _check_region_identity(root: Path, current: dict[str, str]) -> None:
     """Refuse to overwrite a tree whose ids meant something else.
 
@@ -241,6 +258,7 @@ def _plan(
     *,
     states: Sequence[str] = (),
     legacy_geo_state: str | None = None,
+    series_only: Collection[int] = (),
 ) -> Iterator[tuple[str, str]]:
     """Yield (api_path, output_path) pairs. Pure, so the layout is testable alone.
 
@@ -248,6 +266,7 @@ def _plan(
     ignores a link's `download` name for a file on another origin, which the artifacts
     are, so the saved file keeps the name the path gives it. `states` is explicit scope;
     `legacy_geo_state` pins the owner of old unscoped geometry URLs across expansions.
+    `series_only` regions get their record and their series alone (#555).
     """
     yield "/health", "health.json"
     yield "/metrics", "metrics.json"
@@ -282,10 +301,6 @@ def _plan(
 
     for region_id in region_ids:
         yield f"/regions/{region_id}", f"regions/{region_id}.json"
-        yield (
-            f"/regions/{region_id}/housing-pressure",
-            f"regions/{region_id}/housing-pressure.json",
-        )
         # The unfiltered series for every metric the region has. The filtered form takes
         # arbitrary dates and is listed in UNPUBLISHABLE instead. Asked for at the API's
         # 20,000 ceiling, not its 5,000 default: the nation's series reach back to 1959
@@ -294,6 +309,12 @@ def _plan(
         yield (
             f"/regions/{region_id}/metrics?limit={OBSERVATION_LIMIT}",
             f"regions/{region_id}/metrics.json",
+        )
+        if region_id in series_only:
+            continue
+        yield (
+            f"/regions/{region_id}/housing-pressure",
+            f"regions/{region_id}/housing-pressure.json",
         )
         # HUD's income limits for the region's county (Milestone 35). A 404 — the state,
         # or a ZIP the crosswalk does not place — is a skip, as everywhere here.
@@ -440,6 +461,7 @@ def publish(root: Path) -> Result:
         region_ids = _regions_with_data(conn)
         keys = _ranking_keys(conn)
         geoids = _region_geoids(conn)
+        series_only = _series_only_regions(conn)
         unlicensed = _unlicensed(conn)
 
     if unlicensed:
@@ -488,6 +510,7 @@ def publish(root: Path) -> Result:
                     geoids,
                     states=scope.states,
                     legacy_geo_state=scope.legacy_geo_state,
+                    series_only=series_only,
                 ),
             ):
                 if payload is None:

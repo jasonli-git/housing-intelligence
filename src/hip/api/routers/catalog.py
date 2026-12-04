@@ -8,8 +8,8 @@ from fastapi import APIRouter
 
 from hip.api.deps import SessionDep
 from hip.config import REPO_ROOT, get_settings, load_metrics, load_sources
-from hip.footprint import measure
 from hip.warehouse.catalog import build_catalog
+from hip.warehouse.footprint import measure
 
 router = APIRouter(tags=["meta"])
 
