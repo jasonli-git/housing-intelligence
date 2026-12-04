@@ -228,6 +228,21 @@ export const REVIEWS: Record<string, StoryReview> = {
       "The 2026 rates are published around March 2027; the story recomputes on the refresh that loads them.",
     ],
   },
+  "whats-in-a-name": {
+    status: "needs review",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county; town names from the region spine", asOf: "through October 2026", coverage: "405 of 564 towns priced; 18 of the 38 words reach five towns" },
+    ],
+    issues: [
+      "The takeaway leads with the dearest and cheapest word, but only Park (−11%, range −19% to −1%) and Brook (−23%, −33% to −11%) have 95% ranges that leave zero. \"City\", the headline, is +17% with a range of −16% to +63%, and rests on the Shore's cities (Ocean, Sea Isle, Margate, Ventnor). The Wawa line states a gap only when its range leaves zero (ARCHITECTURE #472).",
+      "A word matches anywhere in the name: 4 of the 9 \"Ridge\" towns are Bridges (Bridgeton, Woodbridge, Bridgewater, High Bridge), \"Lake\" takes Interlaken and \"New\" takes Newark and East Newark. The note mentions Ridgewood and Wood-Ridge, not these.",
+    ],
+    ideas: [
+      "Match a word at the start of a name's words (`\\bRidge`, so Ridgewood and Glen Ridge but not Woodbridge), and keep the bars but state a word in the takeaway only when its range leaves zero, as the Wawa line does.",
+      "Show each word's range on its bar.",
+    ],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
