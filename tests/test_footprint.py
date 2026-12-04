@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.exc import OperationalError
 
 from hip.config import Settings
-from hip.footprint import (
+from hip.warehouse.footprint import (
     as_dict,
     directory_bytes,
     human_bytes,
@@ -60,7 +60,7 @@ def test_measure_reports_tiers_without_a_database(
     def _unreachable() -> None:
         raise OperationalError("SELECT 1", {}, Exception("refused"))
 
-    monkeypatch.setattr("hip.footprint.get_engine", _unreachable)
+    monkeypatch.setattr("hip.warehouse.footprint.get_engine", _unreachable)
     _file(tmp_path / "raw" / "x.zip", 1_000)
     _file(tmp_path / "parquet" / "y.parquet", 2_000)
 
@@ -82,7 +82,7 @@ def test_measure_does_not_count_the_reports_directory(
     def _unreachable() -> None:
         raise OperationalError("SELECT 1", {}, Exception("refused"))
 
-    monkeypatch.setattr("hip.footprint.get_engine", _unreachable)
+    monkeypatch.setattr("hip.warehouse.footprint.get_engine", _unreachable)
     _file(tmp_path / "raw" / "x.zip", 1_000)
     _file(tmp_path / "reports" / "big.md", 9_999)
 
@@ -96,7 +96,7 @@ def test_as_dict_is_json_shaped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     def _unreachable() -> None:
         raise OperationalError("SELECT 1", {}, Exception("refused"))
 
-    monkeypatch.setattr("hip.footprint.get_engine", _unreachable)
+    monkeypatch.setattr("hip.warehouse.footprint.get_engine", _unreachable)
     _file(tmp_path / "raw" / "x.zip", 42)
 
     payload = as_dict(measure(Settings(data_dir=tmp_path, _env_file=None)))

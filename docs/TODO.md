@@ -59,11 +59,6 @@ Still from Milestone 67:
 
 ## Open
 
-- **Two Python tests fail on `main`** (found 2026-12-03 during Milestone 68, not caused
-  by it): `test_module_boundaries` (`src/hip/api/routers/catalog.py` imports
-  `hip.footprint`, which the API may not) and `test_publish`'s skipped-404 check (the
-  census regions of Milestone 67, such as 529105 Northeast, have no packet, report or
-  download).
 - **Pennsylvania tax bills from millage rates, later** (owner, 2026-12-03). Milestone 68
   prices Pennsylvania's tax with the Census's self-reported median (B25103), which lags
   and reflects long-held assessments. A bill built from county, municipal and school-

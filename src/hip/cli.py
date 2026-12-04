@@ -46,7 +46,6 @@ from hip.config import (
 from hip.duck import duckdb_session
 from hip.eval_cli import app as eval_app
 from hip.eval_cli import explain_command
-from hip.footprint import as_dict, human_bytes, measure
 from hip.geography.backdrop import load_backdrop
 from hip.geography.crosswalk import apply_hud_weights, build_crosswalk
 from hip.geography.matching import build_observations
@@ -117,6 +116,7 @@ from hip.validate.gate import run_checks, write_report
 from hip.warehouse.community import load_community
 from hip.warehouse.db import get_engine
 from hip.warehouse.discoveries import load_discoveries
+from hip.warehouse.footprint import as_dict, human_bytes, measure
 from hip.warehouse.housing_pressure import load_housing_pressure
 from hip.warehouse.infrastructure import load_infrastructure
 from hip.warehouse.load import (
