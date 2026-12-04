@@ -48,7 +48,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The flood claims calendar](../web/app/stories/the-flood-claims-calendar/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How long homes sit](../web/app/stories/how-long-homes-sit/page.tsx) | place pages | yes | not yet reviewed | — |
 | [When the town was built](../web/app/stories/when-the-town-was-built/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
-| [How big the houses really are](../web/app/stories/how-big-the-houses-are/page.tsx) | The feel of a place | yes | not yet reviewed | — |
+| [How big the houses really are](../web/app/stories/how-big-the-houses-are/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [Pavement or lawn](../web/app/stories/pavement-or-lawn/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [The hottest counties](../web/app/stories/the-hottest-counties/page.tsx) | place pages | yes | not yet reviewed | — |
 | [The pizza–bagel line](../web/app/stories/the-pizza-bagel-line/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
@@ -79,6 +79,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2027-01-11 | [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | planned |
 | 2027-01-18 | [Living higher](../web/app/stories/living-higher/page.tsx) | planned |
 | 2027-01-22 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | planned |
+| 2027-01-25 | [How big the houses really are](../web/app/stories/how-big-the-houses-are/page.tsx) | planned |
 
 ## Reviews
 
@@ -334,6 +335,25 @@ Reviewed 2026-11-06 · live
 
 - Class 2 leaves out apartment buildings, so Hudson's and Essex's ridges count only their houses; the note says houses throughout.
 - An assessor's year for an old house is often an estimate, and only standing houses are counted; the note says both.
+
+### How big the houses really are
+
+Reviewed 2026-12-03 · live
+
+| Source | Used for | As of | Coverage |
+|---|---|---|---|
+| `msft_buildings` | footprints of buildings between 400 and 6,000 square feet: each county's spread in 200-square-foot bins, and each town's median | US Building Footprints v2, fetched 2026-10-23; imagery dates vary and are not stated per building | 2,385,780 buildings across 21 counties; all 564 towns |
+
+**Issues**
+
+- A county's median is read as its 200-square-foot bin's midpoint, so the top counties tie at 1,900 and the lede names whichever sorts first (Somerset). Within the bins Hunterdon is largest (about 1,973) and Somerset second (1,961); Hudson is smallest (about 1,362), as the lede says.
+- A footprint is the roof, so one-storey houses read larger than two-storey ones of the same floor area: Ocean, with its one-storey adult communities, ranks with Morris (about 1,826 and 1,828).
+- The ridges stop at 5,000 square feet and the lede calls that an estate, while the measure runs to 6,000; 22,946 buildings between 5,000 and 6,000 are left off the ridges. No county's median moves.
+
+**Ideas** (not decided)
+
+- Interpolate a county's median within its bin, so the lede names the right county.
+- Checked 2026-12-03: biggest houses Saddle River (3,551 sq ft), smallest Seaside Heights (1,097).
 
 ### The pizza–bagel line
 
