@@ -69,11 +69,11 @@ export default async function CourtCircleLanePage() {
       <div className="story-two">
         <div>
           <h2 className="story-h">Most Courts and Circles</h2>
-          <ul className="count-bars">{mostCourt.map((t) => <li key={t.id}><span><Link href={regionPath(t.id)}>{t.name}</Link></span><span className="bar-line"><i style={{ width: share(t.values.streets_court_circle_share!), background: "var(--story-1)" }} />{share(t.values.streets_court_circle_share!)}</span></li>)}</ul>
+          <ul className="count-bars">{mostCourt.map((t) => <li key={t.id}><span><Link href={regionPath(t.id)}>{t.name}</Link><small> · {t.countyName}</small></span><span className="bar-line"><i style={{ width: share(t.values.streets_court_circle_share!), background: "var(--story-1)" }} />{share(t.values.streets_court_circle_share!)}</span></li>)}</ul>
         </div>
         <div>
           <h2 className="story-h">Most Streets and Avenues</h2>
-          <ul className="count-bars">{mostGrid.map((t) => <li key={t.id}><span><Link href={regionPath(t.id)}>{t.name}</Link></span><span className="bar-line"><i style={{ width: share(t.values.streets_street_avenue_share!), background: "var(--story-2)" }} />{share(t.values.streets_street_avenue_share!)}</span></li>)}</ul>
+          <ul className="count-bars">{mostGrid.map((t) => <li key={t.id}><span><Link href={regionPath(t.id)}>{t.name}</Link><small> · {t.countyName}</small></span><span className="bar-line"><i style={{ width: share(t.values.streets_street_avenue_share!), background: "var(--story-2)" }} />{share(t.values.streets_street_avenue_share!)}</span></li>)}</ul>
         </div>
       </div>
     </StoryShell>

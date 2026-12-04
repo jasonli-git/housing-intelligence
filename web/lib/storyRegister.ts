@@ -164,19 +164,21 @@ export const REVIEWS: Record<string, StoryReview> = {
   },
   // Reviewed 2026-12-03 for the posting order's December slots.
   "diner-capital": {
-    status: "needs review",
-    reviewed: "2026-12-03",
+    status: "live",
+    reviewed: "2026-12-04",
     sources: [
-      { id: "osm_nj", use: "diners and Starbucks by county and town", asOf: "fetched 2026-11-27",
-        coverage: "241 diners, against about 500–600 often cited for New Jersey and 586 in Overture (release 2026-10-21.0); 239 Starbucks of about 345 (~69%)" },
+      { id: "overture_places", use: "diners and Starbucks by county and town (from 2026-12-04)", asOf: "release 2026-11-18.0, fetched 2026-12-04",
+        coverage: "614 diners, against about 500–600 often cited for New Jersey; 296 Starbucks of about 345 (~86%). Cape May the most for its size (30.5 per 100,000); diners ahead of Starbucks in 20 of 21 counties" },
       { id: "census_acs", use: "residents, the denominator", asOf: "2020–2024 ACS" },
     ],
     issues: [
-      "The last story on OpenStreetMap (ARCHITECTURE #472), which holds well under half of the state's diners. Its two findings change on Overture: the most diners for its size is Cape May (29.5 per 100,000), not Salem (10.7), and diners outnumber Starbucks in 20 of 21 counties, not 10.",
-      "Overture's diners are its own category: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so its count runs high where OpenStreetMap's runs low.",
+      "A diner is what Overture files as one: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so the count runs somewhat high.",
     ],
-    ideas: ["Move to Overture as the Wawa line did (#472): diners and Starbucks from the same source, with a note that a category is Overture's own."],
+    ideas: [
+      "Before 2026-12-04 it read OpenStreetMap, the last story to: 241 diners and 239 Starbucks (~69%), with Salem the most diners for its size (10.7 per 100,000) and diners ahead of Starbucks in 10 of 21 counties. On Overture's 2026-10-21.0 release, Cape May (29.5) and 20 of 21 (reviewed 2026-12-03).",
+    ],
   },
+
   "the-winter-empty-shore": {
     status: "live",
     reviewed: "2026-12-03",
@@ -201,12 +203,11 @@ export const REVIEWS: Record<string, StoryReview> = {
     ],
     issues: [
       "The clock has one step more than a slope: the fifths' median years run 1960, 1965, 1968, 1967 and 1979, so the middle three are flat and the takeaway rests mostly on the top fifth. Across towns the two correlate at 0.38.",
-      "The lists show a town's bare name: \"Harrison\" is Harrison township in Gloucester (56%), not Harrison town in Hudson (14%), and \"Lebanon\" is the borough (61%), not the township. The links are right; the labels give no county.",
       "Small towns with just over ten names reach the top list (Lebanon borough, Mantoloking, Sea Bright).",
     ],
     ideas: [
       "Price: +2.5% per 10 points of Court-style names, correlation 0.09, so the chart's heading reads \"Hardly related\" (checked 2026-12-03).",
-      "Add the county beside each name in the two lists, as Diner capital's town list does.",
+      "The two lists named towns without their county until 2026-12-04 (\"Harrison\" is Gloucester's township, not Hudson's town; \"Lebanon\" the borough).",
     ],
   },
   "same-house-different-tax-bill": {
@@ -218,31 +219,30 @@ export const REVIEWS: Record<string, StoryReview> = {
       { id: "nj_revaluations", use: "the year of the last town-wide revaluation, in the map's tooltips", asOf: "fetched 2026-10-01", coverage: "268 of 564 towns" },
     ],
     issues: [
-      "The map's description for screen readers says it is shaded by when each town last revalued; it is shaded by the Director's Ratio.",
       "417 of 564 towns (74%) are under 85% and called overdue, so the map is mostly one colour; the worst have no revaluation year to show (Union township 8.9%, Scotch Plains 15.7%, Kearny 16.1%).",
       "A ratio can run high in a town with few sales: Loch Arbour's is 138.7%, which raises its effective rate; it is still the second lowest.",
       "The lede's dearest town is Salem city, where the median home is worth $79,800, so a $500,000 house there is hypothetical.",
     ],
     ideas: [
+      "The map's description for screen readers said it was shaded by revaluation year until 2026-12-04; it names the Director's Ratio now.",
       "Checked 2026-12-03: 558 towns on the chart, Winfield (23.4%) and Audubon Park (6.9%) set aside; rate against log home value correlates at −0.69; a $500,000 house owes $1,742 in Avalon and $22,524 in Salem.",
       "The 2026 rates are published around March 2027; the story recomputes on the refresh that loads them.",
     ],
   },
   "whats-in-a-name": {
-    status: "needs review",
-    reviewed: "2026-12-03",
+    status: "live",
+    reviewed: "2026-12-04",
     sources: [
-      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county; town names from the region spine", asOf: "through October 2026", coverage: "405 of 564 towns priced; 18 of the 38 words reach five towns" },
+      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county; town names from the region spine", asOf: "through October 2026", coverage: "405 of 564 towns priced" },
     ],
     issues: [
-      "The takeaway leads with the dearest and cheapest word, but only Park (−11%, range −19% to −1%) and Brook (−23%, −33% to −11%) have 95% ranges that leave zero. \"City\", the headline, is +17% with a range of −16% to +63%, and rests on the Shore's cities (Ocean, Sea Isle, Margate, Ventnor). The Wawa line states a gap only when its range leaves zero (ARCHITECTURE #472).",
-      "A word matches anywhere in the name: 4 of the 9 \"Ridge\" towns are Bridges (Bridgeton, Woodbridge, Bridgewater, High Bridge), \"Lake\" takes Interlaken and \"New\" takes Newark and East Newark. The note mentions Ridgewood and Wood-Ridge, not these.",
+      "Most words' 95% ranges reach both sides of their county, so the takeaway names only the few that do not; groups of five to ten towns swing on one or two.",
     ],
     ideas: [
-      "Match a word at the start of a name's words (`\\bRidge`, so Ridgewood and Glen Ridge but not Woodbridge), and keep the bars but state a word in the takeaway only when its range leaves zero, as the Wawa line does.",
-      "Show each word's range on its bar.",
+      "Until 2026-12-04 a word matched anywhere in a name (4 of 9 \"Ridge\" towns were Bridges; Interlaken was a \"Lake\") and the takeaway named the dearest and cheapest word whatever its range: \"City\", +17%, range −16% to +63% (reviewed 2026-12-03). Now a word counts at the start or end of a name's words and not inside a longer listed word, each bar shows its range, and the takeaway names only words whose range leaves zero.",
     ],
   },
+
   "living-higher": {
     status: "live",
     reviewed: "2026-12-03",
@@ -268,11 +268,10 @@ export const REVIEWS: Record<string, StoryReview> = {
       { id: "zillow_zhvi", use: "typical single-family home value, each town against its county", asOf: "through October 2026", coverage: "405 towns priced" },
     ],
     issues: [
-      "The price chart's heading reads \"Does quiet cost more? Hardly\" because the slope is under a fixed 5%: it is −4.1% per 10 points of homes in noise, with a 95% range of −6.7% to −1.4%, so quieter towns are clearly, if modestly, dearer. The Wawa line moved from a fixed cutoff to its range for this reason (ARCHITECTURE #472).",
       "The loudest list starts with Teterboro, 39 homes; Harrison (95%) and Elizabeth (86%) follow.",
       "EPA's 55 dB is a day-night level with a night-time penalty; the map's figure is a plain 24-hour average, so the comparison in the note is approximate.",
     ],
-    ideas: ["Word the heading from the slope's range rather than a fixed 5%, as the Wawa line does."],
+    ideas: ["Until 2026-12-04 the price heading read \"Hardly\" under a fixed 5% cutoff, though the slope was −4.1% per 10 points with a 95% range of −6.7% to −1.4%; it is worded from the range now."],
   },
   "how-big-the-houses-are": {
     status: "live",
@@ -281,12 +280,11 @@ export const REVIEWS: Record<string, StoryReview> = {
       { id: "msft_buildings", use: "footprints of buildings between 400 and 6,000 square feet: each county's spread in 200-square-foot bins, and each town's median", asOf: "US Building Footprints v2, fetched 2026-10-23; imagery dates vary and are not stated per building", coverage: "2,385,780 buildings across 21 counties; all 564 towns" },
     ],
     issues: [
-      "A county's median is read as its 200-square-foot bin's midpoint, so the top counties tie at 1,900 and the lede names whichever sorts first (Somerset). Within the bins Hunterdon is largest (about 1,973) and Somerset second (1,961); Hudson is smallest (about 1,362), as the lede says.",
       "A footprint is the roof, so one-storey houses read larger than two-storey ones of the same floor area: Ocean, with its one-storey adult communities, ranks with Morris (about 1,826 and 1,828).",
       "The ridges stop at 5,000 square feet and the lede calls that an estate, while the measure runs to 6,000; 22,946 buildings between 5,000 and 6,000 are left off the ridges. No county's median moves.",
     ],
     ideas: [
-      "Interpolate a county's median within its bin, so the lede names the right county.",
+      "Until 2026-12-04 a county's median was its 200-square-foot bin's midpoint, tying the top four at 1,900 so the lede named Somerset; read within the bin, Hunterdon is largest (about 1,973), Somerset second (1,961), Hudson smallest (1,362).",
       "Checked 2026-12-03: biggest houses Saddle River (3,551 sq ft), smallest Seaside Heights (1,097).",
     ],
   },
@@ -311,9 +309,11 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-07", slug: "where-you-can-see-the-stars", state: "planned" },
   { date: "2026-12-11", slug: "boroughitis", state: "planned" },
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
+  { date: "2026-12-18", slug: "diner-capital", state: "planned" },
   { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
   { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
   { date: "2027-01-11", slug: "same-house-different-tax-bill", state: "planned" },
+  { date: "2027-01-15", slug: "whats-in-a-name", state: "planned" },
   { date: "2027-01-18", slug: "living-higher", state: "planned" },
   { date: "2027-01-22", slug: "what-quiet-costs", state: "planned" },
   { date: "2027-01-25", slug: "how-big-the-houses-are", state: "planned" },

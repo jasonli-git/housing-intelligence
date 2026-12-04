@@ -5,6 +5,23 @@ export function fittedChange(points: ScatterPoint[], step: number): number {
   return Math.exp(trend(points.map((p) => [p.x, p.y])).slope * step) - 1;
 }
 
+/**
+ * `fittedChange` with its 95% range, from the slope's standard error. `clear` when the range
+ * leaves zero: a heading says a slope exists by its range, not by a fixed size a refresh could
+ * tip either way (the Wawa line's rule, ARCHITECTURE #472; What quiet costs, 2026-12-03).
+ */
+export function fittedRange(points: ScatterPoint[], step: number): { change: number; low: number; high: number; clear: boolean } {
+  const xy = points.map((p) => [p.x, p.y] as [number, number]);
+  const { slope, intercept } = trend(xy);
+  const n = xy.length, mx = xy.reduce((a, p) => a + p[0], 0) / (n || 1);
+  const sxx = xy.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+  const sse = xy.reduce((a, p) => a + (p[1] - intercept - slope * p[0]) ** 2, 0);
+  const se = n > 2 && sxx ? Math.sqrt(sse / (n - 2) / sxx) : Infinity;
+  const at = (b: number) => Math.exp(b * step) - 1;
+  const low = at(slope - 1.96 * se), high = at(slope + 1.96 * se);
+  return { change: at(slope), low, high, clear: low > 0 || high < 0 };
+}
+
 export type ScatterPoint = { id: number; name: string; x: number; y: number; slot?: number; tip?: string };
 
 const pct = (p: number) => `${p >= 0 ? "+" : "−"}${Math.abs(Math.round(p * 100))}%`;

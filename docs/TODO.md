@@ -36,17 +36,17 @@ the live site the same day (ROADMAP). Next, one PR with the story fixes the owne
 approved during the reviews of 2026-12-03 (docs/STORIES.md), then Milestone 64, bulk
 downloads.
 
-- [ ] Diner capital counts diners and Starbucks from Overture, the last story off
+- [x] Diner capital counts diners and Starbucks from Overture, the last story off
   OpenStreetMap (#468, #472); then live and posted 2026-12-18
-- [ ] Court, Circle, Lane names each town's county in its two lists (two Harrisons, two
+- [x] Court, Circle, Lane names each town's county in its two lists (two Harrisons, two
   Lebanons)
-- [ ] Same house, different tax bill: the map's screen-reader description names the
+- [x] Same house, different tax bill: the map's screen-reader description names the
   Director's Ratio, which shades it
-- [ ] What's in a name? matches a word at the start of a name's words, names a word in
+- [x] What's in a name? matches a word at the start of a name's words, names a word in
   its takeaway only when its 95% range leaves zero, and shows each range; then live and
   posted 2027-01-15
-- [ ] What quiet costs words its price heading from the slope's range, not a fixed 5%
-- [ ] How big the houses really are reads a county's median within its bin, so the lede
+- [x] What quiet costs words its price heading from the slope's range, not a fixed 5%
+- [x] How big the houses really are reads a county's median within its bin, so the lede
   names the largest county (Hunterdon) rather than the first of a tie
 
 ## Open

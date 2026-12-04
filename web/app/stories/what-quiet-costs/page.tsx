@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { fittedChange, StoryScatter } from "@/components/StoryScatter";
+import { fittedRange, StoryScatter } from "@/components/StoryScatter";
 import { StoryShell } from "@/components/StoryShell";
 import { pageMetadata } from "@/lib/meta";
 import { regionPath } from "@/lib/placeRoutes";
@@ -28,7 +28,8 @@ export default async function WhatQuietCostsPage() {
   const measured = towns.filter((t) => t.values.noise_homes_share_55db !== undefined);
   const points = measured.flatMap((t) => (rel.has(t.id) ? [{ id: t.id, name: t.name, x: t.values.noise_homes_share_55db!, y: rel.get(t.id)!, slot: 2 }] : []));
   const loudest = [...measured].sort((a, b) => b.values.noise_homes_share_55db! - a.values.noise_homes_share_55db!).slice(0, 12);
-  const per10 = points.length ? fittedChange(points, 0.1) : 0;
+  // Worded by its 95% range, not a fixed size (2026-12-03 review, docs/STORIES.md).
+  const fit = points.length > 2 ? fittedRange(points, 0.1) : { change: 0, low: 0, high: 0, clear: false };
   const shade = (v: number) => SHADES.find((s) => v < s.to)!;
   return (
     <StoryShell
@@ -66,7 +67,7 @@ export default async function WhatQuietCostsPage() {
             </div>
           </div>
           <figure className="story-figure" tabIndex={0}>
-            <h2 className="story-h">{Math.abs(per10) < 0.05 ? "Does quiet cost more? Hardly" : per10 < 0 ? `Quiet costs: each 10 points more homes in noise, ${pct(per10)}` : `Louder towns cost more: ${pct(per10)} per 10 points of homes in noise`}</h2>
+            <h2 className="story-h">{!fit.clear ? "Does quiet cost more? Not clearly" : fit.change < 0 ? `Quiet costs: each 10 points more homes in noise, ${pct(fit.change)}` : `Louder towns cost more: ${pct(fit.change)} per 10 points of homes in noise`}</h2>
             <StoryScatter
               points={points}
               xLabel="Share of homes in noise of 55 dB or more"

@@ -110,6 +110,8 @@ are not yet recorded here.
 
 ### Changed
 
+- **Six visual stories corrected after review** (2026-12-04, ARCHITECTURE #556): Diner capital counts from Overture, finding 614 diners instead of OpenStreetMap's 241 (Cape May now leads, and diners outnumber Starbucks in 20 of 21 counties); What's in a name? matches whole words, shows each word's range and names only clear differences; What quiet costs says quieter towns cost more when its range shows it; How big the houses really are names the right largest county; Court, Circle, Lane gives each town's county; and the tax story's map describes its shading correctly to screen readers.
+
 - **Every ranking and "median town" counts within the place's own state** (Milestone 63, #524). New Jersey's ranks are unchanged.
 - **A landed file is read again when the code reading it changes** (Milestone 63, #530): `hip land` records a hash of each source's reader beside its Parquet. The first run after this change re-reads every file once.
 - **A town's commute no longer reads "most often in Other states"**: "Other states", like "Elsewhere in …", is a remainder, not a destination (New Jersey towns too).
