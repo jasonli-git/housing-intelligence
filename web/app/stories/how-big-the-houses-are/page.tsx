@@ -31,7 +31,9 @@ export default async function HowBigPage() {
     const bins = [...m].sort((a, b) => a[0] - b[0]);
     const total = bins.reduce((a, [, n]) => a + n, 0);
     let run = 0;
-    for (const [b, n] of bins) { run += n; if (run >= total / 2) return b + 100; }
+    // Within the 200-square-foot bin that holds the middle building, not at its midpoint, which
+    // tied the four largest counties at 1,900 (2026-12-03 review, docs/STORIES.md).
+    for (const [b, n] of bins) { if (run + n >= total / 2) return b + (200 * (total / 2 - run)) / n; run += n; }
     return 0;
   };
   const rows = [...byCounty].map(([id, m]) => ({ id, name: counties.get(id) ?? "", m, mid: median(m) })).sort((a, b) => b.mid - a.mid);
