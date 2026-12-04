@@ -36,7 +36,7 @@ export type AtlasBudgetData = {
 /** Where the tax bill in a state's monthly cost comes from, for the card's chip. */
 function taxSource(data: AtlasBudgetData): string {
   return TAX_FROM[data.state ?? "NJ"] === "survey"
-    ? `Census survey, what owners report paying, ${data.asOf.taxSurvey ?? "latest"}`
+    ? `Census survey of ${data.asOf.taxSurvey ?? "recent years"}, what owners report paying`
     : `NJ assessment records, ${data.asOf.tax}`;
 }
 

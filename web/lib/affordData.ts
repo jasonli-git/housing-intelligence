@@ -1,7 +1,7 @@
 import { TAX_FROM, type Place } from "@/lib/afford";
 import { api, nationalMortgageRate, type RankedRegion } from "@/lib/api";
 import { displayName } from "@/lib/names";
-import { periodLabel } from "@/lib/periods";
+import { periodLabel, surveyYears } from "@/lib/periods";
 import { searchEntries } from "@/lib/search";
 import { utilityTotal } from "./budgetScenario";
 import { COVERED_STATES } from "./states";
@@ -90,7 +90,12 @@ export async function affordData(): Promise<AffordData | null> {
     asOf: {
       home: lastPeriod("zhvi_sfr"), sale: lastPeriod("sr1a_median_sale_price"), rent: lastPeriod("zori_all"), tax: lastPeriod("modiv_median_tax_bill"),
       insurance: lastPeriod("acs_median_home_insurance"), utilities: lastPeriod("acs_median_electricity"),
-      taxSurvey: lastPeriod("acs_median_real_estate_taxes"),
+      // A five-year survey's years, "2020–2024", not its first month (the catalog holds
+      // only where the last estimate's period starts).
+      taxSurvey: (() => {
+        const start = catalog?.find((metric) => metric.metric_id === "acs_median_real_estate_taxes")?.last_period;
+        return start ? surveyYears(start, `${Number(start.slice(0, 4)) + 4}-12-31`) : undefined;
+      })(),
     },
   };
 }
