@@ -243,6 +243,23 @@ export const REVIEWS: Record<string, StoryReview> = {
       "Show each word's range on its bar.",
     ],
   },
+  "living-higher": {
+    status: "live",
+    reviewed: "2026-12-03",
+    sources: [
+      { id: "usgs_3dep", use: "ground height at each 2020 census block holding homes, read at about 100 metres, weighted by its homes; the share of homes under 10 feet", asOf: "current 3DEP, fetched 2026-10-22", coverage: "all 564 towns; 210 have homes under 10 feet" },
+      { id: "census_acs", use: "homes per town, to count those under 10 feet", asOf: "2020–2024 ACS" },
+      { id: "zillow_zhvi", use: "typical single-family home value, each town against its county", asOf: "through October 2026", coverage: "405 towns priced" },
+    ],
+    issues: [
+      "The list of most homes under 10 feet is 14 towns tied at 100%, then Seaside Heights at 99%, so its order among them says nothing; Teterboro, with a few dozen homes, sits beside Atlantic City.",
+      "About 349,000 homes under 10 feet has not been checked against an outside count. Heights read at about 100 metres smooth dunes, fill and bulkheads, and the note says ground height is not flood risk.",
+    ],
+    ideas: [
+      "Checked 2026-12-03: highest homes in Hopatcong (1,024 ft), lowest in West Wildwood (3 ft); price −0.2% per doubling of height (95% range −2.1% to +1.8%), so the chart's \"Barely, if at all\" holds.",
+      "Break the 100% ties by the number of homes, or show homes rather than share.",
+    ],
+  },
 };
 
 /** One social post on X and Bluesky at 9 AM ET: Fridays until 2026-11-20, then Mondays and
@@ -267,6 +284,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
   { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
   { date: "2027-01-11", slug: "same-house-different-tax-bill", state: "planned" },
+  { date: "2027-01-18", slug: "living-higher", state: "planned" },
 ];
 
 const where = (slug: string) => [
