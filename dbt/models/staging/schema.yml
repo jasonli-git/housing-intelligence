@@ -153,7 +153,9 @@ models:
               values: ['rent_county', 'rent_county_pa', 'rent_cousub', 'rent_cousub_pa', 'rent_zcta', 'rent_zcta_pa',
                        'stock_county', 'stock_county_pa', 'stock_cousub', 'stock_cousub_pa', 'stock_zcta', 'stock_zcta_pa',
                        'rooms_county', 'rooms_county_pa', 'rooms_cousub', 'rooms_cousub_pa', 'rooms_zcta', 'rooms_zcta_pa',
-                       'vacancy_county', 'vacancy_county_pa', 'vacancy_cousub', 'vacancy_cousub_pa', 'vacancy_zcta', 'vacancy_zcta_pa']
+                       'vacancy_county', 'vacancy_county_pa', 'vacancy_cousub', 'vacancy_cousub_pa', 'vacancy_zcta', 'vacancy_zcta_pa',
+                       # Real estate taxes (Milestone 68).
+                       'taxes_county', 'taxes_county_pa', 'taxes_cousub', 'taxes_cousub_pa', 'taxes_zcta', 'taxes_zcta_pa']
       # Dollars, a year, a household size or a share: none negative, none past $1m.
       - name: value
         tests:
