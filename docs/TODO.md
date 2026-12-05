@@ -40,9 +40,11 @@ publish writes the state files and `rclone sync` removes the report Markdown fro
 
 - [ ] After the deploy, `make check-live`: the redirects from `/…/report` and the state
   files on the data host.
-- [ ] The file count after the removal decides whether step 3 of the domain move
-  (deleting Next's segment files) is still needed: the export now has 6,299 pages,
-  about half of before; measure the files after a full build.
+- [ ] Decide whether step 3 of the domain move (deleting Next's segment files) is still
+  wanted. Measured 2026-12-04 on a full build: 37,766 files (was about 71,700) and
+  5.6 GB, 62,234 under the 100,000-file cap; the capacity check projects 75,080 with a
+  second copy of both states. The cap no longer needs it; what it would still save is
+  upload time and about 3.4 GB of RSC payloads.
 
 ## Open
 

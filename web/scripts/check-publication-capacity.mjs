@@ -15,7 +15,8 @@ const added=[];
 for(const place of report.byPlace){
  const prefix=place.route.slice(1);
  for(const file of files.filter(f=>f.path===`${prefix}.html`||f.path===`${prefix}.txt`||f.path.startsWith(`${prefix}.segments/`)||f.path.startsWith(`${prefix}/`))){
-  const key=`zz/${file.path.slice(prefix.indexOf('/')+1)}`;
+  // Keep the state in the path: both states have a Somerset County (and more).
+  const key=`zz/${file.path}`;
   assert(!keys.has(key),`Synthetic path collision: ${key}`);keys.add(key);added.push({...file,path:key});
  }
 }
