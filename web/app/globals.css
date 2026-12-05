@@ -2308,8 +2308,7 @@ html[data-housing-mode="afford"] .nj-head ~ .nj-source-notes {
   background: transparent;
 }
 
-/* Region pages keep limitations and context below the cost cards. Reports retain the
-   original paragraph treatment through CostToOwn's non-control branch. */
+/* Region pages keep limitations and context below the cost cards. */
 .cost-evidence {
   display: block;
   padding: 0;

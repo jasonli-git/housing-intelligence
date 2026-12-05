@@ -15,7 +15,7 @@ import { Crumbs } from "@/components/Crumbs";
 import { Glossed } from "@/components/Glossed";
 import { ConsumerReading } from "@/components/ExplanationPanel";
 import { Masthead } from "@/components/Masthead";
-import { PlaceDownload } from "@/components/DownloadData";
+import { PlaceDownload, hasDownloadableFigures, placeFileHref } from "@/components/DownloadData";
 import { GardenStateArtwork } from "@/components/GardenStateArtwork";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ThemedShot } from "@/components/ThemedShot";
@@ -511,12 +511,18 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
   const byLabel = (...labels: string[]) => figures.find((f) => labels.includes(f.label));
   const figureBand = band(rentFigures.length === 0 ? figures : [byLabel("Median home sale price", "Typical home value"), byLabel("Monthly cost to own"), rentFigures[0], byLabel("Median yearly property tax", "Typical monthly rent")].flatMap((f) => (f ? [f] : [])));
 
+  // The place's own file, linked in words where the page used to send readers to its
+  // report (removed in Milestone 64); null when none of its figures may be downloaded.
+  const fileLink = hasDownloadableFigures([...packet.levels, ...packet.metrics])
+    ? (words: string) => <a href={placeFileHref(regionId, region.geoid)} download>{words}</a>
+    : null;
+
   // A place with few figures says so, and names what no source publishes for it.
   const absent = [!medianSale && "recorded home sales", !homeRow && "a Zillow home value", !taxBill && "a median property tax bill", !askRow && !paidRow && "rents"].flatMap((item) => (item ? [item] : []));
-  const thinLine = figures.length <= 2 && absent.length > 0 ? <p className={acts.thin}>Few figures are published for {name}. Not available here: {absent.join(", ")}. Small places often have too few sales or survey answers for a source to report. <Link href={`${regionPath(regionId)}/report`}>Everything that is published</Link></p> : null;
+  const thinLine = figures.length <= 2 && absent.length > 0 ? <p className={acts.thin}>Few figures are published for {name}. Not available here: {absent.join(", ")}. Small places often have too few sales or survey answers for a source to report.{fileLink && <> {fileLink("Everything that is published")}</>}</p> : null;
 
   // What stands out: the measures where this place sits at one end of its peers, each
-  // handing on to the story that explains it, or to the report where no story does.
+  // handing on to the story that explains it, or plain where no story does.
   const topicFor = (id: string): PlaceStoryTopic | null => /^(zhvi|zori|acs_median_(hh_income|home_value)|price_to|rent_to|sale_price_to)/.test(id) ? "market" : /^sr1a/.test(id) ? "sales" : /^(chas|acs_(renter|owner)_(cost|severe))/.test(id) ? "pressure" : /^hmda/.test(id) ? "lending"
     : /^(permits|nj_units|nj_net_units|nj_cert|nj_demo)/.test(id) ? "building" : /^(irs|net_migration)/.test(id) ? "migration" : /^(lodes|transit|acs_commute|acs_mean_commute|acs_work_from)/.test(id) ? "commute" : /^acs_(k12|k8|hs)_/.test(id) ? "schools" : /^(fema|njdep_tidal)/.test(id) ? "flood" : /^njdep_sites/.test(id) ? "sites" : /^water_/.test(id) ? "water" : null;
   const inHeader = new Set(["sr1a_median_sale_price", "sr1a_price_lower_quartile", "sr1a_price_upper_quartile", "sr1a_median_sale_price_12m", "modiv_median_tax_bill", "zhvi_sfr", "zhvi_bottom_tier"]);
@@ -537,11 +543,11 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
     .filter((o, i, all) => all.findIndex((other) => family(other.metric_id) === family(o.metric_id)) === i).slice(0, 3);
   const standStrip = outs.length > 0 && <div className={acts.stand}>
     <h2>What stands out</h2>
-    <ul>{outs.map((o) => { const topic = topicFor(o.metric_id), told = topic && story(topic) ? topic : null; return <li key={`${o.metric_id}-${o.group}`}><Link href={told ? placeStoryHref(told, regionId) : `${regionPath(regionId)}/report`} prefetch={false}>
+    <ul>{outs.map((o) => { const topic = topicFor(o.metric_id), told = topic && story(topic) ? topic : null; return <li key={`${o.metric_id}-${o.group}`}>{((inner: ReactNode) => told ? <Link href={placeStoryHref(told, regionId)} prefetch={false}>{inner}</Link> : <div>{inner}</div>)(<>
       <strong>{o.figure}</strong>
       <span>{o.label}{o.group === "value" ? "" : ", five-year change"}</span>
-      <small>{o.group === "value" ? `${o.detail.charAt(0).toUpperCase()}${o.detail.slice(1)} ${unitPlural}` : `${o.rank} ${unitPlural}`} · {told ? `Story: ${PLACE_STORIES[told].title}` : "In the full report"}</small>
-    </Link></li>; })}</ul>
+      <small>{o.group === "value" ? `${o.detail.charAt(0).toUpperCase()}${o.detail.slice(1)} ${unitPlural}` : `${o.rank} ${unitPlural}`}{told && ` · Story: ${PLACE_STORIES[told].title}`}</small>
+    </>)}</li>; })}</ul>
   </div>;
 
   // The price exhibit: what was recorded first, then the modelled estimate, each labelled.
@@ -570,7 +576,6 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
   </Link></li>)}</ul>; };
   const said = (items: { value: string; label: string; note?: string }[]) => <dl className={`${acts.rows} ${acts.said}`}>{items.map((item) => <div key={item.label}><dt>{item.label}{item.note && <small>{item.note}</small>}</dt><dd>{item.value}</dd></div>)}</dl>;
   const compareHref = `/compare${placesQuery([regionId, ...(similar?.matches.slice(0, 3).map((m) => m.region_id) ?? [])])}`;
-  const reportHref = `${regionPath(regionId)}/report`;
   const taxStanding = taxBill ? standing("modiv_median_tax_bill").text : null;
   const kindLead = [...kinds].sort((a, b) => b.value - a.value)[0];
 
@@ -825,7 +830,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
       </section>}
     </MoreTiles>}
     <div className={acts.foot}>
-      <p className={acts.next}><Link href={reportHref}>Every housing figure in the full report</Link></p>
+      {fileLink && <p className={acts.next}>{fileLink("Every housing figure, with its source (CSV)")}</p>}
     </div>
   </> : null;
 
@@ -886,7 +891,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
       </section>}
     </MoreTiles>}
     <div className={acts.foot}>
-      <p className={acts.next}><Link href="/atlas">Explore these measures on the map</Link><Link href={reportHref}>Every figure, with its source</Link></p>
+      <p className={acts.next}><Link href="/atlas">Explore these measures on the map</Link>{fileLink?.("Every figure, with its source (CSV)")}</p>
       {tales(["commute", "flood", "water", "sites", "broadband", "utilities", "health", "migration"])}
     </div>
   </> : null;
@@ -1024,7 +1029,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
 
         {readingPanel && <div className={acts.reading}>{readingPanel}</div>}
 
-        <footer className={styles.close}>Dashed labels mark estimates; solid ones mark records and official figures. <span data-terms="off">Sources: Zillow, Census Bureau, {nj ? "NJ Division of Taxation, " : ""}FEMA, NOAA, FHFA and Realtor.com.</span> <Link href={`${regionPath(regionId)}/report`}>Every figure in the full report</Link> · <a href={reportPageProblemUrl(regionTitle(region), regionPath(regionId))} target="_blank" rel="noopener noreferrer">Report a problem with this page</a></footer>
+        <footer className={styles.close}>Dashed labels mark estimates; solid ones mark records and official figures. <span data-terms="off">Sources: Zillow, Census Bureau, {nj ? "NJ Division of Taxation, " : ""}FEMA, NOAA, FHFA and Realtor.com.</span> {fileLink && <>{fileLink("Every figure, with its source (CSV)")} · </>}<a href={reportPageProblemUrl(regionTitle(region), regionPath(regionId))} target="_blank" rel="noopener noreferrer">Report a problem with this page</a></footer>
       </main>
     </>);
   }
@@ -1154,7 +1159,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
 
       {readingPanel && <div className={acts.reading}>{readingPanel}</div>}
 
-      <footer className={styles.close}>Dashed labels mark estimates; solid ones mark records and official figures. <span data-terms="off">Sources: Zillow, Census Bureau, FEMA{nj ? ", NJ Division of Taxation" : ""}.</span> <Link href={reportHref}>Every figure in the full report</Link> · <a href={reportPageProblemUrl(regionTitle(region), regionPath(regionId))} target="_blank" rel="noopener noreferrer">Report a problem with this page</a></footer>
+      <footer className={styles.close}>Dashed labels mark estimates; solid ones mark records and official figures. <span data-terms="off">Sources: Zillow, Census Bureau, FEMA{nj ? ", NJ Division of Taxation" : ""}.</span> {fileLink && <>{fileLink("Every figure, with its source (CSV)")} · </>}<a href={reportPageProblemUrl(regionTitle(region), regionPath(regionId))} target="_blank" rel="noopener noreferrer">Report a problem with this page</a></footer>
     </main>
   </>);
 }

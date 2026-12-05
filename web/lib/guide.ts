@@ -22,7 +22,7 @@ import type {
   Utilities,
   WaterSystems,
 } from "@/lib/api";
-import type { HomePrice } from "@/components/CostToOwn";
+import type { HomePrice } from "@/lib/costTypes";
 import { BURDEN_SHARE, SEVERE_SHARE } from "@/lib/cost";
 import type { Personal } from "@/lib/costScenario";
 import { fhaCheck, type FhaCheck } from "@/lib/financing";

@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { artifactUrl } from "@/lib/api";
-import { hasDownloadableFigures } from "@/components/DataDownload";
 
 /**
  * The one data download button (Milestone 64): the same label, look and place on every
@@ -41,7 +40,25 @@ export function DownloadData({ href, detail, compact = false, guide = true }: {
   );
 }
 
-/** A place's own file, the CSV its report has linked since Milestone 31. */
+/**
+ * Whether a place's CSV would have any rows. A page whose every figure its owner allows
+ * only to be shown (the United States page, with Freddie Mac's mortgage rate) would link
+ * to an empty file, so it links to none.
+ */
+export function hasDownloadableFigures(figures: readonly { licence_class?: string | null }[]): boolean {
+  return figures.some((figure) => figure.licence_class !== "display_only");
+}
+
+/**
+ * A place's own file, as `hip publish` writes it since Milestone 31: the window is in the
+ * name because a static file cannot vary on a query. In development `artifactUrl` is the
+ * local API, which serves `/regions/{id}/download` with a query instead.
+ */
+export function placeFileHref(regionId: number, geoid: string): string {
+  return `${artifactUrl}/regions/${regionId}/download/${geoid}-5y.csv`;
+}
+
+/** A place's own file, behind the one download button. */
 export function PlaceDownload({ regionId, geoid, name, figures, compact }: {
   regionId: number;
   geoid: string;
@@ -52,7 +69,7 @@ export function PlaceDownload({ regionId, geoid, name, figures, compact }: {
   if (!hasDownloadableFigures(figures)) return null;
   return (
     <DownloadData
-      href={`${artifactUrl}/regions/${regionId}/download/${geoid}-5y.csv`}
+      href={placeFileHref(regionId, geoid)}
       detail={`Every figure for ${name}, with its source`}
       compact={compact}
     />

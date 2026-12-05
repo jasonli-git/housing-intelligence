@@ -6,10 +6,8 @@ import { Term } from "./Term";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PlacePicker } from "./PlacePicker";
 import { SectionJump } from "./SectionJump";
-import { StandOuts } from "./StandOuts";
 import { ThemeToggle } from "./ThemeToggle";
 import type { SearchEntry } from "@/lib/search";
-import type { StandOut } from "@/lib/standouts";
 
 let reduced = false;
 beforeEach(() => {
@@ -98,15 +96,6 @@ describe("Place search", () => {
     expect(screen.getByRole("status")).toBeTruthy();
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(screen.getByRole("combobox").hasAttribute("aria-activedescendant")).toBe(false);
-  });
-});
-
-describe("Motion and non-drag alternatives", () => {
-  it("printed report standouts remain static", () => {
-    const item = { metric_id: "test", group: "leads", label: "Metric", rank: "1/21", figure: "10" } as StandOut;
-    render(<StandOuts name="County" peers="21 counties" items={[item]} />);
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(document.querySelector('.state-ticker,.region-standout-rail')).toBeNull();
   });
 });
 

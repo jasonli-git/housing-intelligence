@@ -54,12 +54,9 @@ export function resolvePlace(state: string, slug: string): number | null {
   return byPath.get(`${state}/${slug}`) ?? null;
 }
 
-/** Only rewrite page/report URLs, never JSON, CSV, Markdown or API endpoints. */
+/** Only rewrite page URLs, never JSON, CSV or API endpoints. */
 export function readablePlaceHref(href: string): string {
-  return href.replace(/^\/regions\/(\d+)(\/report)?(?=[?#]|$)/, (_, id, report = "") => {
-    const path = regionPath(id);
-    return path.startsWith("/regions/") || records[id] ? `${path}${report}` : path;
-  });
+  return href.replace(/^\/regions\/(\d+)(?=[?#]|$)/, (_, id) => regionPath(id));
 }
 
 /** One static page per place with data. Refuses a place with no pinned address, or one

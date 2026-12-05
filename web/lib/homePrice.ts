@@ -4,7 +4,7 @@
  * server-only API module into its bundle. The rule is described in `costInputs.ts`.
  */
 
-import type { HomePrice } from "@/components/CostToOwn";
+import type { HomePrice } from "@/lib/costTypes";
 import type { PacketLevel } from "@/lib/api";
 import { monthsBetween } from "@/lib/cost";
 import { monthLabel, periodLabel } from "@/lib/periods";

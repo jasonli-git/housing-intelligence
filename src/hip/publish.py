@@ -366,10 +366,10 @@ def _plan(
             out = f"regions/{region_id}"
             yield f"{base}/summary?window={window}", f"{out}/summary/{window}.json"
             yield f"{base}/packet?window={window}", f"{out}/packet/{window}.json"
-            # Markdown, not JSON: `/regions/{id}/report` serves text/markdown.
-            yield f"{base}/report?window={window}", f"{out}/report/{window}.md"
-            # The page's figures as CSV, with their kinds and licences (Milestone 31),
-            # named for the region, as the report's Markdown download is.
+            # No Markdown report: the report pages and their downloads went in
+            # Milestone 64; the API still answers `/regions/{id}/report` for local use.
+            # The place's figures as CSV, with their kinds and licences (Milestone 31),
+            # named for the region so the file arrives with a useful name.
             name = (geoids or {}).get(str(region_id), f"region-{region_id}")
             yield (
                 f"{base}/download?window={window}",

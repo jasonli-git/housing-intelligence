@@ -136,7 +136,7 @@ export function PlaceStoryFocus({ initial, artifactUrl }: { initial: PlaceStoryR
           <PaycheckExhibit metrics={record.metrics} />
           {record.history.some(s => s.observations.length >= 2) ? <IndexedComparison series={record.history.map(s => ({ metricId: s.metricId, label: s.metricId === "zhvi_sfr" ? "Home values" : s.metricId === "zori_all" ? "Market rent" : "Household income", points: s.observations.map(o => ({ date: o.period_end, value: o.value })) }))} /> : <p className={styles.notice}>Long-run series are unavailable for this selection.</p>}
         </>}
-        <p className={styles.notice}><Link href={`${regionPath(record.topic === "past" && record.countyHistory ? record.countyHistory.region_id : record.place.region_id)}/report`}>Every figure, source and download for {contextName ?? name} ↗</Link></p>
+        <p className={styles.notice}><Link href={regionPath(record.topic === "past" && record.countyHistory ? record.countyHistory.region_id : record.place.region_id)}>Every figure for {contextName ?? name}, and its download →</Link></p>
       </div>
     </>}
     <noscript><p>Place selection needs JavaScript. The statewide story and source links remain available below.</p></noscript>
