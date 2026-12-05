@@ -36,6 +36,8 @@ of 2026-12-11. Milestone 64's scope is set (ROADMAP); the owner leans to the lea
 and has not said to start. When it starts, on `milestone/m64-downloads`, the design
 proposal comes first and settles:
 
+- [ ] One download button, the same on state and place pages (owner, 2026-12-04): same
+  label pattern, look and position on the page, so it is found the same way on both.
 - [ ] Each source's redistribution terms, for the state files and the place CSVs alike.
   Today the place CSVs carry Zillow's figures under a non-commercial notice while #509
   leaves Zillow out of bulk files: keep the difference, or take Zillow out of both.
