@@ -1032,6 +1032,40 @@ def backup_command(
     typer.secho(f"{written} ({size:,.0f} MB); kept: {kept}", fg=typer.colors.GREEN)
 
 
+@app.command(name="tableau-sheet")
+def tableau_sheet_command() -> None:
+    """Write the Tableau Public piece's data into its Google Sheet (`hip.tableau_feed`).
+
+    Reads the warehouse and the SR1A parquet; writes the `town_month`, `towns` and
+    `about` tabs. Does nothing, and says so, when HIP_TABLEAU_SHEET_ID or
+    HIP_GOOGLE_CREDENTIALS is unset. The weekly refresh runs it after the backup.
+    Exits 1 if the feed cannot be built or written.
+    """
+    from hip.tableau_feed import FeedError, build, now, open_sheet, write
+
+    settings = get_settings()
+    if not settings.tableau_sheet_id or settings.google_credentials is None:
+        typer.echo(
+            "Tableau sheet not configured (HIP_TABLEAU_SHEET_ID, "
+            "HIP_GOOGLE_CREDENTIALS); skipped"
+        )
+        return
+    try:
+        feed = build(settings.duckdb_path, settings.parquet_dir, settings.config_dir)
+        sheet = open_sheet(
+            settings.tableau_sheet_id, settings.google_credentials.expanduser()
+        )
+        written = write(sheet, feed.tabs(now()))
+    except Exception as exc:  # FeedError, or the Sheets API: quota, network, access
+        shown = str(exc) if isinstance(exc, FeedError) else repr(exc)
+        typer.secho(f"tableau sheet failed: {shown}", fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    rows = ", ".join(f"{tab} {n:,}" for tab, n in written.items())
+    typer.secho(
+        f"wrote {rows} rows; months to {feed.last_month:%Y-%m}", fg=typer.colors.GREEN
+    )
+
+
 @app.command(name="restore-check")
 def restore_check_command(
     dump_path: Annotated[

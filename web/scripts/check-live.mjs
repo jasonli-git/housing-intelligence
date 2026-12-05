@@ -321,8 +321,6 @@ async function pageSamples() {
     samples.push({ label, route: placePath(entry) });
   }
 
-  const county = entries.find((entry) => entry.level === "county");
-  samples.push({ label: "report", route: `${placePath(county)}/report` });
   // The two pages about the data (Milestone 27), which no region sample reaches.
   samples.push({ label: "freshness", route: "/freshness" });
   samples.push({ label: "changes", route: "/changes" });
@@ -461,7 +459,10 @@ async function checkLegacyRedirects() {
     if (!id) throw new Error(`no published ${level} for the legacy-address check`);
     return { from: `/regions/${id}${suffix}`, to: redirects.get(`/regions/${id}${suffix}`) };
   };
-  for (const { from, to } of [pick("municipality", false), pick("county", true), pick("zip", true)]) {
+  const county = pick("county", true);
+  // The report pages went in Milestone 64: their readable addresses redirect too.
+  const readable = { from: `${county.to}/report`, to: county.to };
+  for (const { from, to } of [pick("municipality", false), county, readable, pick("zip", true)]) {
     // As a browser navigation, which Workers routes differently from a plain fetch (#454).
     const response = await navigate(liveUrl(siteUrl, from));
     const location = new URL(response.location ?? "", siteUrl).pathname;

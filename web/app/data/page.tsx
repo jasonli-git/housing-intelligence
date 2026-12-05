@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Crumbs } from "@/components/Crumbs";
+import { DataDownloads } from "@/components/DataDownloads";
 import { DataExplorer } from "@/components/DataExplorer";
 import { DataStory, type Coverage, type Example, type Update } from "@/components/DataStory";
 import story from "@/components/DataStory.module.css";
@@ -65,6 +66,7 @@ export default async function DataPage() {
       <Crumbs trail={[{ href: "/", label: "Home" }]} here="How the data is built" />
       {catalog ? <>
         <DataStory catalog={catalog} places={places} coverage={coverage} example={example} updates={updates} />
+        <DataDownloads />
         {/* MOCK (2026-11-13): the original six tabs, kept whole for technical readers. */}
         <details className={story.developers}>
           <summary><b>For developers</b><span>The original Data explorer: dictionary, schema, lineage, profiling, warehouse and ERD</span></summary>

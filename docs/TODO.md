@@ -29,36 +29,32 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 68: the budget explorer in Pennsylvania (started 2026-12-03)
+## Now — Milestone 64 in review (built 2026-12-04)
 
-On `milestone/m68-pennsylvania-budget`. The owner chose Census ACS table B25103 (median
-real estate taxes paid) as Pennsylvania's tax figure, "for now" (2026-12-03); New Jersey
-keeps MOD-IV. Not part of the Friday deploy of 2026-12-04: the new Census layer loads on
-`main` after the merge, never into the served warehouse from this branch.
+Milestone 64 is built on `milestone/m64-downloads` and waits for the owner's review of
+its pull request: one "Download the data (CSV)" button at the right of the section bar on
+every state and place page, a CSV per state without Zillow (`downloads/housing-{xx}.csv`),
+`/data`'s column guide, and the report pages removed with their addresses redirected
+(ARCHITECTURE #558–#560). After merge it ships with the next Friday refresh: the
+publish writes the state files and `rclone sync` removes the report Markdown from R2.
 
-- [x] Fetch B25103 as its own ACS layer (`taxes_`), staged as
-  `acs_median_real_estate_taxes` (unranked, with its margin)
-- [x] `affordData` reads it as the tax bill for Pennsylvania places; New Jersey's stays
-  MOD-IV
-- [x] The atlas offers the budget card in Pennsylvania, on that state's own places; the
-  card names each state's tax source
-- [x] Budget links and the home page's budget band no longer say New Jersey only
-- [x] Tests and docs (ARCHITECTURE #554)
-- [x] PR, owner review and merge ([#369](https://github.com/jasonli-git/housing-intelligence/pull/369);
-  the staging test's layer list followed in #370)
-- [x] Loaded on `main` 2026-12-04 with `hip refresh --source census_acs` (27,989
-  observations; Pennsylvania: all 67 counties, 2,537 of 2,571 towns). `/atlas?state=PA`
-  prices buying from an income: 576 towns within $3,000/mo at $120,000
-- [ ] Ships with the Friday refresh of 2026-12-04 (owner, 2026-12-03); check
-  `/atlas?state=PA&budget=1` on the live site
-
-Still from Milestone 67:
-
-- [ ] Deploy after the Friday refresh of 2026-12-04 (owner's choice); check the region
-  panel's figures and the featured story on the live page
+- [ ] After the deploy, `make check-live`: the redirects from `/…/report` and the state
+  files on the data host.
+- [ ] Decide whether step 3 of the domain move (deleting Next's segment files) is still
+  wanted. Measured 2026-12-04 on a full build: 37,766 files (was about 71,700) and
+  5.6 GB, 62,234 under the 100,000-file cap; the capacity check projects 75,080 with a
+  second copy of both states. The cap no longer needs it; what it would still save is
+  upload time and about 3.4 GB of RSC payloads.
 
 ## Open
 
+- **Tableau Public piece: connect and publish** (owner, 2026-12-05, ARCHITECTURE #561).
+  The weekly feed is built; what is left: the owner sets up the Google service account
+  and Sheet (docs/RUNBOOK.md, Tableau Public); the workbook on
+  `experiment/tableau-prototype` is pointed at the Sheet; its build-time text (the
+  headline figures and the month list) becomes Tableau calculations so it follows the
+  data; then publish and turn on *Keep data in sync*. Whether sync works for a workbook
+  that also packages the town boundaries is untested.
 - **Pennsylvania tax bills from millage rates, later** (owner, 2026-12-03). Milestone 68
   prices Pennsylvania's tax with the Census's self-reported median (B25103), which lags
   and reflects long-held assessments. A bill built from county, municipal and school-
@@ -107,16 +103,40 @@ Still from Milestone 67:
   every Next upgrade. It buys about four more Pennsylvania-sized states, not the country
   (~290,000 files), so the middle path stays the long-term answer.
   **Plan (owner, 2026-11-29), four separate PRs and deploys, in order:**
-  1. Turn on Worker observability (`wrangler.jsonc` has it off), then measure request and
-     404 counts, how often the per-place data addresses are fetched from outside the
-     site, and how long the weekly R2 upload takes.
-  2. Move the domain, on its own: `housing.jasonli.app` → `housingintelligence.app`
+  1. ✅ Measured 2026-12-04 with `scripts/traffic_report.py` (Cloudflare's zone analytics,
+     not Worker logs: ARCHITECTURE #557), 2026-11-05 to 2026-12-04, sampled estimates:
+     - Site: about 306,000 page views from outside, about 70% from known bots (AI
+       crawlers 135,000, search and SEO 58,000, link previews 20,000). The other 92,000
+       still include crawlers: the ten older stories have about 5,000 each.
+     - Data host: no outside use to speak of (about 20 python-requests and 10 curl
+       requests). Its readers are crawlers, our own headless Chrome and local preview,
+       and GitHub's image proxy (README images point at it).
+     - 404s: retired addresses still crawled (`/guide/numbers` about 460,
+       `/affordable-housing` about 210), and share images under `/screenshots/` renamed
+       since they were posted.
+     - `/nj/null`, `/null` and `/stories/null` (about 290 requests) are not a broken link:
+       every one is from Meta's crawler (`2a03:2880::/32`), which reads the bare word
+       `null` in Next's inline page payload as a relative address beside the page it
+       read. Six place pages rendered in a browser on 2026-12-04 hold no such link. Left
+       as 404s.
+     - Upload, from the 2026-12-04 refresh log: R2 artifacts 48 minutes (55,952 files,
+       3.14 GiB), the site to Workers 14 minutes.
+     - What it means for step 2: search engines and social posts keep following old
+       addresses, so the 301s on both hosts stay for good; nothing outside depends on the
+       data host. For step 4: old per-place data addresses can redirect to the place's
+       page rather than being kept.
+     - Not visitors: 145,820 504s on the site were Cloudflare's Early Hints cache fill,
+       which the report leaves out.
+  2. Move the domain, on its own, in the holiday window 2026-12-25 to 2027-01-04 (owner,
+     2026-12-04: no story posts go out 12-21 to 01-08): `housing.jasonli.app` → `housingintelligence.app`
      (owned) and `housing-data.jasonli.app` → `data.housingintelligence.app`, still
      public. Old addresses 301 to the new ones, kept for good. Touches canonical URLs,
      the sitemap, link previews, `PUBLISHED_ARTIFACTS` in `web/next.config.mjs`,
      `wrangler.jsonc` routes, the Makefile's deploy settings, README and ARCHITECTURE;
      regenerate every share image (they print the address); file Search Console's change
-     of address. Whether to move the Bluesky handle `@housing.jasonli.app` is open.
+     of address; point the place CSV's "Cite as" line at the site rather than the GitHub
+     repository. The Bluesky handle `@housing.jasonli.app` moves too (owner, 2026-12-04),
+     to `@housingintelligence.app`.
   3. Delete the segment files after each build, with the navigation test above.
   4. Bundle the R2 data on the new data host, for upload time and reliability rather
      than money (about 200,000 writes a month against 1M free). Keep old per-place data
@@ -125,6 +145,10 @@ Still from Milestone 67:
      bigger bundles would slow them.
 
   The middle path stays a separate, later decision, after a page's CPU time is measured.
+- **Redirect retired addresses that are still crawled.** (Traffic report, 2026-12-04.)
+  `/guide/numbers` (the calculator, retired in Milestone 61) and `/affordable-housing`
+  (Milestone 61 too) are 404s that search and SEO crawlers keep asking for. Point them at
+  their nearest page with a 301; worth doing with the domain move's redirects.
 - **Rehearse a restore from scratch** (docs/RUNBOOK.md, *Restoring from scratch*,
   2026-11-29). The warehouse dump restores (`make restore-check`), but steps 6–8 have
   not been run together on an empty machine: how the first refresh and publish behave,
@@ -132,10 +156,6 @@ Still from Milestone 67:
   A second checkout with its own Postgres volume would do, given about 35 GB free.
   `.env` and `~/.config/rclone/rclone.conf` are saved as notes in the owner's Apple
   Passwords (2026-11-29); update them whenever a key changes.
-- **Redesign a place's full page and report for researchers** (owner, 2026-11-29; SPEC
-  v1.7). With movers and buyers now first, the full page (`/<state>/<place>/full`) and the
-  report (`/<state>/<place>/report`) could become the researcher's view: every figure,
-  its source and method, and the downloads. An idea to shape, not yet planned.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.
@@ -297,6 +317,7 @@ Not open work: each comes round on a date. The steps live where the row says.
 | Late summer each year | Add NCES's next district directory to `CCD_LEA`; `DISTRICT_SUCCESSORS` is rechecked on read, and its rows can go once NJOGIS redraws the Henry Hudson merger (#356) | `hip.sources.community` |
 | About February 2027 | NJOGIS's next MOD-IV tax year (2025): after the refresh fetches it, check `data/raw/nj_modiv/history.json` lists it beside 2024, so both years are kept (#426) | `hip acquire --source nj_modiv` |
 | 2027-10-01 | Re-read the cost rules in `web/lib/costRules.ts` (HUD's FHA premiums, NJ's transfer fees, the CFPB's closing range, Freddie Mac's mortgage-insurance range), or sooner on a HUD mortgagee letter on premiums | `web/lib/costRules.ts` |
+| 2027-03-04 | `CLOUDFLARE_ANALYTICS_TOKEN` expires: roll it in Cloudflare (*My Profile → API Tokens*) with the same permissions, Analytics: Read and Zone: Read on the zone (#557), and replace it in `.env` | docs/RUNBOOK.md, Traffic |
 | Before it expires | Renew the restricted OpenAI key (List models: Read; Chat completions: Request) and replace `OPENAI_API_KEY` in `.env`; $5 prepaid, auto-recharge off (#351) | OpenAI console |
 
 ### Correctness and data integrity

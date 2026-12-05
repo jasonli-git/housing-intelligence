@@ -208,6 +208,11 @@ class Settings(BaseSettings):
     # file there and a stage restores any release `hip archive trim` took off the Mac.
     # Unset, `data/raw/` is the whole archive, as it was before.
     archive_remote: str | None = None
+    # The Google Sheet the Tableau Public piece syncs from (`hip.tableau_feed`), and the
+    # service-account key that may write to it. Both unset, `hip tableau-sheet` does
+    # nothing. The key lives outside the repository, like every other credential.
+    tableau_sheet_id: str | None = None
+    google_credentials: Path | None = None
 
     @field_validator("data_dir", "config_dir", "reports_dir", "gate_dir")
     @classmethod

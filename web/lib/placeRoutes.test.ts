@@ -34,10 +34,11 @@ describe("readable public place URLs", () => {
   });
 
   it("rewrites page links with queries/fragments, but leaves data endpoints alone", () => {
-    expect(readablePlaceHref("/regions/224/report?print=1#sources")).toBe("/nj/princeton/report?print=1#sources");
+    expect(readablePlaceHref("/regions/224?x=1#sources")).toBe("/nj/princeton?x=1#sources");
     expect(readablePlaceHref("/regions/12#housing-assistance")).toBe("/nj/somerset-county#housing-assistance");
-    expect(readablePlaceHref("/regions/1/report")).toBe("/states/new-jersey");
-    for (const s of ["/regions/224/summary/5y.json", "/regions/224/report/5y.md", "https://data.example/regions/224", "/tax?town=224"]) expect(readablePlaceHref(s)).toBe(s);
+    expect(readablePlaceHref("/regions/1")).toBe("/states/new-jersey");
+    // The report pages are gone (Milestone 64): their old addresses are the Worker's redirects.
+    for (const s of ["/regions/224/report", "/regions/224/summary/5y.json", "/regions/224/download/34021-5y.csv", "https://data.example/regions/224", "/tax?town=224"]) expect(readablePlaceHref(s)).toBe(s);
   });
 
   it("enumerates one page per place and refuses identity drift", () => {

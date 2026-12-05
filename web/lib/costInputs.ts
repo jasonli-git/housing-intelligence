@@ -29,7 +29,7 @@
  */
 
 import { coveredState } from "@/lib/states";
-import type { CostProps } from "@/components/CostToOwn";
+import type { CostProps } from "@/lib/costTypes";
 import { nationalMortgageRate, nationalMortgageRateIn, type PacketLevel, type PacketMetric } from "@/lib/api";
 import { changePerMonth, monthsBetween } from "@/lib/cost";
 import { utilityTotal } from "./budgetScenario";

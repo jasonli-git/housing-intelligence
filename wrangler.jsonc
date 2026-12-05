@@ -18,8 +18,10 @@
     "html_handling": "auto-trailing-slash",
     // With a 404 page set, a browser navigation to a path with no file gets that page
     // without the Worker running (curl got the 301; a browser did not, 2026-10-30).
-    // Old addresses all start /regions/, so the Worker runs first there and only there.
-    "run_worker_first": ["/regions/*"]
+    // Old addresses start /regions/, or end /report since the reports were retired
+    // (Milestone 64), so the Worker runs first there and only there. One `*` per rule:
+    // wrangler turns each into a named group, and it matches across slashes.
+    "run_worker_first": ["/regions/*", "/*/report"]
   },
   // Off: from 2026-12-01 logs are billed by volume, and a redirect Worker has none worth keeping.
   "observability": { "enabled": false }

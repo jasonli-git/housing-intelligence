@@ -1372,3 +1372,55 @@ approved, and some may not be worth adopting.
   `project-architect`.
 
 Do not implement yet.
+
+## Tableau and Power BI portfolio pieces: a nowcast lab
+
+**Status:** Exploratory (owner, 2026-12-05)
+
+A possible pair of portfolio pieces built from the platform's public data, outside the
+website. A Tableau prototype exists on `experiment/tableau-prototype`: "What New Jersey
+homes actually sell for", with a town map, trend, budget and assessment-gap views from
+SR1A deeds. A Power BI piece might take a more experimental direction than repeating it:
+**can the platform's lagging measures be estimated for now, or a little ahead?**
+
+**Possible experiments**
+
+- **Deeds still being recorded.** The Tableau feed marks its last three months as still
+  filling. Estimate where they will end up from how earlier months filled in, the
+  reporting-delay ("chain-ladder") method insurers and epidemiologists use. Every deed
+  carries a sale date and a recording date, so what was known on any past date can be
+  rebuilt exactly. That makes it the easiest of the three to test honestly, and possibly
+  the place to start.
+- **Income now rather than two years ago.** Bring the last Census income forward with
+  QCEW wage growth (a bridge regression). Pull small towns toward their county, as
+  Census's own SAIPE does (Fay–Herriot). Score each estimate against the Census release
+  that later replaces it.
+- **Next year's median sale price.** Baselines of no change and a straight line, then
+  exponential smoothing (Power BI's built-in forecast, itself worth testing), ARIMA, and
+  a pooled model across towns with momentum and drift back toward the county's trend.
+  Machine learning only as a challenger: computing power is not the limit, short history
+  is.
+
+**How each would be judged**
+
+- Tested on past dates using only the figures known then, with average error and whether
+  the uncertainty ranges held as often as they claim.
+- Withheld wherever no model beats the baseline.
+- Estimates labelled and shaded apart from observed figures. Never ranked.
+
+**Why Power BI.** It plays to Power BI's strengths: a data model, measures written in
+DAX, an "as of" date control and drill-down into where the estimates fail. Tableau would
+stay the public explorer. The models themselves would run in Python beside the pipeline.
+Power BI Desktop runs on Windows only; a possible setup is VMware Fusion with Windows 11
+for Arm on the M3 Pro MacBook.
+
+**Constraints if published.** Only redistributable sources, the same rule the Tableau
+export enforces: no Zillow or Freddie Mac. A mortgage rate, if needed, would be an input
+the viewer sets rather than data.
+
+**Relationship to the roadmap.** This overlaps Milestone 53 (selected nowcasts) and
+Milestone 55 (affordability forecasting), and SPEC principle 11. It is not either
+milestone. Results from an experiment might inform them, but putting nowcasts or
+forecasts on the website stays a separate decision.
+
+Do not implement yet.

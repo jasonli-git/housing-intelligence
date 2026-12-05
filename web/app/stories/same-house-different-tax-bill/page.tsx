@@ -90,7 +90,7 @@ export default async function SameHouseDifferentTaxBillPage() {
         <figure className="story-figure" tabIndex={0}>
           <h2 className="story-h">How far assessments trail sale prices</h2>
           <p className="ladder-key">{BANDS.map((a) => <span key={a.slot}><i style={{ background: `var(--story-${a.slot.slice(1)})` }} />{a.label} ({towns.filter((t) => t.values.nj_director_ratio !== undefined && a.test(t.values.nj_director_ratio)).length})</span>)}</p>
-          <svg className="map" viewBox={`0 0 ${MAP_W} ${map.projector.height}`} role="img" aria-label="Map of New Jersey's towns shaded by when each last revalued its properties. Towns with overdue assessments are listed beside it.">
+          <svg className="map" viewBox={`0 0 ${MAP_W} ${map.projector.height}`} role="img" aria-label="Map of New Jersey's towns shaded by how far their assessments trail sale prices, by the Director's Ratio. The towns furthest behind are listed beside it.">
             {map.shapes.map((s) => {
               const t = byId.get(s.id), r = t?.values.nj_director_ratio, b = bandOf(r);
               return <path key={s.id} d={s.d} className={`town ${b?.slot ?? "muted"}`}><title>{`${t?.name ?? s.name}: ${r === undefined ? "no ratio published" : `assessed at ${r.toFixed(1)}% of sale prices`}${t?.values.nj_revaluation_year ? `, last revalued ${t.values.nj_revaluation_year}` : ""}`}</title></path>;

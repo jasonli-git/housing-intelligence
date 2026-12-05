@@ -34,13 +34,15 @@ import warnings
 from collections.abc import Collection, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from sqlalchemy import text
 
 from hip.api.main import app
 from hip.config import fips_for, get_settings, load_geography
+from hip.packets.download import render_state_csv
+from hip.packets.schema import Packet
 from hip.parcels import export as export_parcels
 from hip.removals import check_not_shrunk as check_removals_not_shrunk
 from hip.removals import read as read_removals
@@ -364,10 +366,10 @@ def _plan(
             out = f"regions/{region_id}"
             yield f"{base}/summary?window={window}", f"{out}/summary/{window}.json"
             yield f"{base}/packet?window={window}", f"{out}/packet/{window}.json"
-            # Markdown, not JSON: `/regions/{id}/report` serves text/markdown.
-            yield f"{base}/report?window={window}", f"{out}/report/{window}.md"
-            # The page's figures as CSV, with their kinds and licences (Milestone 31),
-            # named for the region, as the report's Markdown download is.
+            # No Markdown report: the report pages and their downloads went in
+            # Milestone 64; the API still answers `/regions/{id}/report` for local use.
+            # The place's figures as CSV, with their kinds and licences (Milestone 31),
+            # named for the region so the file arrives with a useful name.
             name = (geoids or {}).get(str(region_id), f"region-{region_id}")
             yield (
                 f"{base}/download?window={window}",
@@ -438,6 +440,92 @@ def _unlicensed(engine_conn) -> list[str]:  # type: ignore[no-untyped-def]
 # Requests rendered at once. Well inside the API engine's pool of 20 connections, and
 # about the cores Postgres can use; more queues at the database rather than finishing
 # sooner.
+# A state's file (Milestone 64, ARCHITECTURE #558): its counties, towns and ZIP codes.
+STATE_FILE_LEVELS = ("county", "municipality", "zip")
+
+
+def state_file_path(state_code: str) -> str:
+    """Where a state's file is published; the site's download button links here."""
+    return f"downloads/housing-{state_code.lower()}.csv"
+
+
+def _place_counties(engine_conn) -> dict[int, str]:  # type: ignore[no-untyped-def]
+    """Each town's and ZIP code's county, by name, for a state file's `county` column.
+
+    A town's is its parent. A ZIP code has none, because ZIP areas cross county lines:
+    it is given the county holding the largest share of it (the crosswalk's weight),
+    the county the site names on the ZIP's own page.
+    """
+    towns = engine_conn.execute(
+        text("""
+            SELECT r.region_id, c.name
+            FROM regions r
+            JOIN regions c ON c.region_id = r.parent_id AND c.level = 'county'
+            WHERE r.level = 'municipality'
+        """)
+    )
+    zips = engine_conn.execute(
+        text("""
+            SELECT DISTINCT ON (x.from_region_id) x.from_region_id AS region_id, c.name
+            FROM region_crosswalk x
+            JOIN regions z ON z.region_id = x.from_region_id AND z.level = 'zip'
+            JOIN regions c ON c.region_id = x.to_region_id AND c.level = 'county'
+            ORDER BY x.from_region_id, x.weight DESC
+        """)
+    )
+    return {int(row.region_id): row.name for row in [*towns, *zips]}
+
+
+def _state_names(engine_conn) -> dict[str, str]:  # type: ignore[no-untyped-def]
+    return {
+        row.state_code: row.name
+        for row in engine_conn.execute(
+            text("SELECT state_code, name FROM regions WHERE level = 'state'")
+        )
+    }
+
+
+def write_state_files(
+    root: Path,
+    states: Sequence[str],
+    state_names: Mapping[str, str],
+    counties: Mapping[int, str],
+    released: date,
+) -> list[Artifact]:
+    """One CSV per state, from the packets this publish has just written.
+
+    Read back from disk rather than held from the render, so a state's few thousand
+    packets are never all in memory at once beside every other artifact.
+    """
+    window = PUBLISHED_WINDOWS[0]
+    by_state: dict[str, list[tuple[Packet, str | None]]] = {code: [] for code in states}
+    for packet_file in sorted((root / "regions").glob(f"*/packet/{window}.json")):
+        packet = Packet.model_validate_json(packet_file.read_bytes())
+        region = packet.region
+        if region.state_code in by_state and region.level in STATE_FILE_LEVELS:
+            by_state[region.state_code].append((packet, counties.get(region.region_id)))
+    artifacts = []
+    for code, places in by_state.items():
+        if not places:
+            continue
+        body = render_state_csv(
+            code, state_names.get(code, code), released, places
+        ).encode("utf-8")
+        path = state_file_path(code)
+        destination = root / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(body)
+        artifacts.append(
+            Artifact(
+                path=path,
+                source="state-files",
+                bytes=len(body),
+                sha256=hashlib.sha256(body).hexdigest(),
+            )
+        )
+    return artifacts
+
+
 PUBLISH_WORKERS = 8
 
 
@@ -463,6 +551,8 @@ def publish(root: Path) -> Result:
         geoids = _region_geoids(conn)
         series_only = _series_only_regions(conn)
         unlicensed = _unlicensed(conn)
+        counties = _place_counties(conn)
+        state_names = _state_names(conn)
 
     if unlicensed:
         raise RuntimeError(
@@ -524,6 +614,11 @@ def publish(root: Path) -> Result:
                         sha256=hashlib.sha256(payload).hexdigest(),
                     )
                 )
+
+    # Each state's whole file (Milestone 64), from the packets just written.
+    result.artifacts += write_state_files(
+        root, scope.states, state_names, counties, datetime.now(UTC).date()
+    )
 
     # The property-tax lookup's files (Milestone 37): one per town, rendered from the
     # landed parcels rather than through the API, which has no parcel endpoint and

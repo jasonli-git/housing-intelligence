@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { baseName, centre, crossingYear, extremes, inside, ladder, leadingDestination, logTicks, monthlyCost, PRICE, priceGap, priceTick, priceTicks, ratioBand, traitPremiums, trend, wordPremiums, type StoryTown, type Trait } from "./stories";
+import { fittedRange } from "@/components/StoryScatter";
+
+import { baseName, centre, crossingYear, extremes, inside, ladder, leadingDestination, logTicks, monthlyCost, PRICE, priceGap, priceTick, priceTicks, ratioBand, traitPremiums, trend, nameHas, wordPremiums, type StoryTown, type Trait } from "./stories";
 
 const town = (id: number, county: number, price: number, extra: Record<string, number> = {}): StoryTown => ({
   id, name: `Town ${id}`, county, countyName: `County ${county}`, values: { [PRICE]: price, ...extra },
@@ -17,6 +19,17 @@ describe("priceGap", () => {
     expect(loose.low).toBeLessThan(0);
     expect(loose.high).toBeGreaterThan(0);
     expect(loose.clear).toBe(false);
+  });
+});
+
+describe("fittedRange", () => {
+  it("calls a slope clear only when its 95% range leaves zero", () => {
+    const line = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((x, i) => ({ id: i, name: "", x, y: -0.5 * x + (i % 2 ? 0.005 : -0.005) }));
+    const clear = fittedRange(line, 0.1);
+    expect(clear.change).toBeCloseTo(Math.exp(-0.05) - 1, 2);
+    expect(clear.clear).toBe(true);
+    const noisy = fittedRange([0, 0.1, 0.2, 0.3].map((x, i) => ({ id: i, name: "", x, y: [0.3, -0.3, 0.2, -0.25][i] })), 0.1);
+    expect(noisy.clear).toBe(false);
   });
 });
 
@@ -128,6 +141,30 @@ describe("the experimental stories", () => {
     const [lake] = wordPremiums(towns, ["Lake"]);
     expect(lake.towns).toHaveLength(5);
     expect(lake.premium).toBeCloseTo(Math.SQRT2 - 1);
+  });
+
+  it("matches a word at a word's start or end, never inside it or inside a longer listed word", () => {
+    const words = ["Ridge", "Bridge", "Wood", "Lake", "Field"];
+    expect(nameHas("Ridgewood", "Ridge", words)).toBe(true);
+    expect(nameHas("Glen Ridge", "Ridge", words)).toBe(true);
+    expect(nameHas("Wood-Ridge", "Ridge", words)).toBe(true);
+    expect(nameHas("Woodbridge", "Ridge", words)).toBe(false);
+    expect(nameHas("Bridgeton", "Ridge", words)).toBe(false);
+    expect(nameHas("Woodbridge", "Bridge", words)).toBe(true);
+    expect(nameHas("Ridgewood", "Wood", words)).toBe(true);
+    expect(nameHas("Bloomfield", "Field", words)).toBe(true);
+    expect(nameHas("Interlaken", "Lake", words)).toBe(false);
+    expect(nameHas("Franklin Lakes", "Lake", words)).toBe(true);
+  });
+
+  it("gives each word's premium a 95% range", () => {
+    const towns = [
+      ...[1, 2, 3, 4, 5].map((i) => ({ ...town(i, 1, 200 + i), name: `Lake ${i}` })),
+      ...[6, 7, 8, 9, 10].map((i) => ({ ...town(i, 1, 100 + i), name: `Plain ${i}` })),
+    ];
+    const [lake] = wordPremiums(towns, ["Lake"]);
+    expect(lake.low).toBeLessThan(lake.premium);
+    expect(lake.high).toBeGreaterThan(lake.premium);
   });
 
   it("reads a name without its legal type", () => {

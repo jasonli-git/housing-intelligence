@@ -161,6 +161,9 @@
 .diverging .track i { position: absolute; top: 2px; height: 12px; }
 .diverging .track i.up { left: 50%; border-radius: 0 4px 4px 0; background: var(--story-up); }
 .diverging .track i.down { right: 50%; border-radius: 4px 0 0 4px; background: var(--story-down); }
+.diverging .track i.unclear { opacity: .45; }
+.diverging .track .range { position: absolute; top: 7px; height: 2px; background: var(--text-primary); opacity: .7; }
+.diverging .num small { font-weight: 400; }
 .diverging .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .diverging .ladder-axis .track::before { display: none; }
 .diverging .ladder-axis .track { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }

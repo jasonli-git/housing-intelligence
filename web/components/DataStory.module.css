@@ -134,3 +134,14 @@
   .stages li { grid-template-columns: 7.5rem 1fr; border-top: 0; border-left: 3px solid var(--text-primary); border-radius: 0 10px 10px 0; }
   .kinds { grid-template-columns: 1fr; }
 }
+
+/* Milestone 64: the state files and the column guide. */
+.downloads { display: grid; gap: .9rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+.downloads :global(.download-data) { margin: 0; }
+.section h3 { margin: 2.6rem 0 0; font: 600 1.1rem/1.3 var(--font-text); scroll-margin-top: 80px; }
+.columns { width: 100%; margin-top: .8rem; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.columns th, .columns td { padding: .55rem .9rem .55rem 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.columns thead th { font-weight: 600; color: var(--text-secondary); }
+.columns tbody th { font-weight: 400; white-space: nowrap; }
+.columns code { font: 13px/1.4 var(--font-mono); }
+.columns small { display: block; color: var(--text-secondary); font-size: 12px; }

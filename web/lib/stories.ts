@@ -297,22 +297,42 @@ export function baseName(name: string): string {
   return name.replace(/ (city|borough|township|town|village)$/, "");
 }
 
-export type WordPremium = { word: string; towns: StoryTown[]; premium: number };
+export type WordPremium = { word: string; towns: StoryTown[]; premium: number; low: number; high: number; clear: boolean };
+
+/**
+ * Whether a town's name holds `word` (2026-12-03 review, docs/STORIES.md): at the start or
+ * the end of one of the name's words, so "Wood" takes Ridgewood and Wood-Ridge and "Field"
+ * Bloomfield, but not inside a word, as "Lake" was in Interlaken; and not where a longer word
+ * on the list holds it, as "Ridge" was in Woodbridge and Bridgeton.
+ */
+export function nameHas(name: string, word: string, words: readonly string[] = []): boolean {
+  const lower = baseName(name).toLowerCase(), w = word.toLowerCase();
+  const longer = words.map((x) => x.toLowerCase()).filter((x) => x !== w && x.includes(w));
+  for (let at = lower.indexOf(w); at !== -1; at = lower.indexOf(w, at + 1)) {
+    const end = at + w.length;
+    const edge = !/[a-z]/.test(lower[at - 1] ?? " ") || !/[a-z]/.test(lower[end] ?? " ");
+    const inside = longer.some((x) => {
+      const off = x.indexOf(w);
+      return off !== -1 && lower.startsWith(x, at - off);
+    });
+    if (edge && !inside) return true;
+  }
+  return false;
+}
 
 /**
  * What a word in a town's name goes with: the mean county-relative price of towns whose
- * name holds it, against all priced towns, for words at least `min` towns share.
+ * name holds it, against all priced towns, with a 95% range (`priceGap`), for words at
+ * least `min` towns share. `clear` when the range leaves zero.
  */
 export function wordPremiums(towns: StoryTown[], words: string[], min = 5): WordPremium[] {
   const rel = relativePrices(towns);
   const all = [...rel.values()];
-  const base = all.reduce((a, b) => a + b, 0) / (all.length || 1);
   return words
     .map((word) => {
-      const pattern = new RegExp(word, "i");
-      const having = towns.filter((t) => rel.has(t.id) && pattern.test(baseName(t.name)));
-      const mean = having.reduce((a, t) => a + rel.get(t.id)!, 0) / (having.length || 1);
-      return { word, towns: having.sort((a, b) => b.values[PRICE]! - a.values[PRICE]!), premium: Math.exp(mean - base) - 1 };
+      const having = towns.filter((t) => rel.has(t.id) && nameHas(t.name, word, words));
+      const gap = having.length > 1 ? priceGap(having.map((t) => rel.get(t.id)!), all) : { gap: 0, low: 0, high: 0, clear: false };
+      return { word, towns: having.sort((a, b) => b.values[PRICE]! - a.values[PRICE]!), premium: gap.gap, low: gap.low, high: gap.high, clear: gap.clear };
     })
     .filter((w) => w.towns.length >= min)
     .sort((a, b) => b.premium - a.premium);

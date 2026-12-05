@@ -13,6 +13,19 @@ are not yet recorded here.
 
 ### Added
 
+- **A Google Sheet for the Tableau Public piece** (ARCHITECTURE #561): `hip
+  tableau-sheet` writes the data behind "What New Jersey homes actually sell for" into a
+  Google Sheet, and the weekly refresh runs it after the backup, so the Tableau Public
+  workbook can sync on its own. Public-record sources only. Setup is in
+  docs/RUNBOOK.md, Tableau Public.
+
+- **Download the data** (Milestone 64, ARCHITECTURE #558–#559): one button, "Download
+  the data (CSV)", at the right end of the section bar on every state and place page (in
+  a town briefing's top bar). A place's button downloads every figure for it with its
+  source; a state's downloads one file of every place in it (`housing-nj.csv`,
+  `housing-pa.csv`), latest release only, with Zillow's figures left out. `/data` lists
+  the state files and explains each column.
+
 - **The budget explorer in Pennsylvania** (Milestone 68, ARCHITECTURE #554): the housing
   map's budget card works in Pennsylvania on that state's own places, from a price, a rent
   or an income. Buying is costed with Pennsylvania's own sale fees and a tax bill from the
@@ -75,6 +88,11 @@ are not yet recorded here.
 
 ### Removed
 
+- **The report pages** (Milestone 64, ARCHITECTURE #560): `/<state>/<place>/report`, its
+  Markdown download, Print button and Cost to own card. Old report addresses redirect to
+  the place's page (a New Jersey town's to its full page), and the place page's report
+  links download its CSV instead.
+
 - **"Places within my budget" links on place pages** (2026-11-12, ARCHITECTURE #517).
   The budget tool on the map stays, reached from the home page's tool tiles; the
   footer's Tools list leaves it out too (#518).
@@ -109,6 +127,8 @@ are not yet recorded here.
   picks are now five; its address no longer exists.
 
 ### Changed
+
+- **Six visual stories corrected after review** (2026-12-04, ARCHITECTURE #556): Diner capital counts from Overture, finding 614 diners instead of OpenStreetMap's 241 (Cape May now leads, and diners outnumber Starbucks in 20 of 21 counties); What's in a name? matches whole words, shows each word's range and names only clear differences; What quiet costs says quieter towns cost more when its range shows it; How big the houses really are names the right largest county; Court, Circle, Lane gives each town's county; and the tax story's map describes its shading correctly to screen readers.
 
 - **Every ranking and "median town" counts within the place's own state** (Milestone 63, #524). New Jersey's ranks are unchanged.
 - **A landed file is read again when the code reading it changes** (Milestone 63, #530): `hip land` records a hash of each source's reader beside its Parquet. The first run after this change re-reads every file once.

@@ -146,7 +146,7 @@ def test_an_unreachable_publisher_in_a_quiet_week_is_still_reported(
 
     assert (run.code, run.steps) == (
         0,
-        ["hip refresh", "hip backup", "compare freshness"],
+        ["hip refresh", "hip backup", "hip tableau-sheet", "compare freshness"],
     )
     assert run.notes == [("Weekly refresh: a source was unreachable", 0)]
 
@@ -157,7 +157,12 @@ def test_a_quiet_week_stops_after_the_refresh_and_says_nothing(
     run = _run(monkeypatch, "scheduled_refresh", moved=False)
 
     assert (run.code, run.notes) == (0, [])
-    assert run.steps == ["hip refresh", "hip backup", "compare freshness"]
+    assert run.steps == [
+        "hip refresh",
+        "hip backup",
+        "hip tableau-sheet",
+        "compare freshness",
+    ]
 
 
 def test_every_successful_check_publishes_its_date_a_quiet_week_included(
@@ -184,7 +189,13 @@ def test_a_quiet_week_republishes_when_the_freshness_page_would_change(
         freshness=["nj_modiv"],
     )
 
-    assert run.steps == ["hip refresh", "hip backup", "compare freshness", *PUBLISH]
+    assert run.steps == [
+        "hip refresh",
+        "hip backup",
+        "hip tableau-sheet",
+        "compare freshness",
+        *PUBLISH,
+    ]
     assert run.code == 0
     assert run.notes == [("Weekly refresh: a source was unreachable", 0)]
 
@@ -194,7 +205,13 @@ def test_a_source_coming_back_republishes_without_a_notification(
 ) -> None:
     run = _run(monkeypatch, "scheduled_refresh", moved=False, freshness=["nj_modiv"])
 
-    assert run.steps == ["hip refresh", "hip backup", "compare freshness", *PUBLISH]
+    assert run.steps == [
+        "hip refresh",
+        "hip backup",
+        "hip tableau-sheet",
+        "compare freshness",
+        *PUBLISH,
+    ]
     assert (run.code, run.notes) == (0, [])
 
 
@@ -205,7 +222,12 @@ def test_a_failed_freshness_comparison_deploys_nothing_and_says_so(
         monkeypatch, "scheduled_refresh", moved=False, freshness=OSError("no route")
     )
 
-    assert run.steps == ["hip refresh", "hip backup", "compare freshness"]
+    assert run.steps == [
+        "hip refresh",
+        "hip backup",
+        "hip tableau-sheet",
+        "compare freshness",
+    ]
     assert run.code == 1
     assert run.notes == [("Weekly refresh: could not check the freshness page", 1)]
 
@@ -221,6 +243,7 @@ def test_a_week_that_moved_rebuilds_checks_and_publishes(
     assert run.steps == [
         "hip refresh",
         "hip backup",
+        "hip tableau-sheet",
         "hip pack",
         "hip explain --dry-run",
         *PUBLISH,
@@ -449,7 +472,19 @@ def test_a_failed_backup_is_reported_and_the_week_still_publishes(
     """`hip.backup`: the copy is a safety net, not a reason to withhold the week."""
     run = _run(monkeypatch, "scheduled_refresh", hip={"backup": 1})
 
-    assert run.steps[:3] == ["hip refresh", "hip backup", "hip pack"]
+    assert run.steps[:4] == ["hip refresh", "hip backup", "hip tableau-sheet", "hip pack"]
     assert run.steps[-len(PUBLISH) :] == PUBLISH
     assert run.code == 0
     assert run.notes == [("Weekly refresh: backup failed", 0)]
+
+
+def test_a_failed_tableau_sheet_is_reported_and_the_week_still_publishes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`hip.tableau_feed`: the Tableau piece keeps last week's data; the site goes on."""
+    run = _run(monkeypatch, "scheduled_refresh", hip={"tableau-sheet": 1})
+
+    assert run.steps[:4] == ["hip refresh", "hip backup", "hip tableau-sheet", "hip pack"]
+    assert run.steps[-len(PUBLISH) :] == PUBLISH
+    assert run.code == 0
+    assert run.notes == [("Weekly refresh: Tableau sheet not updated", 0)]
