@@ -334,3 +334,9 @@
 /* Plain sheets (county pages): panels drop their tints, so colour is left to the data. */
 .plain .panel:not(.hero):not(.reading) { --county-line: var(--surface-card); color: var(--text-primary); background: var(--surface-card); }
 /* The bar's first item names the view (buying or renting) and leads back to the switch. */
+
+/* Milestone 64's download, pinned at the right end of the section bar (the owner's pick
+   of three placements, 2026-12-04): in reach while the page scrolls, and kept in view
+   while the links scroll sideways on a phone. */
+.topicsEnd { position: sticky; right: 0; margin-left: auto; padding-left: 12px; background: var(--surface-1); display: inline-flex; align-items: center; }
+.topicsEnd :global(.download-data-button) { min-height: 36px; font-size: var(--text-small); padding: 0 13px 0 11px; color: var(--text-primary); }

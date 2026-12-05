@@ -2,6 +2,7 @@ import { Briefing } from "@/components/Briefing";
 import { njMedians, slidesFor } from "@/components/briefingSlides";
 import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
+import { PlaceDownload } from "@/components/DownloadData";
 import { api } from "@/lib/api";
 import { loadPlace } from "@/lib/loadPlace";
 import { displayName } from "@/lib/names";
@@ -24,7 +25,7 @@ export async function PlaceBriefing({ regionId }: { regionId: number }) {
   const [catalog, countyGeo, townGeo, nj] = await Promise.all([api.metrics(), api.geo("county", "NJ", 0.002), api.geo("municipality", "NJ", 0.0005), njMedians()]);
   const newest = Object.fromEntries((catalog ?? []).map((m) => [m.metric_id, m.last_period]));
   const data = await loadPlace(regionId, newest);
-  const region = await api.region(regionId);
+  const [region, packet] = await Promise.all([api.region(regionId), api.packet(regionId, "5y")]);
   if (!data || !region) return <>
     <Masthead />
     <main id="main-content" tabIndex={-1} className="shell">
@@ -50,7 +51,7 @@ export async function PlaceBriefing({ regionId }: { regionId: number }) {
     <main id="main-content" tabIndex={-1} className="shell horizon-page bf-page" data-kind="guide">
       <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code), ...(county ? [{ href: regionPath(county.region_id), label: displayName(county) }] : [])]} here={name} />
       <h1 className="visually-hidden">{name} briefing</h1>
-      <Briefing name={data.region.name} slides={slides} fullHref={fullPath(regionId)} />
+      <Briefing name={data.region.name} slides={slides} fullHref={fullPath(regionId)} download={packet && <PlaceDownload regionId={regionId} geoid={region.geoid} name={name} figures={[...packet.levels, ...packet.metrics]} compact />} />
     </main>
   </>;
 }

@@ -17,6 +17,7 @@ import "../stories/library.css";
 import { ComputedBadge } from "@/components/ComputedBadge";
 import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
+import { StateDownload } from "@/components/DownloadData";
 import { StateFigureNotes } from "@/components/StateFigureNotes";
 import { pageMetadata } from "@/lib/meta";
 import { GardenStateArtwork } from "@/components/GardenStateArtwork";
@@ -160,7 +161,7 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
     <Masthead />
     <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.plain} ${state.page} ${acts.page}`}>
       <Crumbs trail={[{ href: "/", label: "Home" }]} here={covered.name} />
-      <PosterNav links={links} />
+      <PosterNav links={links} end={<StateDownload code={covered.code} name={covered.name} compact />} />
 
       <header id="counties" className={state.hero}>
         <div className={state.photo}><PlacePhoto geoid={fips} /></div>

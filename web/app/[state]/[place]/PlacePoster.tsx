@@ -15,6 +15,7 @@ import { Crumbs } from "@/components/Crumbs";
 import { Glossed } from "@/components/Glossed";
 import { ConsumerReading } from "@/components/ExplanationPanel";
 import { Masthead } from "@/components/Masthead";
+import { PlaceDownload } from "@/components/DownloadData";
 import { GardenStateArtwork } from "@/components/GardenStateArtwork";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ThemedShot } from "@/components/ThemedShot";
@@ -913,7 +914,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
       <Masthead />
       <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.compact} ${styles.plain} ${acts.page}`} suppressHydrationWarning>
         <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code)]} here={name} />
-        <PosterNav links={countyLinks} />
+        <PosterNav links={countyLinks} end={<PlaceDownload regionId={regionId} geoid={region.geoid} name={name} figures={[...packet.levels, ...packet.metrics]} compact />} />
 
         <header className={`${styles.panel} ${styles.hero} ${acts.hero}`} data-kind="county">
           {region.state_code === "NJ" && <GardenStateArtwork header />}
@@ -1089,7 +1090,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
     <Masthead />
     <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.compact} ${acts.page}`} suppressHydrationWarning>
       <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code), ...(county ? [{ href: regionPath(county.region_id), label: displayName(county) }] : [])]} here={name} />
-      <PosterNav links={actList.map(({ id, nav }) => ({ id, label: nav }))} />
+      <PosterNav links={actList.map(({ id, nav }) => ({ id, label: nav }))} end={<PlaceDownload regionId={regionId} geoid={region.geoid} name={name} figures={[...packet.levels, ...packet.metrics]} compact />} />
       {/* #520: the same town two ways; the briefing is the town's own address. */}
       {briefs && <nav className={acts.views} aria-label="View">
         <span aria-current="page">Full page</span>
