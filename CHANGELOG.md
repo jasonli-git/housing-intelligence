@@ -18,6 +18,9 @@ are not yet recorded here.
   Google Sheet, and the weekly refresh runs it after the backup, so the Tableau Public
   workbook can sync on its own. Public-record sources only. Setup is in
   docs/RUNBOOK.md, Tableau Public.
+- **Town outlines in the Tableau Sheet** (ARCHITECTURE #562): a `boundaries` tab holds
+  each town's outline as points, so the workbook reads nothing but the Sheet and
+  Tableau Public keeps it in sync.
 
 - **Download the data** (Milestone 64, ARCHITECTURE #558–#559): one button, "Download
   the data (CSV)", at the right end of the section bar on every state and place page (in

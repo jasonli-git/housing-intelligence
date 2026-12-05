@@ -12,7 +12,7 @@ and not a chatbot: pages, maps, tools, reports and an API are the product, and a
 optional AI layer only explains figures that were already computed.
 
 > **Status — <!-- fill:version -->v0.50.0 (2026-10-08)<!-- /fill -->, updated
-> 2026-12-04.** Versions 1 and 2 are complete and Version 3 is under way. New Jersey is
+> 2026-12-05.** Versions 1 and 2 are complete and Version 3 is under way. New Jersey is
 > published in full: the state, <!-- fill:counties -->21<!-- /fill --> counties,
 > <!-- fill:towns -->564<!-- /fill --> towns and <!-- fill:zips -->598<!-- /fill --> ZIP
 > codes, plus five tools. Pennsylvania, the second state, has its
@@ -21,9 +21,10 @@ optional AI layer only explains figures that were already computed.
 > <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
 > broadband or visual stories.
 >
-> **Latest.** The budget explorer works in Pennsylvania, with a tax bill from the
-> Census's survey of what owners pay. Before it, a home page for people deciding where
-> to live, with a US map explored by Census region.
+> **Latest.** A Tableau Public piece, "What New Jersey homes actually sell for", that
+> updates itself: the weekly refresh writes its data to a Google Sheet it syncs from.
+> Before it, the budget explorer in Pennsylvania, with a tax bill from the Census's
+> survey of what owners pay.
 >
 > **Next.** Pennsylvania's broadband files and visual stories, both open in
 > [TODO.md](docs/TODO.md). See [ROADMAP.md](docs/ROADMAP.md) and

@@ -48,13 +48,12 @@ publish writes the state files and `rclone sync` removes the report Markdown fro
 
 ## Open
 
-- **Tableau Public piece: connect and publish** (owner, 2026-12-05, ARCHITECTURE #561).
-  The weekly feed is built; what is left: the owner sets up the Google service account
-  and Sheet (docs/RUNBOOK.md, Tableau Public); the workbook on
-  `experiment/tableau-prototype` is pointed at the Sheet; its build-time text (the
-  headline figures and the month list) becomes Tableau calculations so it follows the
-  data; then publish and turn on *Keep data in sync*. Whether sync works for a workbook
-  that also packages the town boundaries is untested.
+- **Tableau Public piece: first sync to confirm** (owner, 2026-12-05, ARCHITECTURE #561,
+  #562). Published with *Keep data in sync* on 2026-12-05, every table from the Sheet.
+  Left: after the 2026-12-11 refresh, check the viz's page shows a sync and the
+  headline moves to the new months. The tax-bill (2024) and tax-rate (2025) years and the
+  Town list are still fixed in the workbook; the workbook generator lives on
+  `experiment/tableau-prototype`, not `main`.
 - **Pennsylvania tax bills from millage rates, later** (owner, 2026-12-03). Milestone 68
   prices Pennsylvania's tax with the Census's self-reported median (B25103), which lags
   and reflects long-held assessments. A bill built from county, municipal and school-
