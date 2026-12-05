@@ -45,3 +45,16 @@ def test_each_state_gets_one_file_from_its_places_packets(tmp_path) -> None:
     # Only New Jersey's place, and not the tract, a level with no page.
     assert places == {county.region.geoid}
     assert artifacts[0].bytes == len(body.encode())
+
+
+def test_the_sites_column_guide_names_every_column_in_order() -> None:
+    """`/data` explains each column; `web/lib/downloadColumns.ts` must list them all."""
+    import re
+    from pathlib import Path
+
+    from hip.packets.download import STATE_COLUMNS
+
+    guide = (
+        Path(__file__).resolve().parent.parent / "web/lib/downloadColumns.ts"
+    ).read_text()
+    assert tuple(re.findall(r'\{ name: "([a-z_]+)"', guide)) == STATE_COLUMNS

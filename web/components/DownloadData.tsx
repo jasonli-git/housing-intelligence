@@ -15,8 +15,10 @@ import { hasDownloadableFigures } from "@/components/DataDownload";
  * artifacts origin, where a browser ignores the `download` attribute's name, so each
  * file's path carries its own name (ARCHITECTURE #270).
  */
-export function DownloadData({ href, detail, compact = false }: {
+export function DownloadData({ href, detail, compact = false, guide = true }: {
   href: string;
+  /** Link the column guide beside it; not on `/data`, where the guide is just below. */
+  guide?: boolean;
   /** What the file holds, said plainly: "Every figure for Princeton, with its source". */
   detail: string;
   /** The briefing's top bar: the button alone, its detail as the link's title. */
@@ -33,7 +35,7 @@ export function DownloadData({ href, detail, compact = false }: {
     <div className="download-data">
       {button}
       <p className="download-data-detail">
-        {detail} · <Link href="/data#columns">What each column means</Link>
+        {detail}{guide && <> · <Link href="/data#columns">What each column means</Link></>}
       </p>
     </div>
   );
@@ -57,17 +59,14 @@ export function PlaceDownload({ regionId, geoid, name, figures, compact }: {
   );
 }
 
-/**
- * A state's file: every place in it.
- * TODO(M64): `hip publish` does not write these yet; the path is the proposed one, so the
- * mockup's button 404s until the state files are built.
- */
-export function StateDownload({ code, name, compact }: { code: string; name: string; compact?: boolean }) {
+/** A state's file, every place in it, as `hip publish` writes it (`state_file_path`). */
+export function StateDownload({ code, name, compact, guide }: { code: string; name: string; compact?: boolean; guide?: boolean }) {
   return (
     <DownloadData
       href={`${artifactUrl}/downloads/housing-${code.toLowerCase()}.csv`}
       detail={`Every place in ${name}, with sources`}
       compact={compact}
+      guide={guide}
     />
   );
 }
