@@ -12,9 +12,17 @@ town_month  One row per place (municipality, county, state) per month: a rolling
             12-month window of usable class-2 SR1A deeds ending that month.
 towns       One row per municipality: name, county, population, tax bill, tax rate,
             the last revaluation year.
+boundaries  Each municipality's outline as numbered points, for Tableau's polygon mark.
 about       When the feed was written, the months it covers, and the sources' notices.
 
-The town boundaries do not change week to week and stay packaged in the workbook.
+**Why the boundaries are in the Sheet.** Tableau Public offers "Keep data in sync" only
+when every data source in the workbook is a Google connection (found 2026-12-05), so a
+packaged boundary file would stop the whole workbook refreshing. A Sheet cannot hold a
+shape, so each outline is written as points: one `shape` per polygon part, its points in
+drawing order. A hole, such as a town another town surrounds, is joined to its outline by
+a zero-width seam at their nearest points and drawn the opposite way round, which is
+how a single path leaves a hole. Simplified to 0.0003 degrees (about 30 m), the state's
+564 towns are about 33,000 points.
 
 **Only redistributable sources.** Everything on Tableau Public is downloadable, so the
 feed reads only sources whose `licence_class` allows redistribution, and refuses to run
@@ -32,6 +40,9 @@ and does nothing.
 
 from __future__ import annotations
 
+import json
+import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -59,6 +70,13 @@ FIRST_MONTH = date(2020, 6, 1)
 # A YYMMDD date with a real month and day.
 YYMMDD = "^[0-5][0-9](0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$"
 CHUNK_ROWS = 5000
+# How far outlines are simplified, in degrees, and the decimals a point is kept to
+# (five is about a metre).
+SIMPLIFY = 0.0003
+DECIMALS = 5
+
+Point = tuple[float, float]
+Ring = Sequence[Sequence[float]]
 
 
 class FeedError(RuntimeError):
@@ -75,6 +93,7 @@ class Table:
 class Feed:
     town_month: Table
     towns: Table
+    boundaries: Table
     first_month: date
     last_month: date
     notices: list[str]
@@ -90,6 +109,7 @@ class Feed:
         return {
             "town_month": self.town_month,
             "towns": self.towns,
+            "boundaries": self.boundaries,
             "about": Table(["key", "value"], about),
         }
 
@@ -250,8 +270,75 @@ def build(duckdb_path: Path, parquet_dir: Path, config_dir: Path) -> Feed:
         order by place
         """,
     )
+    con.execute("load spatial")
+    outlines = con.execute(f"""
+        select 'NJ' || geoid as town_key,
+               st_asgeojson(st_simplifypreservetopology(st_geomfromwkb(geom_wkb),
+                                                        {SIMPLIFY})) as outline
+        from wh.main.stg_regions
+        where state_code = 'NJ' and level = 'municipality'
+        order by town_key
+    """).fetchall()
     con.close()
-    return Feed(town_month, towns, FIRST_MONTH, last_month, notices)
+    boundaries = Table(
+        ["town_key", "shape", "point", "longitude", "latitude"],
+        [
+            (key, shape, point, lon, lat)
+            for key, outline in outlines
+            if outline
+            for shape, ring in enumerate(paths(json.loads(outline)), start=1)
+            for point, (lon, lat) in enumerate(ring, start=1)
+        ],
+    )
+    return Feed(town_month, towns, boundaries, FIRST_MONTH, last_month, notices)
+
+
+def _area(ring: list[Point]) -> float:
+    """Twice the signed area of a ring; positive when it runs anticlockwise."""
+    return sum(
+        x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:], strict=False)
+    )
+
+
+def _closed(coordinates: Ring, anticlockwise: bool) -> list[Point]:
+    ring = [(round(x, DECIMALS), round(y, DECIMALS)) for x, y in coordinates]
+    if ring[0] != ring[-1]:
+        ring.append(ring[0])
+    return ring if (_area(ring) > 0) == anticlockwise else ring[::-1]
+
+
+def path(rings: Sequence[Ring]) -> list[Point]:
+    """One polygon (outline, then holes) as a single closed path a fill leaves holes in.
+
+    The outline runs anticlockwise and each hole clockwise. Each hole is entered from
+    the outline's point nearest to it, walked round, and left the way it came, so the
+    seam has no width.
+    """
+    outline = _closed(rings[0], anticlockwise=True)
+    holes_at: dict[int, list[list[Point]]] = {}
+    for coordinates in rings[1:]:
+        hole = _closed(coordinates, anticlockwise=False)[:-1]
+        i, j = min(
+            ((i, j) for i in range(len(outline) - 1) for j in range(len(hole))),
+            key=lambda ij: math.dist(outline[ij[0]], hole[ij[1]]),
+        )
+        holes_at.setdefault(i, []).append(hole[j:] + hole[: j + 1])
+    out: list[Point] = []
+    for i, point in enumerate(outline):
+        out.append(point)
+        for hole in holes_at.get(i, []):
+            out.extend(hole)
+            out.append(point)
+    return out
+
+
+def paths(geometry: dict[str, Any]) -> list[list[Point]]:
+    """A GeoJSON polygon or multipolygon as one path per part."""
+    if geometry["type"] == "Polygon":
+        return [path(geometry["coordinates"])]
+    if geometry["type"] == "MultiPolygon":
+        return [path(polygon) for polygon in geometry["coordinates"]]
+    return []
 
 
 def _cell(value: Any) -> Any:
