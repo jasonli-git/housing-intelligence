@@ -194,9 +194,11 @@ missing or still an iCloud placeholder.
 
 The Tableau Public piece, "What New Jersey homes actually sell for", reads a Google
 Sheet that the weekly refresh rewrites (`hip tableau-sheet`, ARCHITECTURE #561), and
-Tableau Public syncs the workbook from it about once a day. The Sheet has three tabs:
-`town_month`, `towns` and `about`, which says when the feed was written and which months
-it covers. Only sources cleared for redistribution go in; Zillow and Freddie Mac never do.
+Tableau Public syncs the workbook from it about once a day. The Sheet has four tabs:
+`town_month`, `towns`, `boundaries` (town outlines as points, ARCHITECTURE #562) and
+`about`, which says when the feed was written and which months it covers. Every data
+source in the workbook must be this Sheet: Tableau Public offers *Keep data in sync*
+only then. Only sources cleared for redistribution go in; Zillow and Freddie Mac never do.
 
 **Setting it up** (once, about 15 minutes, with the Google account that will own the
 Sheet):
@@ -213,9 +215,13 @@ Sheet):
 5. In `.env`, set `HIP_TABLEAU_SHEET_ID` (the long ID in the Sheet's URL, between
    `/d/` and `/edit`) and `HIP_GOOGLE_CREDENTIALS` to the key's path.
 6. Run `uv run hip tableau-sheet`. It prints the rows written per tab.
-7. In Tableau Public, connect the workbook to the Sheet (*Data → Google Sheets*),
-   publish it, then turn on **Keep data in sync** on the workbook's page on Tableau
-   Public.
+7. At public.tableau.com, *Account Settings → Connector Credentials → Add
+   Credentials → Google Drive*, sign in with the account that owns the Sheet.
+8. In Tableau Public on the Mac, connect the workbook to the Sheet (*Data → Google
+   Sheets*), then *Data → (data source) → Refresh* and sign in to Google when asked:
+   the workbook records the account, and without it the sync box stays greyed out.
+9. *File → Save to Tableau Public As…* and tick **Keep my data in sync with the data
+   source using saved credentials**.
 
 **When it fails.** Run `uv run hip tableau-sheet` to see the error. "Not shared with
 the service account" means step 4; "no service-account key" means the path in `.env`. A
