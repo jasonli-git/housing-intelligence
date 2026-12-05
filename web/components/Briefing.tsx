@@ -12,11 +12,11 @@
  * Milestone 62, so it is sent there.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Slide } from "./briefingSlides";
 
-export function Briefing({ name, slides, fullHref }: { name: string; slides: Slide[]; fullHref: string }) {
+export function Briefing({ name, slides, fullHref, download }: { name: string; slides: Slide[]; fullHref: string; download?: ReactNode }) {
   const [i, setI] = useState(0);
   const [notes, setNotes] = useState(false);
   const [full, setFull] = useState(false);
@@ -74,7 +74,7 @@ export function Briefing({ name, slides, fullHref }: { name: string; slides: Sli
   return <section className="bf-deck" data-full={full} data-notes={notes} aria-roledescription="slideshow" aria-label={`Briefing: ${name}`}>
     <header className="bf-top">
       <span><b>{name}</b><span className="bf-word"> briefing</span></span>
-      <nav className="bf-views" aria-label="View"><Link href={fullHref}>Full page</Link><span aria-current="page">Briefing <small>{slides.length} slides</small></span></nav>
+      <span className="bf-top-end">{download}<nav className="bf-views" aria-label="View"><Link href={fullHref}>Full page</Link><span aria-current="page">Briefing <small>{slides.length} slides</small></span></nav></span>
     </header>
     {/* Each step names its slide's conclusion, so the whole briefing reads as a list too. */}
     <ol className="bf-progress" aria-label="Slides" style={{ gridTemplateColumns: `repeat(${slides.length}, 1fr)` }}>{slides.map((x, n) => <li key={x.key}><button type="button" aria-current={n === i ? "step" : undefined} data-flag={x.flagged} onClick={() => setI(n)} title={x.kicker}><span className="visually-hidden">{x.kicker}: {x.headline}</span></button></li>)}</ol>

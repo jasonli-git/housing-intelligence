@@ -23,9 +23,13 @@ for (const [id, r] of Object.entries(registry)) {
   const url = `/${r.state}/${r.slug}`;
   if (!sitemap.includes(`${url}</loc>`)) continue;
   assert.equal(publicPaths[id], url);
-  for (const path of [`${r.state}/${r.slug}.html`, `${r.state}/${r.slug}/report.html`]) await stat(new URL(path, root));
+  await stat(new URL(`${r.state}/${r.slug}.html`, root));
+  // The report pages went in Milestone 64; both their old addresses redirect.
+  await assert.rejects(stat(new URL(`${r.state}/${r.slug}/report.html`, root)));
   assert.equal(redirects.get(`/regions/${id}`), url);
-  assert.equal(redirects.get(`/regions/${id}/report`), `${url}/report`);
+  const reportTo = r.state === "nj" && r.level === "municipality" ? `${url}/full` : url;
+  assert.equal(redirects.get(`/regions/${id}/report`), reportTo);
+  assert.equal(redirects.get(`${url}/report`), reportTo);
 }
 
 // Every old address through the real runtime, ZIP reports included, with its query,
@@ -64,33 +68,31 @@ try {
       ["/nj/zip-07030", "07030"],
       ["/nj/washington-township-morris-county", "Washington"],
       ["/nj/washington-township-warren-county", "Washington"],
-      ["/nj/princeton/report", "Princeton"],
     ]) {
       const response = await page.goto(`${origin}${path}`);
       assert.equal(response.status(), 200);
       assert.ok((await page.locator("h1").first().innerText()).includes(title));
       assert.ok((await page.locator('link[rel="canonical"]').getAttribute("href")).endsWith(path));
       assert.deepEqual(await page.locator('a[href^="/regions/"]').evaluateAll(links => links.filter(link => /^\/regions\/\d+(?:\/report)?(?:[?#]|$)/.test(link.getAttribute("href"))).map(link => link.href)), [], "numeric navigation leaked");
+      assert.equal(await page.locator('a[href$="/report"]').count(), 0, "a link to a removed report page");
     }
-    await page.goto(`${origin}/nj/princeton`);
-    await page.locator('a.eyebrow-report:not(.place-compare)').click();
-    await page.waitForURL(`${origin}/nj/princeton/report`);
     await page.goto(`${origin}/`);
     const search = page.locator('main input[role="combobox"]').first();
     await search.fill("Princeton");
     await page.getByRole("option").filter({ hasText: /^Princeton/ }).first().click();
     await page.waitForURL(`${origin}/nj/princeton`);
     await page.goto(`${origin}/regions/3283/report?verify=1#sources`);
-    await page.waitForURL(`${origin}/nj/zip-07030/report?verify=1#sources`);
+    await page.waitForURL(`${origin}/nj/zip-07030?verify=1#sources`);
     assert.ok((await page.locator("h1").first().innerText()).includes("07030"));
     await context.close();
   }
   const noJS = await browser.newContext({ javaScriptEnabled: false });
   const page = await noJS.newPage();
   await page.goto(`${origin}/regions/3283/report`);
-  await page.waitForURL(`${origin}/nj/zip-07030/report`);
+  await page.waitForURL(`${origin}/nj/zip-07030`);
   assert.ok((await page.locator("h1").first().innerText()).includes("07030"));
-  assert.ok((await page.locator('link[rel="canonical"]').getAttribute("href")).endsWith("/nj/zip-07030/report"));
+  await page.goto(`${origin}/nj/princeton/report`);
+  await page.waitForURL(`${origin}/nj/princeton/full`);
   await noJS.close();
 } finally {
   await browser.close();

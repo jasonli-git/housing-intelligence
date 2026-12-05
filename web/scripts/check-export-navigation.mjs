@@ -16,10 +16,6 @@ const cases=[
   act:page=>page.locator('nav[aria-label="View"] a[href="/nj/princeton"]').click()},
  {name:'place to parent county',from:'/nj/princeton/full',to:'/nj/mercer-county',title:'Mercer',
   act:page=>page.locator('a[href="/nj/mercer-county"]').first().click()},
- {name:'place to report',from:'/nj/princeton/full',to:'/nj/princeton/report',title:'Princeton',
-  act:page=>page.locator('a[href="/nj/princeton/report"]').first().click()},
- {name:'report to place',from:'/nj/princeton/report',to:'/nj/princeton',title:'Princeton',
-  act:page=>page.locator('a[href="/nj/princeton"]').first().click()},
  {name:'header stories',from:'/nj/princeton',to:'/stories',title:'tories',
   act:async(page,width)=>{
    if(width===390)await page.locator('.bar-tool-menu summary').click();

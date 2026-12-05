@@ -21,7 +21,8 @@ media.
 
 **Served by the same pages, not setting priorities:** journalists, advocates, planners,
 housing counsellors and researchers, who want sourced, dated figures to cite and compare.
-A redesign of a place's full page and report for them is an open idea (TODO.md).
+What they get is the data itself: a download button on every state and place page, and
+`/data`'s guide to the columns (Milestone 64).
 
 Visitors from the other 48 states can arrive too, through the national figures and
 stories; the site does not cover their towns yet. How many visitors come from where is

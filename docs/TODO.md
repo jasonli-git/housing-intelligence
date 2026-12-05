@@ -29,28 +29,22 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 64, downloads and the researcher's view (scoped 2026-12-04)
+## Now — Milestone 64 in review (built 2026-12-04)
 
-The story fixes approved on 2026-12-03 merged as #381 and deploy with the Friday refresh
-of 2026-12-11. Milestone 64's scope is set (ROADMAP); the owner leans to the lean version
-and has not said to start. When it starts, on `milestone/m64-downloads`, the design
-proposal comes first and settles:
+Milestone 64 is built on `milestone/m64-downloads` and waits for the owner's review of
+its pull request: one "Download the data (CSV)" button at the right of the section bar on
+every state and place page, a CSV per state without Zillow (`downloads/housing-{xx}.csv`),
+`/data`'s column guide, and the report pages removed with their addresses redirected
+(ARCHITECTURE #558–#560). After merge it ships with the next Friday refresh: the
+publish writes the state files and `rclone sync` removes the report Markdown from R2.
 
-- [ ] One download button, the same on state and place pages (owner, 2026-12-04): same
-  label pattern, look and position on the page, so it is found the same way on both.
-- [ ] Each source's redistribution terms, for the state files and the place CSVs alike.
-  Today the place CSVs carry Zillow's figures under a non-commercial notice while #509
-  leaves Zillow out of bulk files: keep the difference, or take Zillow out of both.
-- [ ] Whether the report's Markdown download and Print button survive its removal (the
-  suggestion: keep the CSV, drop both).
-- [ ] What replaces the place page's links to the report ("Every figure in the full
-  report", and the standouts' "In the full report"); the download, or the sources slide.
-- [ ] File size: New Jersey about 210,000 rows (about 60 MB, 8 MB zipped), Pennsylvania
-  about 650,000, within Excel's 1,048,576 rows. Zip them or not.
-- [ ] The checks that list report pages: `check-accessibility`, `check-readable-urls`,
-  `check-live`, `check-publication-capacity` and `check-export-navigation`.
-- [ ] Whether removing the reports makes step 3 of the domain move (deleting Next's segment
-  files) unnecessary; measure the file count after.
+- [ ] After the deploy, `make check-live`: the redirects from `/…/report` and the state
+  files on the data host.
+- [ ] Decide whether step 3 of the domain move (deleting Next's segment files) is still
+  wanted. Measured 2026-12-04 on a full build: 37,766 files (was about 71,700) and
+  5.6 GB, 62,234 under the 100,000-file cap; the capacity check projects 75,080 with a
+  second copy of both states. The cap no longer needs it; what it would still save is
+  upload time and about 3.4 GB of RSC payloads.
 
 ## Open
 

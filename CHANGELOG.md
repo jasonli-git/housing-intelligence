@@ -13,6 +13,13 @@ are not yet recorded here.
 
 ### Added
 
+- **Download the data** (Milestone 64, ARCHITECTURE #558–#559): one button, "Download
+  the data (CSV)", at the right end of the section bar on every state and place page (in
+  a town briefing's top bar). A place's button downloads every figure for it with its
+  source; a state's downloads one file of every place in it (`housing-nj.csv`,
+  `housing-pa.csv`), latest release only, with Zillow's figures left out. `/data` lists
+  the state files and explains each column.
+
 - **The budget explorer in Pennsylvania** (Milestone 68, ARCHITECTURE #554): the housing
   map's budget card works in Pennsylvania on that state's own places, from a price, a rent
   or an income. Buying is costed with Pennsylvania's own sale fees and a tax bill from the
@@ -74,6 +81,11 @@ are not yet recorded here.
   that show nothing until a town is picked have none.
 
 ### Removed
+
+- **The report pages** (Milestone 64, ARCHITECTURE #560): `/<state>/<place>/report`, its
+  Markdown download, Print button and Cost to own card. Old report addresses redirect to
+  the place's page (a New Jersey town's to its full page), and the place page's report
+  links download its CSV instead.
 
 - **"Places within my budget" links on place pages** (2026-11-12, ARCHITECTURE #517).
   The budget tool on the map stays, reached from the home page's tool tiles; the

@@ -388,11 +388,6 @@ body:has(.horizon-page) main.horizon-page .learning-exhibit .history-interactive
   body:has(.horizon-page) main > .page-head .town-strip { grid-column: 1/-1; margin: 1rem 0 0; }
   body:has(.horizon-page) main .town-strip .county-strip-pill.destination-town { --town: var(--kind-town); color: var(--town) !important; border-color: color-mix(in srgb, var(--town) 30%, transparent); }
   body:has(.horizon-page) main .town-strip .county-strip-pill.destination-town:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--town) 14%, transparent); border-color: color-mix(in srgb, var(--town) 50%, transparent); color: var(--town) !important; }
-  body:has(.horizon-page) .place-report-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 2.4rem 0 1rem; padding: 1.1rem 1.4rem; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--plate-ink); text-decoration: none; }
-  body:has(.horizon-page) .place-report-link span { display: grid; gap: .2rem; }
-  body:has(.horizon-page) .place-report-link strong { font: 400 24px/1.1 Georgia, serif; letter-spacing: -.02em; }
-  body:has(.horizon-page) .place-report-link small { color: var(--text-secondary); font-size: 14px; }
-  body:has(.horizon-page) .place-report-link i { font-style: normal; font-size: 22px; color: var(--plate-accent); }
 }
 @media screen {
   /* Next step reads as the cost section's last row, not a section of its own. */
@@ -427,21 +422,6 @@ body:has(.horizon-page) main.horizon-page .learning-exhibit .history-interactive
   /* Two page links leave room for the report button on the same line (2026-10-19). */
   body:has(.horizon-page) .place-jump { flex: 1 1 0; min-width: 0; }
   body:has(.horizon-page) main > .page-head .actions:has(.place-jump) { flex-wrap: nowrap; align-items: flex-end; justify-content: space-between; }
-  body:has(.horizon-page) main > .page-head .actions .report-action { margin-left: 1rem; }
-}
-@media screen {
-  /* The full report, for the few who want it: a word in the eyebrow, a line at the end,
-     a link inside the rankings — no button (2026-10-19). */
-  body:has(.horizon-page) main .page-head-eyebrow .eyebrow-report { font-size: 12.5px; color: var(--plate-accent) !important; text-decoration: none; display: inline-block; min-height: 24px; line-height: 24px; }
-  body:has(.horizon-page) main .page-head-eyebrow .eyebrow-report::before { content: "·"; margin-right: .55rem; color: var(--text-muted); }
-  body:has(.horizon-page) main .page-head-eyebrow .eyebrow-report:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
-  body:has(.horizon-page) .place-report-line { margin: 2.6rem 0 1rem; padding-top: 1.2rem; border-top: 1px solid var(--plate-rule); color: var(--text-secondary); font-size: 14.5px; }
-  body:has(.horizon-page) .standouts-report-link { margin: 1rem 0 0; font-size: 14px; }
-}
-@media screen {
-  /* Report links in the page's accent, not the site-wide tan (2026-10-19). */
-  body:has(.horizon-page) main :is(.place-report-line, .standouts-report-link) a { color: var(--plate-accent) !important; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--plate-accent) 40%, transparent); text-underline-offset: .2em; }
-  body:has(.horizon-page) main :is(.place-report-line, .standouts-report-link) a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 }
 /* A figure that changed after first publication (#410): one quiet line under it. */
 @media screen {

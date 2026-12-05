@@ -12,12 +12,12 @@ test('fixed routes reject wildcards, external and unsafe targets',()=>{
  for(const [from,to] of [['/regions/*','/'],['/regions/1','https://evil.test'],['/regions/1','//evil/path'],['/regions/1','/../x'],['/regions/01','/'],['/other','/']])assert.throws(()=>fixedRoutes({[from]:to}));
  assert.deepEqual(fixedRoutes({'/regions/1':'/states/new-jersey'}),[{from:'/regions/1',to:'/states/new-jersey'}]);
 });
-test('only sitemap places; every page and report, ZIPs included; fixed routes cannot shadow a place',()=>{
+test('only sitemap places; every old page, and both old report addresses to the place (a NJ town to /full); fixed routes cannot shadow a place',()=>{
  const registry={2:{state:'nj',slug:'town',level:'municipality'},3:{state:'nj',slug:'zip-07030',level:'zip'},4:{state:'nj',slug:'gone',level:'zip'}};
  const places=publishedPlaces(registry,'<loc>https://test.example/nj/town</loc><loc>https://test.example/nj/zip-07030</loc>');
  assert.equal(places.length,2);
  assert.deepEqual(legacyManifest(places,[{from:'/regions/1',to:'/'}]).map(e=>`${e.from} ${e.to}`),
-  ['/regions/1 /','/regions/2 /nj/town','/regions/2/report /nj/town/report','/regions/3 /nj/zip-07030','/regions/3/report /nj/zip-07030/report']);
+  ['/nj/town/report /nj/town/full','/nj/zip-07030/report /nj/zip-07030','/regions/1 /','/regions/2 /nj/town','/regions/2/report /nj/town/full','/regions/3 /nj/zip-07030','/regions/3/report /nj/zip-07030']);
  assert.throws(()=>legacyManifest(places,[{from:'/regions/2',to:'/'}]),/shadows/);
 });
 test('validation needs every target and refuses files that would shadow the Worker',async()=>{
@@ -63,5 +63,5 @@ test('navigate really sends a navigation and follows no redirect',async()=>{
 });
 test('the Worker runs first on old addresses, or browsers get the 404 page (#454)',async()=>{
  const config=await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8');
- assert.match(config,/^\s*"run_worker_first":\s*\[\s*"\/regions\/\*"\s*\]/m);
+ assert.match(config,/^\s*"run_worker_first":\s*\[\s*"\/regions\/\*",\s*"\/\*\/report"\s*\]/m);
 });

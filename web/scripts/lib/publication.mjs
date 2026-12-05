@@ -28,12 +28,21 @@ export function publishedPlaces(registry,sitemap) {
   });
 }
 
-// Every published place's page and report, ZIPs included, plus the fixed routes.
+// Where a place's retired report now points (Milestone 64): its full page for a New
+// Jersey town, whose own address is its briefing (#520), and its own page otherwise.
+export function reportTarget(place) {
+  return place.level==='municipality'&&place.route.startsWith('/nj/')?`${place.route}/full`:place.route;
+}
+
+// Every published place's old numeric page, and both addresses its retired report had
+// (numeric and readable), ZIPs included, plus the fixed routes.
 export function legacyManifest(places,fixed) {
   const entries=new Map();
-  for(const place of places)for(const suffix of ['', '/report']) {
-    const from=`/regions/${place.id}${suffix}`;
-    entries.set(from,{from,to:`${place.route}${suffix}`});
+  const add=(from,to)=>entries.set(from,{from,to});
+  for(const place of places) {
+    add(`/regions/${place.id}`,place.route);
+    add(`/regions/${place.id}/report`,reportTarget(place));
+    add(`${place.route}/report`,reportTarget(place));
   }
   for(const route of fixed) {
     if(entries.has(route.from))throw new Error(`Fixed route shadows a place: ${route.from}`);
@@ -51,6 +60,7 @@ export async function validateManifest(root,entries) {
   if(root instanceof URL)root=fileURLToPath(root);
   for(const entry of entries) {
     if(!await exists(path.join(root,htmlFile(entry.to))))throw new Error(`Missing redirect target: ${entry.to}`);
+    if(await exists(path.join(root,htmlFile(entry.from))))throw new Error(`${htmlFile(entry.from)} in the export would shadow the redirect from ${entry.from}`);
   }
   for(const name of ['regions','regions.html','_redirects']) {
     try{await stat(path.join(root,name));}catch(e){if(e.code==='ENOENT')continue;throw e;}

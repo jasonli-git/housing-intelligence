@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import styles from "./poster.module.css";
 
 /** Every part of the page by what it answers, held at the top of the screen once the site
  *  bar scrolls away (#462), and marking the one being read. */
-export function PosterNav({ links }: { links: { id: string; label: string }[] }) {
+export function PosterNav({ links, end }: { links: { id: string; label: string }[]; end?: ReactNode }) {
   const [active, setActive] = useState(links[0]?.id);
   const bar = useRef<HTMLElement>(null);
   const heldUntil = useRef(0);
@@ -30,5 +30,6 @@ export function PosterNav({ links }: { links: { id: string; label: string }[] })
   }, [active]);
   return <nav ref={bar} className={`${styles.topics} shortcut-bar`} aria-label="On this page">
     {links.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => { heldUntil.current = Date.now() + 900; setActive(id); }}>{label}</a>)}
+    {end && <span className={styles.topicsEnd}>{end}</span>}
   </nav>;
 }

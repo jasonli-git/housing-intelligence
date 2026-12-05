@@ -41,7 +41,6 @@ def test_plan_maps_query_windows_onto_path_segments() -> None:
     plan = dict(_plan([11], []))
     assert plan["/regions/11/summary?window=5y"] == "regions/11/summary/5y.json"
     assert plan["/regions/11/packet?window=5y"] == "regions/11/packet/5y.json"
-    assert plan["/regions/11/report?window=5y"] == "regions/11/report/5y.md"
 
 
 def test_plan_gives_census_regions_their_series_alone() -> None:
@@ -73,11 +72,10 @@ def test_plan_publishes_each_regions_income_limits() -> None:
     assert plan["/regions/11/income-limits"] == "regions/11/income-limits.json"
 
 
-def test_plan_publishes_reports_as_markdown_not_json() -> None:
-    """`/regions/{id}/report` serves text/markdown; the extension has to follow."""
+def test_plan_publishes_no_reports() -> None:
+    """Milestone 64 removed the report pages; their Markdown is no longer published."""
     paths = [out for _, out in _plan([11], [])]
-    assert "regions/11/report/5y.md" in paths
-    assert "regions/11/report/5y.json" not in paths
+    assert not any("/report/" in path for path in paths)
 
 
 def test_value_rankings_omit_the_window_from_the_request_but_keep_it_in_the_path() -> (
@@ -197,11 +195,11 @@ def test_published_artifact_is_byte_identical_to_the_live_response(
     than a recording of it, and every other guarantee here is worth less.
     """
     manifest = json.loads((published / "manifest.json").read_text())
-    # A spread across response kinds: JSON model, GeoJSON, markdown, ranking.
+    # A spread across response kinds: JSON model, GeoJSON, CSV, ranking.
     wanted = ("health.json", "geo/county.json")
     checked = 0
     for entry in manifest["artifacts"]:
-        if not (entry["path"] in wanted or entry["path"].endswith(("report/5y.md",))):
+        if not (entry["path"] in wanted or entry["path"].endswith(("-5y.csv",))):
             continue
         live = client.get(entry["source"])
         assert live.status_code == 200, entry["source"]

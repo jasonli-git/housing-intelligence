@@ -29,6 +29,6 @@ export function SchoolsStory({ name, record }: { name: string; record: PlaceStor
       <li>Out-of-district placements a district pays for, such as special education.</li>
     </ul>
     <p>Private covers religious and independent schools, in town or elsewhere.</p>
-    <p><a href="https://www.nj.gov/education/schoolperformance/" target="_blank" rel="noreferrer">NJDOE school performance reports ↗</a> · <Link href={`${regionPath(record.place.region_id)}/report#report-community`}>District figures and sources →</Link></p>
+    <p><a href="https://www.nj.gov/education/schoolperformance/" target="_blank" rel="noreferrer">NJDOE school performance reports ↗</a> · <Link href={regionPath(record.place.region_id)}>District figures and sources →</Link></p>
   </section>;
 }
