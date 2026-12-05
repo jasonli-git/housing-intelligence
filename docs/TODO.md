@@ -99,9 +99,25 @@ downloads.
   every Next upgrade. It buys about four more Pennsylvania-sized states, not the country
   (~290,000 files), so the middle path stays the long-term answer.
   **Plan (owner, 2026-11-29), four separate PRs and deploys, in order:**
-  1. Turn on Worker observability (`wrangler.jsonc` has it off), then measure request and
-     404 counts, how often the per-place data addresses are fetched from outside the
-     site, and how long the weekly R2 upload takes.
+  1. ✅ Measured 2026-12-04 with `scripts/traffic_report.py` (Cloudflare's zone analytics,
+     not Worker logs: ARCHITECTURE #557), 2026-11-05 to 2026-12-04, sampled estimates:
+     - Site: about 306,000 page views from outside, about 70% from known bots (AI
+       crawlers 135,000, search and SEO 58,000, link previews 20,000). The other 92,000
+       still include crawlers: the ten older stories have about 5,000 each.
+     - Data host: no outside use to speak of (about 20 python-requests and 10 curl
+       requests). Its readers are crawlers, our own headless Chrome and local preview,
+       and GitHub's image proxy (README images point at it).
+     - 404s: retired addresses still crawled (`/guide/numbers` about 460,
+       `/affordable-housing` about 210), share images under `/screenshots/` renamed since
+       they were posted, and `/nj/null` (below).
+     - Upload, from the 2026-12-04 refresh log: R2 artifacts 48 minutes (55,952 files,
+       3.14 GiB), the site to Workers 14 minutes.
+     - What it means for step 2: search engines and social posts keep following old
+       addresses, so the 301s on both hosts stay for good; nothing outside depends on the
+       data host. For step 4: old per-place data addresses can redirect to the place's
+       page rather than being kept.
+     - Not visitors: 145,820 504s on the site were Cloudflare's Early Hints cache fill,
+       which the report leaves out.
   2. Move the domain, on its own: `housing.jasonli.app` → `housingintelligence.app`
      (owned) and `housing-data.jasonli.app` → `data.housingintelligence.app`, still
      public. Old addresses 301 to the new ones, kept for good. Touches canonical URLs,
@@ -117,6 +133,14 @@ downloads.
      bigger bundles would slow them.
 
   The middle path stays a separate, later decision, after a page's CPU time is measured.
+- **Find what links to `/nj/null`.** (Traffic report, 2026-12-04.) About 10–30 requests a
+  day since 2026-11-16, from browsers and link previews, plus `/null`: something builds a
+  place address or a preview's link from a missing slug. `web/lib/placeRoutes.json` has
+  no empty slug, so it is built elsewhere, likely in the browser or a page's metadata.
+- **Redirect retired addresses that are still crawled.** (Traffic report, 2026-12-04.)
+  `/guide/numbers` (the calculator, retired in Milestone 61) and `/affordable-housing`
+  (Milestone 61 too) are 404s that search and SEO crawlers keep asking for. Point them at
+  their nearest page with a 301; worth doing with the domain move's redirects.
 - **Rehearse a restore from scratch** (docs/RUNBOOK.md, *Restoring from scratch*,
   2026-11-29). The warehouse dump restores (`make restore-check`), but steps 6–8 have
   not been run together on an empty machine: how the first refresh and publish behave,
@@ -289,6 +313,7 @@ Not open work: each comes round on a date. The steps live where the row says.
 | Late summer each year | Add NCES's next district directory to `CCD_LEA`; `DISTRICT_SUCCESSORS` is rechecked on read, and its rows can go once NJOGIS redraws the Henry Hudson merger (#356) | `hip.sources.community` |
 | About February 2027 | NJOGIS's next MOD-IV tax year (2025): after the refresh fetches it, check `data/raw/nj_modiv/history.json` lists it beside 2024, so both years are kept (#426) | `hip acquire --source nj_modiv` |
 | 2027-10-01 | Re-read the cost rules in `web/lib/costRules.ts` (HUD's FHA premiums, NJ's transfer fees, the CFPB's closing range, Freddie Mac's mortgage-insurance range), or sooner on a HUD mortgagee letter on premiums | `web/lib/costRules.ts` |
+| 2027-03-04 | `CLOUDFLARE_ANALYTICS_TOKEN` expires: roll it in Cloudflare (*My Profile → API Tokens*) with the same permissions, Analytics: Read and Zone: Read on the zone (#557), and replace it in `.env` | docs/RUNBOOK.md, Traffic |
 | Before it expires | Renew the restricted OpenAI key (List models: Read; Chat completions: Request) and replace `OPENAI_API_KEY` in `.env`; $5 prepaid, auto-recharge off (#351) | OpenAI console |
 
 ### Correctness and data integrity
