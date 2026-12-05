@@ -32,7 +32,9 @@ the one place operating steps live.
 3. **Publishes the check's date** (`make publish-status`), which the site's status link
    reads, quiet weeks included.
 4. **Backs up the warehouse** to iCloud Drive (see [Backups](#backups)).
-5. **If figures moved:** rebuilds packets and readings, then `make publish`,
+5. **Rewrites the Tableau Public piece's Google Sheet** (see
+   [Tableau Public](#tableau-public)); skipped when it is not set up.
+6. **If figures moved:** rebuilds packets and readings, then `make publish`,
    `make deploy` and `make check-live`. A quiet week stops here, unless the freshness
    page would read differently, in which case it republishes without rebuilding.
 
@@ -47,6 +49,7 @@ Run it by hand with `uv run python scripts/scheduled_refresh.py`. Its log is
 | Weekly refresh failed | `hip refresh` exited 1. Read the end of the log for the stage and file, fix the cause, then run the script by hand |
 | A source was unreachable | Wait a day. If it persists, see [When a source stops answering](#when-a-source-stops-answering) |
 | Backup failed | The week carried on; older copies are untouched. Run `make backup` to see the error |
+| Tableau sheet not updated | The week carried on; the Tableau piece shows last week's data. Run `uv run hip tableau-sheet` to see the error; see [Tableau Public](#tableau-public) |
 | Publish failed, deploy failed | Read the log; fix, then `make publish`, `make deploy`, `make check-live` |
 | Check-live failed after deploy | See [When check-live fails](#when-check-live-fails) |
 | Zillow: time to download | See [Hand downloads](#hand-downloads) |
@@ -187,6 +190,42 @@ them from the published files. The list is `address-removals.json` in iCloud Dri
 `HIP_ADDRESS_REMOVALS` points elsewhere. `make publish` refuses to run if the list is
 missing or still an iCloud placeholder.
 
+### Tableau Public
+
+The Tableau Public piece, "What New Jersey homes actually sell for", reads a Google
+Sheet that the weekly refresh rewrites (`hip tableau-sheet`, ARCHITECTURE #561), and
+Tableau Public syncs the workbook from it about once a day. The Sheet has three tabs:
+`town_month`, `towns` and `about`, which says when the feed was written and which months
+it covers. Only sources cleared for redistribution go in; Zillow and Freddie Mac never do.
+
+**Setting it up** (once, about 15 minutes, with the Google account that will own the
+Sheet):
+
+1. At console.cloud.google.com, create a project and enable the **Google Sheets API**
+   in it. No billing account is needed.
+2. Under *IAM & Admin → Service accounts*, create a service account with no roles. On
+   its *Keys* tab, add a JSON key; the file downloads.
+3. Move the key out of Downloads: `mkdir -p ~/.config/hip`, move it to
+   `~/.config/hip/google-service-account.json`, then `chmod 600` it. Never put it in
+   the repository.
+4. Create an empty Google Sheet and share it, as **Editor**, with the service
+   account's address (`…@….iam.gserviceaccount.com`, on the key's line `client_email`).
+5. In `.env`, set `HIP_TABLEAU_SHEET_ID` (the long ID in the Sheet's URL, between
+   `/d/` and `/edit`) and `HIP_GOOGLE_CREDENTIALS` to the key's path.
+6. Run `uv run hip tableau-sheet`. It prints the rows written per tab.
+7. In Tableau Public, connect the workbook to the Sheet (*Data → Google Sheets*),
+   publish it, then turn on **Keep data in sync** on the workbook's page on Tableau
+   Public.
+
+**When it fails.** Run `uv run hip tableau-sheet` to see the error. "Not shared with
+the service account" means step 4; "no service-account key" means the path in `.env`. A
+key that Google reports as disabled or deleted needs a new key (step 2). If Tableau
+Public stops syncing, its workbook page says why; signing in to Google again from
+Tableau Public usually fixes it.
+
+**On a new Mac** the key is not in any backup: make a new key (step 2), then do
+steps 3 and 5.
+
 ### Backups
 
 The warehouse is the one thing that exists only on this Mac, so it is copied to iCloud
@@ -276,7 +315,8 @@ and `~/.config/rclone/rclone.conf`.
    files (`address-removals.json` once any address is removed, and its
    `.published.json` ledger) are real files, not placeholders.
 4. **Secrets.** Copy `.env` into the checkout and `rclone.conf` into
-   `~/.config/rclone/`; then `wrangler login`.
+   `~/.config/rclone/`; then `wrangler login`. The Google key for the Tableau Sheet is
+   not copied: make a new one ([Tableau Public](#tableau-public)).
 5. **Dependencies and database.** `make setup`, then `make db-up`, then link the
    backups folder into the checkout:
 

@@ -13,6 +13,12 @@ are not yet recorded here.
 
 ### Added
 
+- **A Google Sheet for the Tableau Public piece** (ARCHITECTURE #561): `hip
+  tableau-sheet` writes the data behind "What New Jersey homes actually sell for" into a
+  Google Sheet, and the weekly refresh runs it after the backup, so the Tableau Public
+  workbook can sync on its own. Public-record sources only. Setup is in
+  docs/RUNBOOK.md, Tableau Public.
+
 - **Download the data** (Milestone 64, ARCHITECTURE #558–#559): one button, "Download
   the data (CSV)", at the right end of the section bar on every state and place page (in
   a town briefing's top bar). A place's button downloads every figure for it with its
