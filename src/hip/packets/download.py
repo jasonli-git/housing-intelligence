@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Sequence
+from datetime import date
 
 from hip.config import RECORD_TYPE_LABELS
 from hip.packets.report import format_metric, render_markdown
@@ -239,4 +241,108 @@ def render_report(packet: Packet) -> str:
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
-__all__ = ["downloadable", "has_downloadable_figures", "render_csv", "render_report"]
+# A state's file (Milestone 64, ARCHITECTURE #558): every place's rows, under five
+# columns saying which place, in the order a reader filters by.
+STATE_COLUMNS = ("state", "level", "geoid", "place", "county", *COLUMNS)
+LEVEL_WORDS = {"county": "county", "municipality": "town", "zip": "ZIP code"}
+_LEVEL_ORDER = {"county": 0, "municipality": 1, "zip": 2}
+
+
+def render_state_csv(
+    state_code: str,
+    state_name: str,
+    released: date,
+    places: Sequence[tuple[Packet, str | None]],
+) -> str:
+    """Every place in a state, one file, from the same packets as each place's CSV.
+
+    The rows are each place's CSV rows with the place named in front, so the state file
+    and the place files cannot disagree. Two differences, both stated in its header:
+
+    * No figure licensed for non-commercial use (Zillow's, and anything calculated from
+      them): #509 keeps them out of bulk files until Zillow's developer program answers,
+      while a place's own CSV keeps them with the restriction attached (#270).
+    * One header for the state, so the notices are those of every source left in it.
+
+    ``places`` pairs each packet with its county's name, or None for a county.
+    """
+    rows: list[dict[str, object]] = []
+    notices: set[str] = set()
+    withheld: set[str] = set()
+    withheld_owners: set[str] = set()
+    left_out_all: set[str] = set()
+    window = ""
+    ordered = sorted(
+        places,
+        key=lambda p: (_LEVEL_ORDER.get(p[0].region.level, 9), p[0].region.name),
+    )
+    for packet, county in ordered:
+        file, left_out = downloadable(packet)
+        left_out_all.update(left_out)
+        window = packet.window.label
+        place = {
+            "state": state_code,
+            "level": LEVEL_WORDS.get(packet.region.level, packet.region.level),
+            "geoid": packet.region.geoid,
+            "place": packet.region.name,
+            "county": county or "",
+        }
+        for entry in [*file.levels, *file.metrics]:
+            if entry.licence_class == "non_commercial":
+                withheld.add(entry.label)
+                continue
+            rows.append(
+                {column: "" for column in STATE_COLUMNS}
+                | place
+                | _row(entry, file.sources)
+            )
+        for source in file.sources:
+            if source.licence_class == "non_commercial":
+                withheld_owners.add(source.publisher)
+            else:
+                notices.update(source.notices)
+
+    header = [
+        f"{state_name}: every figure for every county, town and ZIP code with a page on "
+        f"the site, over the {window} window. Release {released.isoformat()}.",
+        f"Cite as: Housing Intelligence Platform, {state_name}, release "
+        f"{released.isoformat()}, {REPOSITORY}. Each row names the source and release "
+        "its figure came from.",
+        "Each row's kind says whether it is a survey estimate, administrative "
+        "records, an official determination, a published benchmark, a calculation or "
+        "a modelled estimate; a survey estimate's margin of error is at 90% confidence.",
+    ]
+    if withheld:
+        header.append(
+            "Not in this file: "
+            + ", ".join(sorted(withheld))
+            + f" ({', '.join(sorted(withheld_owners))}'s data, or calculated from it), "
+            "licensed for non-commercial use and kept out of whole-state files. Each "
+            "place's own CSV on the site carries them, with the restriction attached."
+        )
+    if left_out_all:
+        header.append(
+            "Left out: "
+            + ", ".join(sorted(left_out_all))
+            + ". Their owner's terms allow them to be shown on the site but not "
+            "redistributed."
+        )
+    header += sorted(notices)
+
+    out = io.StringIO()
+    for line in header:
+        out.write(f"# {line}\n")
+    writer = csv.DictWriter(out, fieldnames=STATE_COLUMNS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+__all__ = [
+    "STATE_COLUMNS",
+    "downloadable",
+    "has_downloadable_figures",
+    "render_csv",
+    "render_report",
+    "render_state_csv",
+]
