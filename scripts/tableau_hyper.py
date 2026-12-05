@@ -5,24 +5,20 @@ reads this file rather than the CSVs. Run after `tableau_export.py`:
 
     uv run --with tableauhyperapi python scripts/tableau_hyper.py
 
-Two tables in schema `Extract`:
-  town_month  town_month.csv as written.
-  towns       one row per municipality: `geo_key` (joins to town_month.town_key),
-              population, tax bill, tax rate, last revaluation year and the
-              boundary as a GEOGRAPHY.
+Three tables in schema `Extract`, named and laid out like the Google Sheet's tabs so
+the workbook built on them has the Sheet's fields: town_month, towns and boundaries,
+each its CSV as written. Also `nj_sheet_extract.hyper`, the three joined into one table
+the way Tableau joins them, which the `--sheet` workbook carries as its extract.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-import duckdb
 from tableauhyperapi import (
     Connection,
     CreateMode,
     HyperProcess,
-    Inserter,
     SqlType,
     TableDefinition,
     TableName,
@@ -33,6 +29,7 @@ from tableauhyperapi import (
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "tableau"
 HYPER = OUT / "nj_home_sales.hyper"
+JOINED_HYPER = OUT / "nj_sheet_extract.hyper"
 
 TOWN_MONTH = TableDefinition(
     TableName("Extract", "town_month"),
@@ -57,94 +54,78 @@ TOWN_MONTH = TableDefinition(
 TOWNS = TableDefinition(
     TableName("Extract", "towns"),
     [
-        TableDefinition.Column("geo_key", SqlType.text()),
+        TableDefinition.Column("town_key", SqlType.text()),
+        TableDefinition.Column("geoid", SqlType.text()),
+        TableDefinition.Column("place", SqlType.text()),
+        TableDefinition.Column("name_lsad", SqlType.text()),
+        TableDefinition.Column("county", SqlType.text()),
         TableDefinition.Column("population", SqlType.double()),
-        TableDefinition.Column("median_tax_bill_2024", SqlType.double()),
-        TableDefinition.Column("effective_tax_rate_2025", SqlType.double()),
+        TableDefinition.Column("median_tax_bill", SqlType.double()),
+        TableDefinition.Column("effective_tax_rate", SqlType.double()),
         TableDefinition.Column("last_revaluation", SqlType.double()),
-        TableDefinition.Column("Geometry", SqlType.geography()),
     ],
 )
 
+BOUNDARIES = TableDefinition(
+    TableName("Extract", "boundaries"),
+    [
+        TableDefinition.Column("town_key", SqlType.text()),
+        TableDefinition.Column("shape", SqlType.big_int()),
+        TableDefinition.Column("point", SqlType.big_int()),
+        TableDefinition.Column("longitude", SqlType.double()),
+        TableDefinition.Column("latitude", SqlType.double()),
+    ],
+)
 
-def _signed_area(ring: list[list[float]]) -> float:
-    return (
-        sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False))
-        / 2
-    )
-
-
-def _ring(ring: list[list[float]], ccw: bool) -> str:
-    if (_signed_area(ring) > 0) != ccw:
-        ring = ring[::-1]
-    return "(" + ", ".join(f"{x} {y}" for x, y in ring) + ")"
-
-
-def wkt_for_geography(geojson: str) -> str:
-    """WKT with exterior rings counter-clockwise and holes clockwise.
-
-    Hyper's GEOGRAPHY lives on a sphere, where a ring's direction decides which side is
-    inside: a clockwise exterior ring means "everywhere but this town", and Tableau
-    draws a sliver. The census boundaries arrive clockwise, so they are turned here.
-    """
-    g = json.loads(geojson)
-    polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
-    parts = [
-        "(" + ", ".join(_ring(r, ccw=(i == 0)) for i, r in enumerate(p)) + ")"
-        for p in polys
-    ]
-    return (
-        ("POLYGON" + parts[0])
-        if len(parts) == 1
-        else ("MULTIPOLYGON(" + ", ".join(parts) + ")")
-    )
+# The joined feed in one table, named as Tableau names the joined fields: the extract a
+# workbook reading the Sheet carries (Tableau Public refreshes it from the Sheet).
+JOINED = """
+CREATE TABLE "nj_sheet_extract"."Extract"."Extract" AS
+SELECT m.town_key, m.place, m.county, CAST(m.geoid AS BIGINT) AS geoid, m.level,
+       m.month, m.sales_12m, m.sales_month, m.median_price,
+       CAST(m.price_q1 AS BIGINT) AS price_q1, CAST(m.price_q3 AS BIGINT) AS price_q3,
+       CAST(m.price_per_sqft AS BIGINT) AS price_per_sqft, m.sales_ratio, m.still_filling,
+       t.town_key AS "town_key (towns)", CAST(t.geoid AS BIGINT) AS "geoid (towns)",
+       t.place AS "place (towns)", t.name_lsad, t.county AS "county (towns)",
+       t.population, t.median_tax_bill, t.effective_tax_rate, t.last_revaluation,
+       b.town_key AS "town_key (boundaries)", b.shape, b.point, b.longitude, b.latitude
+FROM src."Extract".town_month m
+LEFT JOIN src."Extract".towns t ON t.town_key = m.town_key
+LEFT JOIN src."Extract".boundaries b ON b.town_key = m.town_key
+"""
 
 
 def main() -> None:
-    # Boundaries as WKT, joined to the town attributes, read with DuckDB's spatial
-    # extension (already used by the export) so Hyper only has to cast text.
-    con = duckdb.connect()
-    con.execute("load spatial")
-    towns = con.execute(f"""
-        select t.town_key, t.population, t.median_tax_bill_2024,
-               t.effective_tax_rate_2025, t.last_revaluation,
-               st_asgeojson(g.geom) as geojson
-        from read_csv('{OUT / "towns.csv"}', types={{'town_key': 'VARCHAR'}}) t
-        join st_read('{OUT / "nj_towns.geojson"}') g on g.town_key = t.town_key
-    """).fetchall()
-    towns = [(*row[:5], wkt_for_geography(row[5])) for row in towns]
+    with HyperProcess(
+        Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters={"log_dir": str(OUT)}
+    ) as hyper:
+        with Connection(hyper.endpoint, HYPER, CreateMode.CREATE_AND_REPLACE) as db:
+            db.catalog.create_schema_if_not_exists("Extract")
+            for table, csv_name in (
+                (TOWN_MONTH, "town_month.csv"),
+                (TOWNS, "towns.csv"),
+                (BOUNDARIES, "boundaries.csv"),
+            ):
+                db.catalog.create_table(table)
+                db.execute_command(
+                    f"COPY {table.table_name} FROM "
+                    f"{escape_string_literal(str(OUT / csv_name))} "
+                    "WITH (format csv, header, null '')"
+                )
+                n = db.execute_scalar_query(f"SELECT COUNT(*) FROM {table.table_name}")
+                print(f"{table.table_name}: {n} rows")
+        print(f"{HYPER} {HYPER.stat().st_size / 1e6:.1f} MB")
 
-    with (
-        HyperProcess(
-            Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters={"log_dir": str(OUT)}
-        ) as hyper,
-        Connection(hyper.endpoint, HYPER, CreateMode.CREATE_AND_REPLACE) as db,
-    ):
-        db.catalog.create_schema_if_not_exists("Extract")
-        db.catalog.create_table(TOWN_MONTH)
-        db.execute_command(
-            f"COPY {TOWN_MONTH.table_name} FROM "
-            f"{escape_string_literal(str(OUT / 'town_month.csv'))} "
-            "WITH (format csv, header, null '')"
-        )
-
-        db.catalog.create_table(TOWNS)
-        staged = [
-            TableDefinition.Column(c.name.unescaped, c.type) for c in TOWNS.columns[:5]
-        ]
-        staged.append(TableDefinition.Column("wkt", SqlType.text()))
-        mapping = [Inserter.ColumnMapping(c.name) for c in TOWNS.columns[:5]]
-        mapping.append(
-            Inserter.ColumnMapping("Geometry", f"CAST({escape_name('wkt')} AS GEOGRAPHY)")
-        )
-        with Inserter(db, TOWNS, mapping, inserter_definition=staged) as ins:
-            ins.add_rows(towns)
-            ins.execute()
-
-        for t in (TOWN_MONTH, TOWNS):
-            n = db.execute_scalar_query(f"SELECT COUNT(*) FROM {t.table_name}")
-            print(f"{t.table_name}: {n} rows")
-    print(f"{HYPER} {HYPER.stat().st_size / 1e6:.1f} MB")
+        with Connection(
+            hyper.endpoint, JOINED_HYPER, CreateMode.CREATE_AND_REPLACE
+        ) as db:
+            db.execute_command(f"ATTACH DATABASE {escape_name(str(HYPER))} AS src")
+            db.execute_command('CREATE SCHEMA "nj_sheet_extract"."Extract"')
+            db.execute_command(JOINED)
+            n = db.execute_scalar_query(
+                'SELECT COUNT(*) FROM "nj_sheet_extract"."Extract"."Extract"'
+            )
+            print(f"{JOINED_HYPER} {n} rows, {JOINED_HYPER.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

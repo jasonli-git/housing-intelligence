@@ -11,6 +11,7 @@ Public Desktop.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
@@ -35,13 +36,31 @@ TOWN_MONTH = [
     ("sales_ratio", "real", "measure"),
     ("still_filling", "boolean", "dimension"),
 ]
+# The Sheet's `towns` tab. Its first five columns repeat names `town_month` has, and
+# Tableau names a joined table's repeats "<name> (<table>)", so they are declared so.
 TOWNS = [
-    ("geo_key", "string", "dimension"),
+    ("town_key (towns)", "string", "dimension"),
+    ("geoid (towns)", "string", "dimension"),
+    ("place (towns)", "string", "dimension"),
+    ("name_lsad", "string", "dimension"),
+    ("county (towns)", "string", "dimension"),
     ("population", "real", "measure"),
-    ("median_tax_bill_2024", "real", "measure"),
-    ("effective_tax_rate_2025", "real", "measure"),
+    ("median_tax_bill", "real", "measure"),
+    ("effective_tax_rate", "real", "measure"),
     ("last_revaluation", "real", "measure"),
 ]
+# The Sheet's `boundaries` tab: each town's outline as points, drawn as polygons.
+BOUNDARIES = [
+    ("town_key (boundaries)", "string", "dimension"),
+    ("shape", "integer", "dimension"),
+    ("point", "integer", "dimension"),
+    ("longitude", "real", "measure"),
+    ("latitude", "real", "measure"),
+]
+SEMANTIC = {
+    "longitude": "[Geographical].[Longitude]",
+    "latitude": "[Geographical].[Latitude]",
+}
 
 
 def q(s: str) -> str:
@@ -51,7 +70,7 @@ def q(s: str) -> str:
 def field_type(datatype: str, role: str) -> str:
     if role == "measure":
         return "quantitative"
-    return "ordinal" if datatype == "date" else "nominal"
+    return "ordinal" if datatype in ("date", "integer") else "nominal"
 
 
 # Display names, so axes and tooltips read "Median Sale price" rather than a column name.
@@ -67,8 +86,8 @@ CAPTIONS = {
     "sales_ratio": "Assessed value / sale price",
     "sales_12m": "Sales (12 months)",
     "sales_month": "Sales (this month)",
-    "median_tax_bill_2024": "Tax bill (2024)",
-    "effective_tax_rate_2025": "Effective tax rate, % (2025)",
+    "median_tax_bill": "Tax bill (2024)",
+    "effective_tax_rate": "Effective tax rate, % (2025)",
     "population": "Population",
     "last_revaluation": "Last revaluation (tax year)",
 }
@@ -81,11 +100,17 @@ FORMATS = {
     "price_q1": DOLLARS,
     "price_q3": DOLLARS,
     "price_per_sqft": DOLLARS,
-    "median_tax_bill_2024": DOLLARS,
+    "median_tax_bill": DOLLARS,
     "Calc_PriceCapped": DOLLARS,
     "sales_ratio": "p0%",
     "Calc_TaxRate": "p0.00%",
     "Calc_TaxShare": "p0.0%",
+    "Calc_PriceDone": DOLLARS,
+    "Calc_PriceFirst": DOLLARS,
+    "Calc_Rise": "p0%",
+    "Calc_RatioDone": "p0%",
+    "Calc_TaxLow": "p0.0%",
+    "Calc_TaxHigh": "p0.0%",
 }
 
 
@@ -97,39 +122,32 @@ def fmt(name: str) -> str:
 def datasource_columns() -> tuple[str, str]:
     """The <cols> map and the <column> declarations for the joined datasource."""
     maps, decls = [], []
-    for table, cols in (("town_month", TOWN_MONTH), ("towns", TOWNS)):
+    for table, cols in (
+        ("town_month", TOWN_MONTH),
+        ("towns", TOWNS),
+        ("boundaries", BOUNDARIES),
+    ):
         for name, dt, role in cols:
-            maps.append(f"        <map key='[{name}]' value='[{table}].[{name}]' />")
+            source = name.removesuffix(f" ({table})")
+            maps.append(f"        <map key='[{name}]' value='[{table}].[{source}]' />")
             cap = f" caption={q(CAPTIONS[name])}" if name in CAPTIONS else ""
+            sem = f" semantic-role={q(SEMANTIC[name])}" if name in SEMANTIC else ""
             decls.append(
                 f"      <column{cap} datatype={q(dt)}{fmt(name)} name='[{name}]' role={q(role)} "
-                f"type={q(field_type(dt, role))} />"
+                f"{sem.strip()}{' ' if sem else ''}type={q(field_type(dt, role))} />"
             )
-    maps.append("        <map key='[Geometry]' value='[towns].[Geometry]' />")
-    decls.append(
-        "      <column datatype='spatial' name='[Geometry]' role='measure' "
-        "type='nominal' />"
-    )
     return "\n".join(maps), "\n".join(decls)
 
 
 # Calculated fields: (name, caption, datatype, role, type, formula).
 CALCS = [
     (
-        "[Calc_MonthLabel]",
-        "Month label",
-        "string",
-        "dimension",
-        "nominal",
-        "LEFT(DATENAME('month', [month]), 3) + ' ' + STR(YEAR([month]))",
-    ),
-    (
         "[Calc_InMonth]",
         "In selected month",
         "boolean",
         "dimension",
         "nominal",
-        "[Calc_MonthLabel] = [Parameters].[Param_Month]",
+        "[month] = [Parameters].[Param_Month]",
     ),
     (
         "[Calc_Line]",
@@ -166,7 +184,18 @@ CALCS = [
         "dimension",
         "nominal",
         "[month] = #2024-12-01# AND NOT ISNULL([median_price]) "
-        "AND NOT ISNULL([median_tax_bill_2024])",
+        "AND NOT ISNULL([median_tax_bill])",
+    ),
+    # The boundaries join repeats each town-month row once per outline point, which
+    # changes nothing a median or a maximum reads but weights a percentile by how many
+    # points a town's outline has. This keeps one row per town-month.
+    (
+        "[Calc_OneRow]",
+        "One row per town-month",
+        "boolean",
+        "dimension",
+        "nominal",
+        "IFNULL([shape], 1) = 1 AND IFNULL([point], 1) = 1",
     ),
     (
         "[Calc_Chosen]",
@@ -192,7 +221,7 @@ CALCS = [
         "real",
         "measure",
         "quantitative",
-        "[effective_tax_rate_2025] / 100",
+        "[effective_tax_rate] / 100",
     ),
     (
         "[Calc_TaxShare]",
@@ -200,7 +229,104 @@ CALCS = [
         "real",
         "measure",
         "quantitative",
-        "[median_tax_bill_2024] / [median_price]",
+        "[median_tax_bill] / [median_price]",
+    ),
+    # Figures quoted in the text, worked out by Tableau from the data, so they follow
+    # the Google Sheet as it is rewritten each week rather than being fixed at build time.
+    # The headline uses the latest month that is no longer filling in, so it is not
+    # revised as late deeds arrive.
+    (
+        "[Calc_DoneMonth]",
+        "Latest settled month",
+        "date",
+        "dimension",
+        "ordinal",
+        "{FIXED : MAX(IF [level] = 'state' AND NOT [still_filling] THEN [month] END)}",
+    ),
+    (
+        "[Calc_LastMonth]",
+        "Latest month",
+        "date",
+        "dimension",
+        "ordinal",
+        "{FIXED : MAX([month])}",
+    ),
+    (
+        "[Calc_FirstMonth]",
+        "First month",
+        "date",
+        "dimension",
+        "ordinal",
+        "{FIXED : MIN([month])}",
+    ),
+    (
+        "[Calc_DoneLabel]",
+        "Latest settled month (label)",
+        "string",
+        "dimension",
+        "nominal",
+        "LEFT(DATENAME('month', [Calc_DoneMonth]), 3) + ' ' + STR(YEAR([Calc_DoneMonth]))",
+    ),
+    (
+        "[Calc_FirstLabel]",
+        "First month (label)",
+        "string",
+        "dimension",
+        "nominal",
+        "LEFT(DATENAME('month', [Calc_FirstMonth]), 3) + ' ' + STR(YEAR([Calc_FirstMonth]))",
+    ),
+    (
+        "[Calc_PriceDone]",
+        "Statewide price, latest settled month",
+        "real",
+        "measure",
+        "quantitative",
+        "{FIXED : MAX(IF [level] = 'state' AND [month] = [Calc_DoneMonth] "
+        "THEN [median_price] END)}",
+    ),
+    (
+        "[Calc_PriceFirst]",
+        "Statewide price, first month",
+        "real",
+        "measure",
+        "quantitative",
+        "{FIXED : MAX(IF [level] = 'state' AND [month] = [Calc_FirstMonth] "
+        "THEN [median_price] END)}",
+    ),
+    (
+        "[Calc_Rise]",
+        "Statewide rise",
+        "real",
+        "measure",
+        "quantitative",
+        "[Calc_PriceDone] / [Calc_PriceFirst] - 1",
+    ),
+    (
+        "[Calc_RatioDone]",
+        "Statewide assessment ratio, latest settled month",
+        "real",
+        "measure",
+        "quantitative",
+        "{FIXED : MAX(IF [level] = 'state' AND [month] = [Calc_DoneMonth] "
+        "THEN [sales_ratio] END)}",
+    ),
+    (
+        "[Calc_TaxLow]",
+        "Tax share, 10th percentile",
+        "real",
+        "measure",
+        "quantitative",
+        "{FIXED : PERCENTILE(IF [level] = 'municipality' AND [Calc_Scatter2024] "
+        "AND [Calc_OneRow] THEN [Calc_TaxShare] END, 0.1)}",
+    ),
+    (
+        "[Calc_TaxHigh]",
+        "Tax share, 90th percentile",
+        "real",
+        "measure",
+        "quantitative",
+        "{FIXED : PERCENTILE(IF [level] = 'municipality' AND [Calc_Scatter2024] "
+        "AND [Calc_OneRow] THEN [Calc_TaxShare] END, 0.9)}",
     ),
 ]
 
@@ -228,52 +354,20 @@ def _town_choices() -> list[str]:
 DEFAULT_TOWN = "Princeton (Mercer)"
 
 
-def _month_label(iso: str) -> str:
-    """ "2026-08-01" -> "Aug 2026", the form the month control and titles use."""
-    import datetime as _dt
+def last_month() -> str:
+    """The newest month in the local feed: only the month control's value as saved.
 
-    return _dt.date.fromisoformat(iso).strftime("%b %Y")
-
-
-def facts() -> dict[str, str]:
-    """Figures quoted in the text, read from the feed so they stay true after a refresh.
-
-    The headline uses the latest month that is no longer filling in, so it is not revised
-    as late deeds arrive. The scatter's range is 2024's, matching that chart.
+    The control's choices come from the data's months and it opens on the newest of them
+    (`source-field`, `default-value-field`, both refreshed whenever the workbook opens),
+    so a weekly rewrite of the Sheet moves it on without a rebuild.
     """
     import csv
-    import statistics
 
-    rows = list(csv.DictReader((OUT / "town_month.csv").open()))
-    state = sorted((r for r in rows if r["level"] == "state"), key=lambda r: r["month"])
-    first = state[0]
-    done = [r for r in state if r["still_filling"] == "false"][-1]
-    towns = {r["town_key"]: r for r in csv.DictReader((OUT / "towns.csv").open())}
-    shares = sorted(
-        float(towns[r["town_key"]]["median_tax_bill_2024"]) / float(r["median_price"])
-        for r in rows
-        if r["level"] == "municipality"
-        and r["month"] == "2024-12-01"
-        and r["median_price"]
-        and towns.get(r["town_key"], {}).get("median_tax_bill_2024")
-    )
-    deciles = statistics.quantiles(shares, n=10)
-    price, base = float(done["median_price"]), float(first["median_price"])
-    return {
-        "months": [_month_label(r["month"]) for r in state],
-        "first": _month_label(first["month"]),
-        "done": _month_label(done["month"]),
-        "last": _month_label(state[-1]["month"]),
-        "price": f"${price:,.0f}",
-        "base": f"${base:,.0f}",
-        "rise": f"{price / base - 1:.0%}",
-        "ratio": f"{float(done['sales_ratio']):.0%}",
-        "tax_low": f"{deciles[0]:.1%}",
-        "tax_high": f"{deciles[-1]:.1%}",
-    }
+    rows = csv.DictReader((OUT / "town_month.csv").open())
+    return max(r["month"] for r in rows)
 
 
-FACTS = facts()
+LAST_MONTH = last_month()
 
 
 def _xml_text(value: str) -> str:
@@ -286,16 +380,8 @@ def param_columns(indent: str) -> str:
         f"{indent}    <member value='{_xml_text(chr(34) + t + chr(34))}' />"
         for t in _town_choices()
     )
-    month = _xml_text(f'"{FACTS["last"]}"')
-    months = "\n".join(
-        f"{indent}    <member value='{_xml_text(chr(34) + m + chr(34))}' />"
-        for m in FACTS["months"]
-    )
-    return f"""{indent}<column caption='Sales in the 12 months to' datatype='string' name='[Param_Month]' param-domain-type='list' role='measure' type='nominal' value='{month}'>
-{indent}  <calculation class='tableau' formula='{month}' />
-{indent}  <members>
-{months}
-{indent}  </members>
+    return f"""{indent}<column caption='Sales in the 12 months to' datatype='date' datatype-customized='true' default-format='*mmm yyyy' default-value-field='[{DS}].[Calc_LastMonth]' name='[Param_Month]' param-domain-type='list' role='measure' source-field='[{DS}].[month]' type='quantitative' value='#{LAST_MONTH}#'>
+{indent}  <calculation class='tableau' formula='#{LAST_MONTH}#' />
 {indent}</column>
 {indent}<column caption='Town' datatype='string' name='[Param_Town]' param-domain-type='list' role='measure' type='nominal' value='{town}'>
 {indent}  <calculation class='tableau' formula='{town}' />
@@ -318,25 +404,92 @@ def parameters() -> str:
 """
 
 
+# With `--sheet`, every table is read from the Google Sheet `hip tableau-sheet` rewrites
+# each week: Tableau Public offers "Keep data in sync" only when all of a workbook's data
+# comes from Google. Without it, all three come from the local extract.
+# Set by `main`: the Sheet's ID and title.
+SHEET: tuple[str, str] | None = None
+GDRIVE = "cloudfile:googledrive-excel-direct"
+
+
+def _sheet_connection() -> str:
+    """Tableau's Google Drive connection to the Sheet, as Tableau Public 2026.3 saves it.
+
+    No Google account is written: Tableau asks for the sign-in when the workbook opens.
+    """
+    assert SHEET is not None
+    sheet_id, title = SHEET
+    url = (
+        f"https://www.googleapis.com/drive/v3/files/{sheet_id}/export?mimeType="
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    return f"""          <named-connection caption={q(title)} name='{GDRIVE}.njsheet'>
+            <connection class='{GDRIVE}' cleaning='no' cloudFileExtension='xlsx' cloudFileId={q(sheet_id)} cloudFileMetadata_-_folder='root' cloudFileName={q(title + ".xlsx")} cloudFileProvider='googledrive' cloudFileRequestURL={q(url)} compat='no' dataRefreshTime='' filename={q(title + ".xlsx")} interpretationMode='0' server='' validate='no' />
+          </named-connection>
+"""
+
+
+def _table(name: str) -> str:
+    """The relation for one of the feed's tables, from the Sheet or the extract."""
+    if SHEET is not None:
+        return (
+            f"<relation connection='{GDRIVE}.njsheet' name='{name}' "
+            f"table='[{name}$]' type='table' />"
+        )
+    return (
+        f"<relation connection='hyper.njsales' name='{name}' "
+        f"table='[Extract].[{name}]' type='table' />"
+    )
+
+
+def _extract() -> str:
+    """Sheet mode only: the extract Tableau Public requires, which it refreshes from the
+    Sheet. Locally it is `nj_sheet_extract.hyper`, the joined feed in one table."""
+    if SHEET is None:
+        return ""
+    dbname = str(OUT / "nj_sheet_extract.hyper")
+    return f"""      <extract count='-1' enabled='true' units='records'>
+        <connection access_mode='readonly' authentication='auth-none' author-locale='en_US' class='hyper' dbname={q(dbname)} default-settings='yes' schema='Extract' sslmode='' tablename='Extract' update-time='12/05/2026 03:00:00 AM' username='tableau_internal_user'>
+          <relation name='Extract' table='[Extract].[Extract]' type='table' />
+          <refresh increment-key='' incremental-updates='false' />
+        </connection>
+      </extract>
+"""
+
+
 def datasource() -> str:
     maps, decls = datasource_columns()
     hyper = str(OUT / "nj_home_sales.hyper")
+    connection = (
+        _sheet_connection()
+        if SHEET is not None
+        else f"""          <named-connection caption='nj_home_sales' name='hyper.njsales'>
+            <connection authentication='auth-none' author-locale='en_US' class='hyper' dbname={q(hyper)} default-settings='yes' port='' sslmode='' username='tableau_internal_user' />
+          </named-connection>
+"""
+    )
     return f"""    <datasource caption='NJ home sales' inline='true' name='{DS}' version='18.1'>
       <connection class='federated'>
         <named-connections>
-          <named-connection caption='nj_home_sales' name='hyper.njsales'>
-            <connection authentication='auth-none' author-locale='en_US' class='hyper' dbname={q(hyper)} default-settings='yes' port='' sslmode='' username='tableau_internal_user' />
-          </named-connection>
-        </named-connections>
+{connection}        </named-connections>
         <relation join='left' type='join'>
           <clause type='join'>
             <expression op='='>
               <expression op='[town_month].[town_key]' />
-              <expression op='[towns].[geo_key]' />
+              <expression op='[boundaries].[town_key]' />
             </expression>
           </clause>
-          <relation connection='hyper.njsales' name='town_month' table='[Extract].[town_month]' type='table' />
-          <relation connection='hyper.njsales' name='towns' table='[Extract].[towns]' type='table' />
+          <relation join='left' type='join'>
+            <clause type='join'>
+              <expression op='='>
+                <expression op='[town_month].[town_key]' />
+                <expression op='[towns].[town_key]' />
+              </expression>
+            </clause>
+            {_table("town_month")}
+            {_table("towns")}
+          </relation>
+          {_table("boundaries")}
         </relation>
         <cols>
 {maps}
@@ -347,7 +500,7 @@ def datasource() -> str:
 {calc_columns()}
       <column-instance column='[Calc_Budget]' derivation='None' name='[none:Calc_Budget:nk]' pivot='key' type='nominal' />
       <column-instance column='[Calc_Chosen]' derivation='None' name='[none:Calc_Chosen:nk]' pivot='key' type='nominal' />
-      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+{_extract()}      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
       <style>
         <style-rule element='mark'>
           <encoding attr='color' field='[none:Calc_Budget:nk]' type='palette'>
@@ -384,6 +537,7 @@ def ci(column: str, derivation: str, kind: str) -> tuple[str, str]:
         "Median": "med",
         "Sum": "sum",
         "Max": "max",
+        "Avg": "avg",
         "Month-Trunc": "tmn",
         "Collect": "clct",
         "Attribute": "attr",
@@ -399,11 +553,30 @@ def ci(column: str, derivation: str, kind: str) -> tuple[str, str]:
     return decl, f"[{DS}].{name}"
 
 
+def _with_inputs(columns: list[str]) -> list[str]:
+    """`columns` plus every column their calculations read, however deep."""
+    formulas = {name: formula for name, _, _, _, _, formula in CALCS}
+    out: list[str] = []
+    todo = list(columns)
+    while todo:
+        c = todo.pop(0)
+        if c in out:
+            continue
+        out.append(c)
+        if c in formulas:
+            todo += [
+                f"[{n}]"
+                for n in re.findall(r"\[([^\]]+)\]", formulas[c])
+                if n != "Parameters" and not n.startswith("Param_")
+            ]
+    return out
+
+
 def deps(columns: list[str], instances: list[str]) -> str:
     """Declare the columns a sheet uses, copied from the datasource's declarations."""
     _, decls = datasource_columns()
     lines = []
-    for c in columns:
+    for c in _with_inputs(columns):
         for line in decls.splitlines():
             if f"name='{c}'" in line:
                 lines.append("    " + line)
@@ -475,13 +648,14 @@ def worksheet(
     pane_style: str = "",
     axis_style: str = "",
     tooltip: str = "",
+    map: bool = False,
 ) -> str:
     mapsources = (
         (
             "          <mapsources>\n            <mapsource name='Tableau' />\n"
             "          </mapsources>\n"
         )
-        if mark == "Map"
+        if map
         else ""
     )
     style = (
@@ -489,7 +663,7 @@ def worksheet(
             "<style>\n          <style-rule element='map'>\n            <format attr='washout' value='0.0' />\n"
             "          </style-rule>\n        </style>"
         )
-        if mark == "Map"
+        if map
         else (
             f"<style>\n          <style-rule element='axis'>\n{axis_style}\n"
             "          </style-rule>\n        </style>"
@@ -508,7 +682,6 @@ def worksheet(
         if pane_style
         else ""
     )
-    mark = "Automatic" if mark == "Map" else mark
     return f"""    <worksheet name={q(name)}>
       <layout-options>
         <title><formatted-text><run>{_xml_text(title)}</run>{sub}</formatted-text></title>
@@ -558,20 +731,27 @@ def map_sheet(
     extra_filters: list[str] | None = None,
     subtitle: str = "",
     extra_tooltips: list[tuple[str, str, str, str]] | None = None,
+    lods: list[tuple[str, str, str]] | None = None,
 ) -> str:
     """A town map. `extra_tooltips` adds (label, column, derivation, kind) lines to the
-    tooltip."""
+    tooltip; `lods` puts (column, derivation, kind) on Detail, so the title can quote
+    them."""
     extra = [ci(c, d, k) for _, c, d, k in extra_tooltips or []]
+    lod = [ci(c, d, k) for c, d, k in lods or []]
     q1_d, q1_r = ci("[price_q1]", "Median", "quantitative")
     q3_d, q3_r = ci("[price_q3]", "Median", "quantitative")
     level_d, level_r = ci("[level]", "None", "nominal")
     inm_d, inm_r = ci("[Calc_InMonth]", "None", "nominal")
-    geo_d, geo_r = ci("[Geometry]", "Collect", "nominal")
+    lat_d, lat_r = ci("[latitude]", "Avg", "quantitative")
+    lon_d, lon_r = ci("[longitude]", "Avg", "quantitative")
+    shape_d, shape_r = ci("[shape]", "None", "ordinal")
+    point_d, point_r = ci("[point]", "None", "ordinal")
     key_d, key_r = ci("[town_key]", "None", "nominal")
     place_d, place_r = ci("[place]", "Attribute", "nominal")
     county_d, county_r = ci("[county]", "Attribute", "nominal")
     col_d, col_r = ci(color_col, color_deriv, color_kind)
-    sales_d, sales_r = ci("[sales_12m]", "Sum", "quantitative")
+    # Median, not sum: each town's row repeats once per outline point.
+    sales_d, sales_r = ci("[sales_12m]", "Median", "quantitative")
     price_d, price_r = ci("[median_price]", "Median", "quantitative")
     month_d, month_r = ci("[month]", "Max", "ordinal")
     instances = list(
@@ -579,7 +759,10 @@ def map_sheet(
             [
                 level_d,
                 inm_d,
-                geo_d,
+                lat_d,
+                lon_d,
+                shape_d,
+                point_d,
                 key_d,
                 place_d,
                 county_d,
@@ -590,14 +773,17 @@ def map_sheet(
                 q1_d,
                 q3_d,
                 *[d for d, _ in extra],
+                *[d for d, _ in lod],
             ]
         )
     )
     columns = [
         "[level]",
         "[Calc_InMonth]",
-        "[Calc_MonthLabel]",
-        "[Geometry]",
+        "[latitude]",
+        "[longitude]",
+        "[shape]",
+        "[point]",
         "[town_key]",
         "[place]",
         "[county]",
@@ -607,18 +793,19 @@ def map_sheet(
         "[month]",
         "[price_q1]",
         "[price_q3]",
-        "[median_tax_bill_2024]",
+        "[median_tax_bill]",
         *[c for _, c, _, _ in extra_tooltips or []],
+        *[c for c, _, _ in lods or []],
     ]
     if any(c == "[Calc_Reval]" for _, c, _, _ in extra_tooltips or []):
         columns.append("[last_revaluation]")
     if any(c == "[Calc_TaxRate]" for _, c, _, _ in extra_tooltips or []):
-        columns.append("[effective_tax_rate_2025]")
+        columns.append("[effective_tax_rate]")
     enc = "\n".join(
         [
             f"              <color column='{col_r}' />",
             f"              <lod column='{key_r}' />",
-            f"              <lod column='{geo_r}' />",
+            f"              <lod column='{shape_r}' />",
             f"              <tooltip column='{place_r}' />",
             f"              <tooltip column='{county_r}' />",
             f"              <tooltip column='{price_r}' />",
@@ -626,7 +813,8 @@ def map_sheet(
             f"              <tooltip column='{q1_r}' />",
             f"              <tooltip column='{q3_r}' />",
             *[f"              <tooltip column='{r}' />" for _, r in extra],
-            f"              <geometry column='{geo_r}' />",
+            *[f"              <lod column='{r}' />" for _, r in lod],
+            f"              <path column='{point_r}' />",
         ]
     )
     filters = [level_filter(level_r, "municipality"), true_filter(inm_r)]
@@ -637,9 +825,10 @@ def map_sheet(
         columns,
         instances,
         filters,
-        rows=f"[{DS}].[Latitude (generated)]",
-        cols=f"[{DS}].[Longitude (generated)]",
-        mark="Map",
+        rows=lat_r,
+        cols=lon_r,
+        mark="Polygon",
+        map=True,
         encodings=enc,
         subtitle=subtitle,
         tooltip=tooltip_xml(
@@ -707,6 +896,66 @@ def trend_sheet() -> str:
     )
 
 
+def headline_sheet() -> str:
+    """The dashboard's opening sentence, worked out from the data.
+
+    A dashboard's text boxes cannot quote fields, so the sentence is a one-mark text
+    sheet whose label quotes the statewide figures (`Calc_PriceDone` and friends).
+    """
+    fields = [
+        ("[Calc_PriceDone]", "Max", "quantitative"),
+        ("[Calc_PriceFirst]", "Max", "quantitative"),
+        ("[Calc_Rise]", "Max", "quantitative"),
+        ("[Calc_DoneLabel]", "Attribute", "nominal"),
+        ("[Calc_FirstLabel]", "Attribute", "nominal"),
+    ]
+    made = [ci(c, d, k) for c, d, k in fields]
+    price, first, rise, done, start = (r for _, r in made)
+    grey = "fontcolor='#555555' fontsize='12'"
+    runs = [
+        ("The typical home sold for ", False),
+        (f"<{price}>", True),
+        (" in the 12 months to ", False),
+        (f"<{done}>", False),
+        (", up ", False),
+        (f"<{rise}>", True),
+        (" from ", False),
+        (f"<{first}>", False),
+        (" in the 12 months to ", False),
+        (f"<{start}>", False),
+        (
+            ". Recorded sale prices from the state's deed records, not asking prices "
+            "or estimates.",
+            False,
+        ),
+    ]
+    label = "".join(
+        f"<run {grey}{' bold=' + chr(39) + 'true' + chr(39) if bold else ''}>"
+        f"<![CDATA[{text}]]></run>"
+        for text, bold in runs
+    )
+    return worksheet(
+        "Headline",
+        "",
+        [c for c, _, _ in fields],
+        [d for d, _ in made],
+        [],
+        rows="",
+        cols="",
+        mark="Text",
+        encodings="\n".join(f"              <text column='{r}' />" for _, r in made),
+        tooltip=(
+            "\n            <customized-label>\n              <formatted-text>"
+            + label
+            + "</formatted-text>\n            </customized-label>"
+        ),
+        pane_style=(
+            "                <format attr='mark-labels-show' value='true' />\n"
+            "                <format attr='text-align' value='left' />"
+        ),
+    )
+
+
 def scatter_sheet() -> str:
     """Sale price against tax bill, both for 2024, so the two are the same year.
 
@@ -719,10 +968,12 @@ def scatter_sheet() -> str:
     key_d, key_r = ci("[town_key]", "None", "nominal")
     place_d, place_r = ci("[place]", "Attribute", "nominal")
     price_d, price_r = ci("[median_price]", "Median", "quantitative")
-    tax_d, tax_r = ci("[median_tax_bill_2024]", "Median", "quantitative")
+    tax_d, tax_r = ci("[median_tax_bill]", "Median", "quantitative")
     county_d, county_r = ci("[county]", "Attribute", "nominal")
     chosen_d, chosen_r = ci("[Calc_Chosen]", "None", "nominal")
     share_d, share_r = ci("[Calc_TaxShare]", "Median", "quantitative")
+    low_d, low_r = ci("[Calc_TaxLow]", "Max", "quantitative")
+    high_d, high_r = ci("[Calc_TaxHigh]", "Max", "quantitative")
     return worksheet(
         "Price vs tax",
         "Pricier towns pay bigger tax bills, at very different rates",
@@ -733,12 +984,26 @@ def scatter_sheet() -> str:
             "[town_key]",
             "[place]",
             "[median_price]",
-            "[median_tax_bill_2024]",
+            "[median_tax_bill]",
             "[county]",
             "[month]",
             "[Calc_TaxShare]",
+            "[Calc_TaxLow]",
+            "[Calc_TaxHigh]",
         ],
-        [level_d, yr_d, key_d, place_d, price_d, tax_d, county_d, chosen_d, share_d],
+        [
+            level_d,
+            yr_d,
+            key_d,
+            place_d,
+            price_d,
+            tax_d,
+            county_d,
+            chosen_d,
+            share_d,
+            low_d,
+            high_d,
+        ],
         [level_filter(level_r, "municipality"), true_filter(yr_r)],
         rows=tax_r,
         cols=price_r,
@@ -750,11 +1015,13 @@ def scatter_sheet() -> str:
                 f"              <tooltip column='{place_r}' />",
                 f"              <tooltip column='{county_r}' />",
                 f"              <tooltip column='{share_r}' />",
+                f"              <lod column='{low_r}' />",
+                f"              <lod column='{high_r}' />",
             ]
         ),
         subtitle=(
-            f"In most towns the 2024 tax bill was {FACTS['tax_low']} to "
-            f"{FACTS['tax_high']} of the median sale price. Sales in the 12 months to "
+            f"In most towns the 2024 tax bill was <{low_r}> to <{high_r}> of the "
+            "median sale price. Sales in the 12 months to "
             "Dec 2024; towns with under 20 sales left out."
         ),
         tooltip=tooltip_xml(
@@ -838,7 +1105,7 @@ SOURCE_LINE = (
     "Sources: NJ Division of Taxation SR1A deed records (arm's-length one- to four-family "
     "sales), tax rates and revaluation lists; MOD-IV tax bills via NJOGIS; Census "
     "boundaries. Each period is the 12 months of sales ending that month; the last three "
-    f"months are still being recorded. Sales through {FACTS['last']}. "
+    "months are still being recorded. "
     "By Jason Li, housing.jasonli.app"
 )
 
@@ -857,19 +1124,11 @@ def dashboard(name: str, zones: str) -> str:
 
 
 def dashboards() -> str:
-    title = [
-        ("bold='true' fontsize='22'", "What New Jersey homes actually sell for"),
-        (
-            "fontcolor='#555555' fontsize='12'",
-            f"\nThe typical home sold for {FACTS['price']} in the 12 months to "
-            f"{FACTS['done']}, up {FACTS['rise']} from {FACTS['base']} in the 12 months to "
-            f"{FACTS['first']}. Recorded sale prices from the state's deed records, not "
-            "asking prices or estimates.",
-        ),
-    ]
+    title = [("bold='true' fontsize='22'", "What New Jersey homes actually sell for")]
     main = "".join(
         [
-            _text(2, 0, 0, 100000, 10500, title),
+            _text(2, 0, 0, 100000, 4500, title),
+            _zone(11, 0, 4500, 100000, 6000, name="Headline", show_title="false"),
             _param(3, 0, 10500, 33000, 6000, "Param_Month", "slider"),
             _param(4, 33000, 10500, 34000, 6000, "Param_Town", "compact"),
             _param(5, 67000, 10500, 33000, 6000, "Param_Budget", "slider"),
@@ -934,7 +1193,7 @@ def dashboards() -> str:
 
 
 DASHBOARD_SHEETS = {
-    "NJ home sales": ["Price map", "Trend", "Price vs tax"],
+    "NJ home sales": ["Headline", "Price map", "Trend", "Price vs tax"],
     "Budgets and assessments": ["Your budget", "Assessment gap"],
 }
 
@@ -978,6 +1237,7 @@ def workbook() -> str:
             ),
             trend_sheet(),
             scatter_sheet(),
+            headline_sheet(),
             map_sheet(
                 "Assessment gap",
                 "Assessments trail sale prices almost everywhere",
@@ -987,7 +1247,8 @@ def workbook() -> str:
                 subtitle=(
                     "Assessed value as a share of sale price, 12 months to "
                     "<[Parameters].[Param_Month]>. Statewide it was "
-                    f"{FACTS['ratio']} in the 12 months to {FACTS['done']}. A low share "
+                    f"<[{DS}].[max:Calc_RatioDone:qk]> in the 12 months to "
+                    f"<[{DS}].[attr:Calc_DoneLabel:nk]>. A low share "
                     "means the town has not revalued recently, not lower taxes: the tax "
                     "rate rises to make up the difference."
                 ),
@@ -1005,6 +1266,10 @@ def workbook() -> str:
                         "quantitative",
                     ),
                     ("Last revaluation:", "[Calc_Reval]", "Attribute", "nominal"),
+                ],
+                lods=[
+                    ("[Calc_RatioDone]", "Max", "quantitative"),
+                    ("[Calc_DoneLabel]", "Attribute", "nominal"),
                 ],
             ),
             map_sheet(
@@ -1040,9 +1305,25 @@ def workbook() -> str:
 
 
 def main() -> None:
+    """`--sheet` reads the Sheet named by HIP_TABLEAU_SHEET_ID (and its title, through
+    the service account in HIP_GOOGLE_CREDENTIALS); without it, the local extract."""
+    import sys
+
+    global SHEET
+    if "--sheet" in sys.argv:
+        from hip.config import get_settings
+        from hip.tableau_feed import open_sheet
+
+        settings = get_settings()
+        if not settings.tableau_sheet_id or settings.google_credentials is None:
+            sys.exit("--sheet needs HIP_TABLEAU_SHEET_ID and HIP_GOOGLE_CREDENTIALS")
+        book = open_sheet(
+            settings.tableau_sheet_id, settings.google_credentials.expanduser()
+        )
+        SHEET = (settings.tableau_sheet_id, book.title)
     path = OUT / "nj_home_sales.twb"
     path.write_text(workbook())
-    print(path)
+    print(path, "(every table from the Google Sheet)" if SHEET else "")
 
 
 if __name__ == "__main__":
