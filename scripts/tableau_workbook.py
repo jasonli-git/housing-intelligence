@@ -362,6 +362,16 @@ def datasource() -> str:
           </encoding>
         </style-rule>
       </style>
+      <default-sorts>
+        <manual-sort column='[none:Calc_Budget:nk]' direction='ASC'>
+          <dictionary>
+            <bucket>&quot;Most homes here cost less&quot;</bucket>
+            <bucket>&quot;Typical price for this town&quot;</bucket>
+            <bucket>&quot;Most homes here cost more&quot;</bucket>
+            <bucket>&quot;Too few sales to say&quot;</bucket>
+          </dictionary>
+        </manual-sort>
+      </default-sorts>
     </datasource>
   </datasources>
 """
@@ -1019,6 +1029,7 @@ def workbook() -> str:
     <ObjectModelTableType />
     <SchemaViewerObjectModel />
     <SheetIdentifierTracking />
+    <SortTagCleanup />
     <WindowsPersistSimpleIdentifiers />
   </document-format-change-manifest>
   <preferences />
