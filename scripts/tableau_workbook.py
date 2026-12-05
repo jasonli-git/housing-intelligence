@@ -829,7 +829,7 @@ SOURCE_LINE = (
     "sales), tax rates and revaluation lists; MOD-IV tax bills via NJOGIS; Census "
     "boundaries. Each period is the 12 months of sales ending that month; the last three "
     f"months are still being recorded. Sales through {FACTS['last']}. "
-    "housing.jasonli.app"
+    "By Jason Li, housing.jasonli.app"
 )
 
 
