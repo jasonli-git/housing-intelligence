@@ -43,6 +43,7 @@ SOURCES = {
     "nj_tax_rates": "effective tax rates",
     "nj_construction": "new and demolished homes",
     "census_pep": "population",
+    "nj_revaluations": "revaluation years",
 }
 # A 12-month median from fewer sales than this is shown as blank, not as a figure.
 MIN_SALES = 20
@@ -207,7 +208,7 @@ def main() -> None:
                 from wh.main.stg_metric_observation
                 where geoid like '34%' and level = 'municipality'
                   and metric_id in ('pep_population', 'modiv_median_tax_bill',
-                                    'nj_effective_tax_rate')
+                                    'nj_effective_tax_rate', 'nj_revaluation_year')
                 group by all
             )
             select 'NJ' || p.geoid as town_key, p.geoid, p.name as place,
@@ -216,7 +217,11 @@ def main() -> None:
                    max(value) filter (where metric_id = 'modiv_median_tax_bill')
                        as median_tax_bill_2024,
                    max(value) filter (where metric_id = 'nj_effective_tax_rate')
-                       as effective_tax_rate_2025
+                       as effective_tax_rate_2025,
+                   -- The latest tax year a revaluation or reassessment took effect. The
+                   -- state's lists start in 2017, so a blank means before 2017.
+                   max(value) filter (where metric_id = 'nj_revaluation_year')
+                       as last_revaluation
             from places p left join latest l using (geoid)
             where p.level = 'municipality'
             group by all

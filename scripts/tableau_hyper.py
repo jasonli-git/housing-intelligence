@@ -8,7 +8,8 @@ reads this file rather than the CSVs. Run after `tableau_export.py`:
 Two tables in schema `Extract`:
   town_month  town_month.csv as written.
   towns       one row per municipality: `geo_key` (joins to town_month.town_key),
-              population, tax bill, tax rate and the boundary as a GEOGRAPHY.
+              population, tax bill, tax rate, last revaluation year and the
+              boundary as a GEOGRAPHY.
 """
 
 from __future__ import annotations
@@ -60,6 +61,7 @@ TOWNS = TableDefinition(
         TableDefinition.Column("population", SqlType.double()),
         TableDefinition.Column("median_tax_bill_2024", SqlType.double()),
         TableDefinition.Column("effective_tax_rate_2025", SqlType.double()),
+        TableDefinition.Column("last_revaluation", SqlType.double()),
         TableDefinition.Column("Geometry", SqlType.geography()),
     ],
 )
@@ -105,11 +107,12 @@ def main() -> None:
     con.execute("load spatial")
     towns = con.execute(f"""
         select t.town_key, t.population, t.median_tax_bill_2024,
-               t.effective_tax_rate_2025, st_asgeojson(g.geom) as geojson
+               t.effective_tax_rate_2025, t.last_revaluation,
+               st_asgeojson(g.geom) as geojson
         from read_csv('{OUT / "towns.csv"}', types={{'town_key': 'VARCHAR'}}) t
         join st_read('{OUT / "nj_towns.geojson"}') g on g.town_key = t.town_key
     """).fetchall()
-    towns = [(*row[:4], wkt_for_geography(row[4])) for row in towns]
+    towns = [(*row[:5], wkt_for_geography(row[5])) for row in towns]
 
     with (
         HyperProcess(
@@ -127,10 +130,10 @@ def main() -> None:
 
         db.catalog.create_table(TOWNS)
         staged = [
-            TableDefinition.Column(c.name.unescaped, c.type) for c in TOWNS.columns[:4]
+            TableDefinition.Column(c.name.unescaped, c.type) for c in TOWNS.columns[:5]
         ]
         staged.append(TableDefinition.Column("wkt", SqlType.text()))
-        mapping = [Inserter.ColumnMapping(c.name) for c in TOWNS.columns[:4]]
+        mapping = [Inserter.ColumnMapping(c.name) for c in TOWNS.columns[:5]]
         mapping.append(
             Inserter.ColumnMapping("Geometry", f"CAST({escape_name('wkt')} AS GEOGRAPHY)")
         )
