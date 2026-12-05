@@ -21,7 +21,7 @@ optional AI layer only explains figures that were already computed.
 > <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
 > broadband or visual stories.
 >
-> **Latest.** A Tableau Public piece, "What New Jersey homes actually sell for", that
+> **Latest.** A Tableau Public piece, ["What New Jersey homes actually sell for"](#dashboard), that
 > updates itself: the weekly refresh writes its data to a Google Sheet it syncs from.
 > Before it, the budget explorer in Pennsylvania, with a tax bill from the Census's
 > survey of what owners pay.
@@ -45,14 +45,22 @@ Taken from the build each deploy ships, so they always show the live site (ARCHI
 | <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-desktop.png" alt="Mercer County page" width="420"></a><br>**A county** — costs, the towns, about the place | <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/town-desktop.png" alt="Princeton page" width="420"></a><br>**A town** — its briefing, every figure one switch away |
 | <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/guide"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any town in seven slides |
 | <a href="https://housing.jasonli.app/tax"><img src="https://housing-data.jasonli.app/screenshots/tax-lookup-desktop.png" alt="Property tax lookup" width="420"></a><br>**Property tax lookup** — any address’s bill | <a href="https://housing.jasonli.app/atlas"><img src="https://housing-data.jasonli.app/screenshots/atlas-desktop.png" alt="Housing map" width="420"></a><br>**Housing map** — every measure on a map |
-| <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/help"><img src="https://housing-data.jasonli.app/screenshots/housing-help-desktop.png" alt="Housing help" width="420"></a><br>**Housing help** — affordable homes, vouchers, authorities |
-| <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s figures, drawn | |
+| <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s figures, drawn |
 
 On a phone:
 
 | | | | |
 |---|---|---|---|
 | <a href="https://housing.jasonli.app/"><img src="https://housing-data.jasonli.app/screenshots/home-mobile.png" alt="Home page on a phone" width="180"></a> | <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-mobile.png" alt="Mercer County on a phone" width="180"></a> | <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/town-mobile.png" alt="Princeton on a phone" width="180"></a> | <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-mobile.png" alt="Budget explorer on a phone" width="180"></a> |
+
+## Dashboard
+
+[**What New Jersey homes actually sell for**](https://public.tableau.com/app/profile/jason.li5679/viz/nj_home_sales/NJhomesales) on Tableau Public: median sale
+prices by town from the state's deed records, a town against the state over time, and
+tax bills against prices. It updates itself: the weekly refresh writes its data to a
+Google Sheet the workbook syncs from (ARCHITECTURE #562).
+
+<a href="https://public.tableau.com/app/profile/jason.li5679/viz/nj_home_sales/NJhomesales"><img src="docs/images/tableau-nj-home-sales.png" alt="Tableau dashboard: map of median sale price by New Jersey town, Princeton against New Jersey over time, and median tax bill against median sale price" width="860"></a>
 
 ## Features
 
