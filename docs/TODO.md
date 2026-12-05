@@ -29,25 +29,26 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — story fixes for the posting order (approved 2026-12-03)
+## Now — Milestone 64, downloads and the researcher's view (scoped 2026-12-04)
 
-Milestones 67 and 68 shipped with the Friday refresh of 2026-12-04 and were checked on
-the live site the same day (ROADMAP). Next, one PR with the story fixes the owner
-approved during the reviews of 2026-12-03 (docs/STORIES.md), then Milestone 64, bulk
-downloads.
+The story fixes approved on 2026-12-03 merged as #381 and deploy with the Friday refresh
+of 2026-12-11. Milestone 64's scope is set (ROADMAP); the owner leans to the lean version
+and has not said to start. When it starts, on `milestone/m64-downloads`, the design
+proposal comes first and settles:
 
-- [x] Diner capital counts diners and Starbucks from Overture, the last story off
-  OpenStreetMap (#468, #472); then live and posted 2026-12-18
-- [x] Court, Circle, Lane names each town's county in its two lists (two Harrisons, two
-  Lebanons)
-- [x] Same house, different tax bill: the map's screen-reader description names the
-  Director's Ratio, which shades it
-- [x] What's in a name? matches a word at the start of a name's words, names a word in
-  its takeaway only when its 95% range leaves zero, and shows each range; then live and
-  posted 2027-01-15
-- [x] What quiet costs words its price heading from the slope's range, not a fixed 5%
-- [x] How big the houses really are reads a county's median within its bin, so the lede
-  names the largest county (Hunterdon) rather than the first of a tie
+- [ ] Each source's redistribution terms, for the state files and the place CSVs alike.
+  Today the place CSVs carry Zillow's figures under a non-commercial notice while #509
+  leaves Zillow out of bulk files: keep the difference, or take Zillow out of both.
+- [ ] Whether the report's Markdown download and Print button survive its removal (the
+  suggestion: keep the CSV, drop both).
+- [ ] What replaces the place page's links to the report ("Every figure in the full
+  report", and the standouts' "In the full report"); the download, or the sources slide.
+- [ ] File size: New Jersey about 210,000 rows (about 60 MB, 8 MB zipped), Pennsylvania
+  about 650,000, within Excel's 1,048,576 rows. Zip them or not.
+- [ ] The checks that list report pages: `check-accessibility`, `check-readable-urls`,
+  `check-live`, `check-publication-capacity` and `check-export-navigation`.
+- [ ] Whether removing the reports makes step 3 of the domain move (deleting Next's segment
+  files) unnecessary; measure the file count after.
 
 ## Open
 
@@ -123,13 +124,15 @@ downloads.
        page rather than being kept.
      - Not visitors: 145,820 504s on the site were Cloudflare's Early Hints cache fill,
        which the report leaves out.
-  2. Move the domain, on its own: `housing.jasonli.app` → `housingintelligence.app`
+  2. Move the domain, on its own, in the holiday window 2026-12-25 to 2027-01-04 (owner,
+     2026-12-04: no story posts go out 12-21 to 01-08): `housing.jasonli.app` → `housingintelligence.app`
      (owned) and `housing-data.jasonli.app` → `data.housingintelligence.app`, still
      public. Old addresses 301 to the new ones, kept for good. Touches canonical URLs,
      the sitemap, link previews, `PUBLISHED_ARTIFACTS` in `web/next.config.mjs`,
      `wrangler.jsonc` routes, the Makefile's deploy settings, README and ARCHITECTURE;
      regenerate every share image (they print the address); file Search Console's change
-     of address. The Bluesky handle `@housing.jasonli.app` moves too (owner, 2026-12-04),
+     of address; point the place CSV's "Cite as" line at the site rather than the GitHub
+     repository. The Bluesky handle `@housing.jasonli.app` moves too (owner, 2026-12-04),
      to `@housingintelligence.app`.
   3. Delete the segment files after each build, with the navigation test above.
   4. Bundle the R2 data on the new data host, for upload time and reliability rather
@@ -150,10 +153,6 @@ downloads.
   A second checkout with its own Postgres volume would do, given about 35 GB free.
   `.env` and `~/.config/rclone/rclone.conf` are saved as notes in the owner's Apple
   Passwords (2026-11-29); update them whenever a key changes.
-- **Redesign a place's full page and report for researchers** (owner, 2026-11-29; SPEC
-  v1.7). With movers and buyers now first, the full page (`/<state>/<place>/full`) and the
-  report (`/<state>/<place>/report`) could become the researcher's view: every figure,
-  its source and method, and the downloads. An idea to shape, not yet planned.
 - The completeness report still says "New Jersey's population" and "the state" where it
   now measures two states (`hip.completeness`, Milestone 63).
 - Look into promoting the Census County Business Patterns cross-check from a one-off review to a pipeline step that re-runs on refresh (owner, 2026-11-03). It compared Overture's county counts with NAICS 812310, 713910 and 713940 for 2023, using the `CENSUS_API_KEY` the ACS already uses; results are in docs/STORIES.md.
