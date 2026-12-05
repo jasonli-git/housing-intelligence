@@ -293,6 +293,18 @@ def main() -> int:
             "The refresh carries on; the older copies are untouched. See the log.",
         )
 
+    # The Tableau Public piece syncs from a Google Sheet about daily (`hip.tableau_feed`,
+    # 2026-12-05); rewrite it from this week's warehouse. Skipped, and still 0, when the
+    # Sheet is not configured. A failure leaves last week's data showing: reported, not
+    # a reason to stop.
+    if _hip("tableau-sheet") != 0:
+        _notify(
+            "Weekly refresh: Tableau sheet not updated",
+            "hip tableau-sheet could not write this week's data to the Google Sheet, so "
+            "the Tableau Public piece still shows last week's. The refresh carries on. "
+            "See the log and docs/RUNBOOK.md, Tableau Public.",
+        )
+
     # `RefreshState.completed_at` only moves when the pipeline actually ran, so comparing
     # it (not `refresh_code`) is what tells a quiet week from a real one. A quiet week
     # still republishes when the freshness page would read differently — a source out

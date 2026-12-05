@@ -26,6 +26,7 @@ dependencies = [
     # Legacy `.xls` workbooks (Milestone 39): DCA's Construction Reporter publishes only
     # these, which DuckDB's excel extension cannot open.
     "xlrd>=2.0",
+    "gspread>=6.2.1",
 ]
 
 [project.scripts]
