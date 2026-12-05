@@ -108,8 +108,13 @@ downloads.
        requests). Its readers are crawlers, our own headless Chrome and local preview,
        and GitHub's image proxy (README images point at it).
      - 404s: retired addresses still crawled (`/guide/numbers` about 460,
-       `/affordable-housing` about 210), share images under `/screenshots/` renamed since
-       they were posted, and `/nj/null` (below).
+       `/affordable-housing` about 210), and share images under `/screenshots/` renamed
+       since they were posted.
+     - `/nj/null`, `/null` and `/stories/null` (about 290 requests) are not a broken link:
+       every one is from Meta's crawler (`2a03:2880::/32`), which reads the bare word
+       `null` in Next's inline page payload as a relative address beside the page it
+       read. Six place pages rendered in a browser on 2026-12-04 hold no such link. Left
+       as 404s.
      - Upload, from the 2026-12-04 refresh log: R2 artifacts 48 minutes (55,952 files,
        3.14 GiB), the site to Workers 14 minutes.
      - What it means for step 2: search engines and social posts keep following old
@@ -124,7 +129,8 @@ downloads.
      the sitemap, link previews, `PUBLISHED_ARTIFACTS` in `web/next.config.mjs`,
      `wrangler.jsonc` routes, the Makefile's deploy settings, README and ARCHITECTURE;
      regenerate every share image (they print the address); file Search Console's change
-     of address. Whether to move the Bluesky handle `@housing.jasonli.app` is open.
+     of address. The Bluesky handle `@housing.jasonli.app` moves too (owner, 2026-12-04),
+     to `@housingintelligence.app`.
   3. Delete the segment files after each build, with the navigation test above.
   4. Bundle the R2 data on the new data host, for upload time and reliability rather
      than money (about 200,000 writes a month against 1M free). Keep old per-place data
@@ -133,10 +139,6 @@ downloads.
      bigger bundles would slow them.
 
   The middle path stays a separate, later decision, after a page's CPU time is measured.
-- **Find what links to `/nj/null`.** (Traffic report, 2026-12-04.) About 10–30 requests a
-  day since 2026-11-16, from browsers and link previews, plus `/null`: something builds a
-  place address or a preview's link from a missing slug. `web/lib/placeRoutes.json` has
-  no empty slug, so it is built elsewhere, likely in the browser or a page's metadata.
 - **Redirect retired addresses that are still crawled.** (Traffic report, 2026-12-04.)
   `/guide/numbers` (the calculator, retired in Milestone 61) and `/affordable-housing`
   (Milestone 61 too) are 404s that search and SEO crawlers keep asking for. Point them at
