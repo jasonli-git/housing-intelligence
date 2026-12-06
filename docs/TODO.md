@@ -297,8 +297,10 @@ Each is registered only once its file lands (a manual source with no file fails
 
 ### Calendar — dated and recurring chores
 
-Not open work: each comes round on a date. The steps live where the row says.
+Not open work: each comes round on a date. The steps live where the row says. Written
+from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 
+<!-- chores -->
 | When | Chore | Steps |
 |---|---|---|
 | Each January | Re-read the publishers' release calendars (BLS's ends 2026-12-30, Zillow's 2026-12-17; FHFA, PEP and HUD's run to 2027); add the ACS edition's date when announced (#298) | `config/sources.yml` `release_calendar` |
@@ -319,6 +321,7 @@ Not open work: each comes round on a date. The steps live where the row says.
 | 2027-10-01 | Re-read the cost rules in `web/lib/costRules.ts` (HUD's FHA premiums, NJ's transfer fees, the CFPB's closing range, Freddie Mac's mortgage-insurance range), or sooner on a HUD mortgagee letter on premiums | `web/lib/costRules.ts` |
 | 2027-03-04 | `CLOUDFLARE_ANALYTICS_TOKEN` expires: roll it in Cloudflare (*My Profile → API Tokens*) with the same permissions, Analytics: Read and Zone: Read on the zone (#557), and replace it in `.env` | docs/RUNBOOK.md, Traffic |
 | Before it expires | Renew the restricted OpenAI key (List models: Read; Chat completions: Request) and replace `OPENAI_API_KEY` in `.env`; $5 prepaid, auto-recharge off (#351) | OpenAI console |
+<!-- /chores -->
 
 ### Correctness and data integrity
 

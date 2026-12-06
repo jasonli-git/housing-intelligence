@@ -358,7 +358,8 @@ canonical documents, approved by the user on 2026-11-29, and the one place opera
 steps live: README links to it rather than repeating them.
 
 - Why something is built a certain way still goes to `ARCHITECTURE.md`.
-- Open work still goes to `TODO.md`; recurring chores stay in its Calendar.
+- Open work still goes to `TODO.md`; recurring chores stay in its Calendar, which is
+  written from `config/calendar.yml` by `hip chores`.
 
 Update it in the same change as anything it describes: a new alert, make target, hand
 download, deploy step or restore step. Its restore section claims only what has been

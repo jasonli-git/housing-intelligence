@@ -72,7 +72,9 @@ ARCHITECTURE.md. With no route, the last release stays, labelled historical.
 
 Some publishers refuse scripts or forbid automated fetching. Their files go into
 `data/manual/<source>/` by hand, keeping the publisher's file names, and the next refresh
-picks them up. The [TODO.md](TODO.md) Calendar lists when each is due.
+picks them up. The [TODO.md](TODO.md) Calendar lists when each is due; `hip chores --due`
+lists what is due this month. Add or change a chore in `config/calendar.yml`, then run
+`hip chores` to rewrite the table.
 
 **Zillow, monthly: eight files.** Its terms forbid automated fetching (ARCHITECTURE
 #272). When Zillow publishes (the third Thursday of each month; the Friday refresh
@@ -95,6 +97,30 @@ Regenerating AI readings is billed, so the refresh asks first:
 `hip refresh-mode ask|auto` sets it (one file in iCloud Drive's `HousingPipeline`
 folder, which an iPhone Shortcut can also write), and `hip regenerate-now` asks for one
 outside the schedule. A second `launchd` agent watches for that request.
+
+### Chore reminders
+
+`hip chores --notify` runs on Thursdays at 21:00 (`launchd`,
+`scripts/launchd/com.housing-intelligence.chores-reminder.plist`; what it sent in
+`logs/chores-reminded.json`, its output in `logs/chores-reminder.log`). It sends one Pushover
+message naming the chores in TODO's Calendar that are due: on the month's first run every
+chore due that month, after that only chores newly due (a dated one is named from five
+weeks before). Nothing new, no message. It reads only `config/calendar.yml`, so it runs
+whether or not the Friday refresh does. When a chore is done for good, delete its entry
+in `config/calendar.yml` and run `hip chores`; a recurring one stays.
+
+Install once:
+
+```bash
+cp scripts/launchd/com.housing-intelligence.chores-reminder.plist ~/Library/LaunchAgents/
+```
+
+```bash
+launchctl load ~/Library/LaunchAgents/com.housing-intelligence.chores-reminder.plist
+```
+
+If Pushover refuses the message, nothing is recorded as sent and the next Thursday sends
+it again.
 
 ### Publishing
 
@@ -344,7 +370,7 @@ and `~/.config/rclone/rclone.conf`.
 8. **Prove it works.** `make api` and open `http://localhost:8000/health`; then
    `make publish`, `make deploy` and `make check-live`. The first run builds Parquet and
    DuckDB again from the archive.
-9. **Scheduled jobs.** Copy both files in `scripts/launchd/` to `~/Library/LaunchAgents/`
+9. **Scheduled jobs.** Copy the three files in `scripts/launchd/` to `~/Library/LaunchAgents/`
    and `launchctl load` each (the comment at the top of each file has the commands).
    Run the weekly one by hand first: `uv run python scripts/scheduled_refresh.py`.
 10. **Commit hooks.** `make hooks`.
