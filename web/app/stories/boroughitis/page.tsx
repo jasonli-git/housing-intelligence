@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/stories/boroughitis",
 });
 
-const W = 880, L = 30, R = 20, DOT = 6, FROM = 1660, TO = 1960;
+const W = 880, L = 30, R = 20, DOT = 6, FROM = 1660, TO = 2020;
 /** Snyder's state history first; Wikidata's inception only for a town the book does not
  *  date, since Wikidata often records a settlement date instead (review of 2026-11-06). */
 const BOOK = "nj_incorporated_year", WIKI = "wikidata_incorporated_year", YEAR = "year";
@@ -33,6 +33,8 @@ export default async function BoroughitisPage() {
     .map((t) => ({ ...t, values: { ...t.values, [YEAR]: t.values[BOOK] ?? t.values[WIKI] } as Partial<Record<string, number>> }))
     .filter((t) => t.values[YEAR] !== undefined);
   const fromBook = towns.filter((t) => t.values[BOOK] !== undefined).length;
+  // The book ends in 1968; a later year is a change it could not record (Princeton, 2013).
+  const since = towns.filter((t) => t.values[BOOK] !== undefined && t.values[BOOK]! > 1968);
   const x = (y: number) => L + ((Math.max(FROM, Math.min(TO, y)) - FROM) / (TO - FROM)) * (W - L - R);
   // A beeswarm: each town stacked over its year, alternating above and below the axis.
   const stacks = new Map<number, number>();
@@ -55,7 +57,7 @@ export default async function BoroughitisPage() {
       title="Boroughitis"
       takeaway={<><b>One decade made {Math.round((decade(1890) / Math.max(1, boroughs)) * 100)}% of New Jersey&rsquo;s boroughs.</b> {decade(1890)} of the {boroughs} with a date became boroughs in the 1890s, and {busiestCount} towns in {busiestYear} alone.</>}
       lede={<>New Jersey has 564 municipalities, more for its size than almost any state, and many of them came in one burst. In the 1890s a law let any neighbourhood that wanted its own school district become a borough, and dozens did. Each dot is a town, at the year it became the kind of municipality it is today, coloured by that kind.</>}
-      note={<>Dates: John P. Snyder&rsquo;s <i>The Story of New Jersey&rsquo;s Civil Boundaries, 1606&ndash;1968</i> (New Jersey Geological Survey, 1969), for {fromBook} towns: the year each became a borough, township, city, town or village, a rename keeping the earlier year. For the {towns.length - fromBook} it does not date, mostly towns changed since 1968, Wikidata&rsquo;s inception (CC0), which can be a settlement date. {564 - towns.length} towns have no date and are not drawn; {boroughs} of the {towns.length} drawn are boroughs. Types are today&rsquo;s, from the Census Bureau&rsquo;s names, so a town that became a city later is drawn as a city. Years before {FROM} are gathered at the left edge.</>}
+      note={<>Dates: John P. Snyder&rsquo;s <i>The Story of New Jersey&rsquo;s Civil Boundaries, 1606&ndash;1968</i> (New Jersey Geological Survey, 1969), for {fromBook - since.length} towns: the year each became a borough, township, city, town or village, a rename keeping the earlier year, and read by hand where the scan is unreadable. {since.length > 0 && <>{since.length} took their present form after the book ends: {since.map((t) => `${t.name} (${t.values[BOOK]})`).join(", ")}. </>}{towns.length > fromBook && <>For the {towns.length - fromBook} it does not date, Wikidata&rsquo;s inception (CC0), which can be a settlement date. </>}{564 - towns.length} towns have no date and are not drawn; {boroughs} of the {towns.length} drawn are boroughs. Types are today&rsquo;s, from the Census Bureau&rsquo;s names, so a town that became a city later is drawn as a city. Years before {FROM} are gathered at the left edge.</>}
     >
       <figure className="story-figure" tabIndex={0}>
         <p className="ladder-key">{TYPES.map((t) => <span key={t.key}><i style={{ background: `var(--story-${t.slot.slice(1)})` }} />{t.label}</span>)}</p>

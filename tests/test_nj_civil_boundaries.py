@@ -68,6 +68,32 @@ def test_a_town_renamed_since_1968_takes_its_book_entry():
     assert rows[("Monmouth", "Tinton Falls borough")]["year"] == 1950
 
 
+def test_hand_read_years_fill_what_the_ocr_missed_but_never_override_a_read_year():
+    rows = by_name(resolve(parse_entries(TEXT)))
+    # Not in the fixture at all: added from the hand-read table.
+    assert rows[("Somerset", "Watchung borough")]["year"] == 1926
+    # Since the book's 1968 end.
+    assert rows[("Mercer", "Princeton")]["year"] == 2013
+    assert rows[("Essex", "Verona township")]["year"] == 1981
+    # A row the parser read keeps its own year.
+    assert rows[("Bergen", "River Edge borough")]["year"] == 1894
+
+
+def test_a_hand_read_year_dates_a_row_the_ocr_could_not():
+    entries = [
+        {
+            "county": "Sussex",
+            "name": "Franklin",
+            "type": "borough",
+            "defunct": False,
+            "year": None,
+            "event": "19{t3 Mar. 18 Formed from Hardyston twp.",
+        }
+    ]
+    (row,) = [r for r in resolve(entries) if r["name"] == "Franklin borough"]
+    assert row["year"] == 1913
+
+
 def test_the_adapter_lands_the_scan_as_a_pdf():
     (ref,) = NjCivilBoundariesAdapter().refs()
     assert NjCivilBoundariesAdapter.landing_format == "pdf"

@@ -107,19 +107,20 @@ export const REVIEWS: Record<string, StoryReview> = {
     ],
     issues: [
       "Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so \"+6% each time the glow halves\" carries land and quiet with it.",
-      "`eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed.",
+      "`eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.",
     ],
   },
   "boroughitis": {
     status: "live",
-    reviewed: "2026-11-06",
+    reviewed: "2026-12-06",
     sources: [
-      { id: "nj_civil_boundaries", use: "the year each town became its present kind of municipality", asOf: "Bulletin 67 (1969), fetched 2026-11-06", coverage: "536 of 564 towns; 244 of 252 boroughs" },
-      { id: "wikidata", use: "inception, for a town the book does not date", asOf: "queried 2026-10-23" },
+      { id: "nj_civil_boundaries", use: "the year each town became its present kind of municipality; 15 entries the scan's OCR garbled read by hand, and the four changes since the book's 1968 end", asOf: "Bulletin 67 (1969), fetched 2026-11-06; read by hand 2026-12-06", coverage: "556 of 564 towns; 250 of 252 boroughs" },
+      { id: "wikidata", use: "inception, for a town the book does not date; none since 2026-12-06", asOf: "queried 2026-10-23" },
     ],
     issues: [
-      "Towns the book does not date fall back to Wikidata, which can hold a settlement date: Princeton (consolidated 2013) is drawn at 1699 and Verona at 1701. Essex's towns that became townships after 1968 have no book entry under today's type.",
-      "The scan's OCR misreads some headings and years; a misread year is left to Wikidata, not guessed.",
+      "Fixed 2026-12-06: 20 towns had fallen back to Wikidata's settlement dates (Princeton 1699, Verona 1701). Fifteen are now read by hand from the scan, Carneys Point takes Upper Penns Neck's 1721, and four took their present form after 1968: Belleville, Verona and West Caldwell became townships in 1981, Princeton consolidated in 2013. The chart now runs to 2020.",
+      "Belleville's 1981 is from a secondary listing (The Green Papers) that dates its time as a town to 1910-1981; Verona's and West Caldwell's are stated outright. None is from the state's own records.",
+      "Eight towns still have no date and are not drawn.",
     ],
     ideas: [
       "Fixed 2026-11-06 (ARCHITECTURE #476): on Wikidata alone, 9 boroughs were drawn before 1850 (Runnemede 1625, Chatham 1709) and the headline read 48 of 181 boroughs (27%) in the 1890s; with Snyder first it is 76 of 250 (30%), and 34 towns in 1894.",

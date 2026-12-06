@@ -44,7 +44,7 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How data gets rewritten](../web/app/stories/how-data-gets-rewritten/page.tsx) | place pages | yes | not yet reviewed | — |
-| [Boroughitis](../web/app/stories/boroughitis/page.tsx) | editor's pick, Only in New Jersey | yes | live | 2026-11-06 |
+| [Boroughitis](../web/app/stories/boroughitis/page.tsx) | editor's pick, Only in New Jersey | yes | live | 2026-12-06 |
 | [The flood claims calendar](../web/app/stories/the-flood-claims-calendar/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How long homes sit](../web/app/stories/how-long-homes-sit/page.tsx) | place pages | yes | not yet reviewed | — |
 | [When the town was built](../web/app/stories/when-the-town-was-built/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
@@ -287,21 +287,22 @@ Reviewed 2026-11-06 · live
 **Issues**
 
 - Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so "+6% each time the glow halves" carries land and quiet with it.
-- `eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed.
+- `eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.
 
 ### Boroughitis
 
-Reviewed 2026-11-06 · live
+Reviewed 2026-12-06 · live
 
 | Source | Used for | As of | Coverage |
 |---|---|---|---|
-| `nj_civil_boundaries` | the year each town became its present kind of municipality | Bulletin 67 (1969), fetched 2026-11-06 | 536 of 564 towns; 244 of 252 boroughs |
-| `wikidata` | inception, for a town the book does not date | queried 2026-10-23 | — |
+| `nj_civil_boundaries` | the year each town became its present kind of municipality; 15 entries the scan's OCR garbled read by hand, and the four changes since the book's 1968 end | Bulletin 67 (1969), fetched 2026-11-06; read by hand 2026-12-06 | 556 of 564 towns; 250 of 252 boroughs |
+| `wikidata` | inception, for a town the book does not date; none since 2026-12-06 | queried 2026-10-23 | — |
 
 **Issues**
 
-- Towns the book does not date fall back to Wikidata, which can hold a settlement date: Princeton (consolidated 2013) is drawn at 1699 and Verona at 1701. Essex's towns that became townships after 1968 have no book entry under today's type.
-- The scan's OCR misreads some headings and years; a misread year is left to Wikidata, not guessed.
+- Fixed 2026-12-06: 20 towns had fallen back to Wikidata's settlement dates (Princeton 1699, Verona 1701). Fifteen are now read by hand from the scan, Carneys Point takes Upper Penns Neck's 1721, and four took their present form after 1968: Belleville, Verona and West Caldwell became townships in 1981, Princeton consolidated in 2013. The chart now runs to 2020.
+- Belleville's 1981 is from a secondary listing (The Green Papers) that dates its time as a town to 1910-1981; Verona's and West Caldwell's are stated outright. None is from the state's own records.
+- Eight towns still have no date and are not drawn.
 
 **Ideas** (not decided)
 
