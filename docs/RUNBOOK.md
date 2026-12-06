@@ -72,7 +72,9 @@ ARCHITECTURE.md. With no route, the last release stays, labelled historical.
 
 Some publishers refuse scripts or forbid automated fetching. Their files go into
 `data/manual/<source>/` by hand, keeping the publisher's file names, and the next refresh
-picks them up. The [TODO.md](TODO.md) Calendar lists when each is due.
+picks them up. The [TODO.md](TODO.md) Calendar lists when each is due; `hip chores --due`
+lists what is due this month. Add or change a chore in `config/calendar.yml`, then run
+`hip chores` to rewrite the table.
 
 **Zillow, monthly: eight files.** Its terms forbid automated fetching (ARCHITECTURE
 #272). When Zillow publishes (the third Thursday of each month; the Friday refresh

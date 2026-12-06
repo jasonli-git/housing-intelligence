@@ -1,0 +1,99 @@
+# Dated and recurring chores: TODO.md's Calendar table is written from this file by
+# `hip chores` (src/hip/chores.py); `hip chores --due` lists the ones due this month.
+#
+# when:   the words the table shows.
+# months: a recurring chore's months (1-12); `from` is the first year it applies.
+# date:   a one-off's date, YYYY-MM-DD, or YYYY-MM where only the month is known. A
+#         dated one is named from five weeks before; either stays named until removed.
+# Neither: no date is known yet ("Before it expires"), so nothing names it.
+
+
+- when: "Each January"
+  months: [1]
+  chore: "Re-read the publishers' release calendars (BLS's ends 2026-12-30, Zillow's 2026-12-17; FHFA, PEP and HUD's run to 2027); add the ACS edition's date when announced (#298)"
+  steps: "`config/sources.yml` `release_calendar`"
+
+- when: "Each autumn, from 2027"
+  months: [9]
+  from: 2027
+  chore: "NJDEP's newest service-line inventory submissions are not online: request them from NJDEP's Office of Record Access under OPRA (as 407131 was, answered in 7 business days), drop the workbook into `data/manual/njdep_lead_lines_opra/`, review its sheets and header, then add the request to `LeadLinesOpraAdapter` (#409)"
+  steps: "`config/sources.yml` `njdep_lead_lines_opra`"
+
+- when: "2027-01-01"
+  date: "2027-01-01"
+  chore: "Gemini 3.6–3.8 Flash's introductory price ends: $1.50 / $7.50 per million tokens (Flex half); update `config/evaluation.yml` the same day"
+  steps: "—"
+
+- when: "Each quarter"
+  months: [1, 4, 7, 10]
+  chore: "`make restore-check`: restore the newest warehouse backup into a scratch database and compare row counts (docs/RUNBOOK.md, Backups). Also after any change to the Postgres image"
+  steps: "—"
+
+- when: "Each quarter"
+  months: [1, 4, 7, 10]
+  chore: "Look at DCA's Construction Reporter, stopped at January 2026 while DCA overhauls it; discovery picks up the yearly summary (usually July) on its own, and a changed layout is refused (#300)"
+  steps: "`config/sources.yml` `nj_construction`"
+
+- when: "Each June and December"
+  months: [6, 12]
+  chore: "FCC's broadband files are downloaded by hand, so no refresh notices a new filing (#360, #372). Look for an as-of date or revision newer than the one held"
+  steps: "County and place summaries into `data/manual/fcc_bdc/`, then `hip acquire --source fcc_bdc --vintage <as-of>_<revision>`; the two New Jersey location files (served/unserved and fiber) from the National Broadband Map into `data/manual/fcc_bdc_locations/` through a browser, since scripts get a 403"
+
+- when: "Each April and October"
+  months: [4, 10]
+  chore: "EOG's annual night-lights composite (`eog_vnl`, *Where you can see the stars*) sits behind a sign-in, so no refresh notices a new year; it holds 2024. Sign in and look under annual v2.2 for a newer year"
+  steps: "Put the `VNL_*average_masked*.tif` into `data/manual/eog_vnl/`, `hip acquire --source eog_vnl --vintage <year>`, then re-check the story in `web/lib/storyRegister.ts`"
+
+- when: "Each January"
+  months: [1]
+  chore: "DOE's LEAD energy burden (`doe_lead`) is pinned to its 2022 data, and a newer edition would be a new OpenEI submission at a new address (#360). Look for one"
+  steps: "If there is one, review its county file against `EnergyBurdenAdapter` before moving the URL"
+
+- when: "Each October"
+  months: [10]
+  chore: "Review the 22 place photos (#368): each Commons page still exists under the same licence, and each scene is still current"
+  steps: "`web/lib/photos.json`; a changed file already stops `make publish`"
+
+- when: "About December 2026"
+  date: "2026-12"
+  chore: "SAIPE's 2025 income estimates extend the long-run comparison past 2024 (#348). Then recheck Hudson's, withheld while FHFA's index over SAIPE income (+16.3%, 2019–2024) and Zillow's value over ACS income (−2.3%) disagree; kept withheld by the owner 2026-10-21"
+  steps: "automatic on refresh; Hudson by hand"
+
+- when: "With each CHAS release (about a year after 2025-12-23)"
+  date: "2026-12"
+  chore: "Download the county and town ZIPs and the dictionary; review Table 8; add to `CHAS_BULK_REVIEWED` (#353)"
+  steps: "`config/sources.yml` `hud_chas_bulk`"
+
+- when: "Spring 2027"
+  date: "2027-04"
+  chore: "LIHTC 2025: download by hand to `data/manual/hud_lihtc/LIHTCPUB_2025.xlsx`, then `hip acquire --source hud_lihtc --vintage 2025` (#307)"
+  steps: "`docs/handoffs/affordable-housing-assistance.md`"
+
+- when: "About June 2027"
+  date: "2027-06"
+  chore: "Request the four utilities' 2026 reliability reports from BPU's Records Custodian; review each table into `REPORTS` (#347)"
+  steps: "`config/sources.yml` `nj_bpu_reports`"
+
+- when: "Late summer each year"
+  months: [8]
+  chore: "Add NCES's next district directory to `CCD_LEA`; `DISTRICT_SUCCESSORS` is rechecked on read, and its rows can go once NJOGIS redraws the Henry Hudson merger (#356)"
+  steps: "`hip.sources.community`"
+
+- when: "About February 2027"
+  date: "2027-02"
+  chore: "NJOGIS's next MOD-IV tax year (2025): after the refresh fetches it, check `data/raw/nj_modiv/history.json` lists it beside 2024, so both years are kept (#426)"
+  steps: "`hip acquire --source nj_modiv`"
+
+- when: "2027-10-01"
+  date: "2027-10-01"
+  chore: "Re-read the cost rules in `web/lib/costRules.ts` (HUD's FHA premiums, NJ's transfer fees, the CFPB's closing range, Freddie Mac's mortgage-insurance range), or sooner on a HUD mortgagee letter on premiums"
+  steps: "`web/lib/costRules.ts`"
+
+- when: "2027-03-04"
+  date: "2027-03-04"
+  chore: "`CLOUDFLARE_ANALYTICS_TOKEN` expires: roll it in Cloudflare (*My Profile → API Tokens*) with the same permissions, Analytics: Read and Zone: Read on the zone (#557), and replace it in `.env`"
+  steps: "docs/RUNBOOK.md, Traffic"
+
+- when: "Before it expires"
+  chore: "Renew the restricted OpenAI key (List models: Read; Chat completions: Request) and replace `OPENAI_API_KEY` in `.env`; $5 prepaid, auto-recharge off (#351)"
+  steps: "OpenAI console"

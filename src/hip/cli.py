@@ -1678,6 +1678,40 @@ def notice_command(
     typer.echo(f"NOTICE written: {listed} sources")
 
 
+@app.command("chores")
+def chores_command(
+    check: bool = typer.Option(
+        False, "--check", help="Fail if TODO.md's Calendar is out of date."
+    ),
+    due: bool = typer.Option(False, "--due", help="List the chores due today."),
+) -> None:
+    """Write TODO.md's Calendar table from config/calendar.yml, or list what is due."""
+    from datetime import date
+
+    from hip.chores import due as due_on
+    from hip.chores import load, todo_is_current, write_todo
+
+    chores = load()
+    if due:
+        found = due_on(chores, date.today())
+        for chore in found:
+            typer.echo(f"- {chore.when}: {chore.chore}")
+        if not found:
+            typer.echo("No chores due.")
+        return
+    if check:
+        if not todo_is_current(chores):
+            typer.secho(
+                "TODO.md's Calendar differs from config/calendar.yml: run `hip chores`",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(code=1)
+        typer.echo("TODO.md's Calendar is current")
+        return
+    changed = write_todo(chores)
+    typer.echo("TODO.md's Calendar written" if changed else "TODO.md's Calendar current")
+
+
 @app.command("readme")
 def readme_command(
     check: bool = typer.Option(False, "--check", help="Fail if README is out of date."),
