@@ -75,6 +75,84 @@ RENAMED_SINCE: dict[tuple[str, str], str] = {
     ("Mercer", "Robbinsville township"): "Washington township",
     # Not renamed, but spelled with a hyphen in the book.
     ("Somerset", "Peapack and Gladstone borough"): "Peapack-Gladstone borough",
+    ("Salem", "Carneys Point township"): "Upper Penns Neck township",
+}
+
+# Entries the scan's OCR garbled past matching ("Winslow town.thip", "Watcbung", a year
+# read as "i885"), each read by hand from the same pages of the book on 2026-12-06. The
+# year follows the parser's rule: the first dated event, or the earlier town's year where
+# the entry replaces one of the same type (Lopatcong replaced Phillipsburg township).
+READ_BY_HAND: dict[tuple[str, str], tuple[int, str]] = {
+    ("Burlington", "Bordentown township"): (
+        1852,
+        "1852 Mar. 8 Formed from Chesterfield and Mansfield twps.",
+    ),
+    ("Burlington", "Edgewater Park township"): (
+        1924,
+        "1924 Feb. 26 Formed from Beverly twp.",
+    ),
+    ("Camden", "Merchantville borough"): (
+        1874,
+        "1874 Mar. 3 Formed from Stockton and Delaware twps.",
+    ),
+    ("Camden", "Winslow township"): (1845, "1845 Mar. 8 Formed from Gloucester twp."),
+    ("Cumberland", "Lawrence township"): (
+        1885,
+        "1885 Feb. 17 Formed from Fairfield twp.",
+    ),
+    ("Gloucester", "West Deptford township"): (
+        1871,
+        "1871 Mar. 1 Formed from Deptford twp.",
+    ),
+    ("Hunterdon", "Bloomsbury borough"): (
+        1905,
+        "1905 Mar. 30 Formed from Bethlehem twp.",
+    ),
+    ("Mercer", "West Windsor township"): (
+        1797,
+        "1797 Feb. 9 Formed from Windsor twp. in Middlesex Co.",
+    ),
+    ("Somerset", "South Bound Brook borough"): (
+        1907,
+        "1907 Apr. 11 Replaced South Bound Brook town.",
+    ),
+    ("Somerset", "Watchung borough"): (
+        1926,
+        "1926 Mar. 23 Formed from North Plainfield twp.",
+    ),
+    ("Sussex", "Franklin borough"): (1913, "1913 Mar. 18 Formed from Hardyston twp."),
+    ("Union", "Winfield township"): (
+        1941,
+        "1941 Aug. 6 Formed from Linden city and Clark twp.",
+    ),
+    ("Warren", "Allamuchy township"): (1873, "1873 Apr. 4 Formed from Independence twp."),
+    ("Warren", "Frelinghuysen township"): (1848, "1848 Mar. 7 Formed from Hardwick twp."),
+    ("Warren", "Lopatcong township"): (
+        1851,
+        "1863 Mar. 18 Replaced Phillipsburg twp. (formed 1851 Mar. 7)",
+    ),
+}
+
+# Towns that took their present form after the book's 1968 end, so it cannot date them.
+# Essex County's three became townships in 1981, when federal revenue sharing began
+# paying townships directly; Princeton is the borough and township consolidated in 2013.
+SINCE_THE_BOOK: dict[tuple[str, str], tuple[int, str]] = {
+    ("Essex", "Belleville township"): (
+        1981,
+        "1981 Became a township (was a town from 1910)",
+    ),
+    ("Essex", "Verona township"): (
+        1981,
+        "1981 Became a township (was a borough from 1907)",
+    ),
+    ("Essex", "West Caldwell township"): (
+        1981,
+        "1981 Became a township (was a borough from 1904)",
+    ),
+    ("Mercer", "Princeton"): (
+        2013,
+        "2013 Jan. 1 Princeton borough and Princeton township consolidated",
+    ),
 }
 
 TYPES = {
@@ -188,6 +266,25 @@ def resolve(entries: list[dict[str, object]]) -> list[dict[str, object]]:
         if found is not None:
             event = f"(as {then}) {found['event']}"
             rows.append({**found, "name": today, "event": event})
+    # Hand-read entries fill only what the OCR missed or could not date; a later,
+    # cleaner scan wins wherever it reads a year.
+    current = {(r["county"], _norm(str(r["name"]))): r for r in rows if not r["defunct"]}
+    for added in (READ_BY_HAND, SINCE_THE_BOOK):
+        for (county, name), (year, event) in added.items():
+            found = current.get((county, _norm(name)))
+            if found is None:
+                rows.append(
+                    {
+                        "county_fips": "34" + COUNTY_FIPS[county],
+                        "county": county,
+                        "name": name,
+                        "defunct": False,
+                        "year": year,
+                        "event": event,
+                    }
+                )
+            elif found["year"] is None:
+                found.update(year=year, event=event)
     return rows
 
 
