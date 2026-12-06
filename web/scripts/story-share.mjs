@@ -22,6 +22,8 @@ const CREDITS = [
   // Snyder's Story of New Jersey's Civil Boundaries (NJGS Bulletin 67; ARCHITECTURE #476).
   [/New Jersey Geological Survey/, 'NJ Geological Survey'],
   [/Wikidata/, 'Wikidata'],
+  // VIIRS night lights, CC BY 4.0, which asks for its credit wherever the data appears.
+  [/Earth Observation Group/, 'Earth Observation Group'],
   [/FEMA/, 'FEMA'],
   [/NJDEP|Department of Environmental Protection/, 'NJDEP'],
   [/\bFCC\b/, 'FCC'],
@@ -55,6 +57,9 @@ export async function readStory(page) {
 // card's box left its text unreadable. Only the story's first chart is taken: in a
 // two-column story, its first column.
 const CAPTURE = { width: 700, height: 1000, scale: 2 };
+// A two-column block marked `data-share-side` (a map and its list) is the exception: it is
+// captured wide enough for its columns to sit side by side, as they do on a desktop.
+const SIDE = { width: 1040 };
 // Cards are plain white: the page's paper tint and header glow are left behind, so the
 // chart sits on the same white as the card around it.
 export const PLAIN = ':root{--plate-paper:#fff!important;--surface-1:#fff!important}html,body{background:#fff!important}body::before{display:none!important}';
@@ -84,7 +89,9 @@ async function captureChart(browser, url) {
     const narrow = await context.newPage();
     await narrow.goto(url, { waitUntil: 'networkidle', timeout: 90_000 });
     await narrow.evaluate(() => document.fonts.ready);
-    await narrow.addStyleTag({ content: `*,*::before,*::after{animation:none!important;transition:none!important} nextjs-portal{display:none!important} .shortcut-bar{display:none!important} ${PLAIN} [data-share-whole] .story-h{margin-top:20px!important} [data-share-whole] figure{margin-bottom:0!important} [data-share-plain]:not(#_){background:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important} [data-share-plain]:not(#_)::before,[data-share-plain]:not(#_)::after{display:none!important}` });
+    if (await narrow.locator('[data-story-shot] [data-share-chart][data-share-side]').count()) await narrow.setViewportSize({ width: SIDE.width, height: CAPTURE.height });
+    // Links in a picture do nothing, so they are drawn as plain text.
+    await narrow.addStyleTag({ content: `*,*::before,*::after{animation:none!important;transition:none!important} nextjs-portal{display:none!important} .shortcut-bar{display:none!important} ${PLAIN} [data-share-target] a{color:inherit!important;text-decoration:none!important} [data-share-whole] .story-h{margin-top:20px!important} [data-share-whole] figure{margin-bottom:0!important} [data-share-plain]:not(#_){background:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important} [data-share-plain]:not(#_)::before,[data-share-plain]:not(#_)::after{display:none!important}` });
     // A chart the story marks with `data-share-chart`, leaving its controls behind; otherwise
     // the first block of the story tall enough to be a chart, in page order.
     const found = await narrow.evaluate(() => {
