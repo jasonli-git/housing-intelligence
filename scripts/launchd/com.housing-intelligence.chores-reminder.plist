@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Thursday evening reminder of the chores in docs/TODO.md's Calendar that are due
+  (`hip chores --notify`, ARCHITECTURE #563). It reads config/calendar.yml and sends
+  one Pushover message: on the month's first run every chore due that month, after that
+  only chores newly due. It touches nothing else, so it runs whether or not the Friday
+  refresh does. No caffeinate: a Mac asleep at 21:00 runs it on waking, a late
+  reminder is harmless.
+
+  Install:
+    cp scripts/launchd/com.housing-intelligence.chores-reminder.plist \
+       ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.housing-intelligence.chores-reminder.plist
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.housing-intelligence.chores-reminder.plist
+    rm ~/Library/LaunchAgents/com.housing-intelligence.chores-reminder.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.housing-intelligence.chores-reminder</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/uv</string>
+        <string>run</string>
+        <string>hip</string>
+        <string>chores</string>
+        <string>--notify</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/jasonli/Developer/PROJECTS/housing-intelligence</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <!-- Thursdays at 21:00 (Weekday 4 in launchd's Sun=0 convention), the evening
+         before the Friday refresh. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>4</integer>
+        <key>Hour</key>
+        <integer>21</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/jasonli/Developer/PROJECTS/housing-intelligence/logs/chores-reminder.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/jasonli/Developer/PROJECTS/housing-intelligence/logs/chores-reminder.log</string>
+</dict>
+</plist>

@@ -31,6 +31,8 @@ CALENDAR = ROOT / "config" / "calendar.yml"
 TODO = ROOT / "docs" / "TODO.md"
 BLOCK = re.compile(r"(<!-- chores -->\n)(?P<table>.*?)(<!-- /chores -->)", re.S)
 LEAD = timedelta(weeks=5)
+# What the Thursday reminder last named; under logs/, which git ignores.
+SENT = ROOT / "logs" / "chores-reminded.json"
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,7 @@ class Chore:
     when: str
     chore: str
     steps: str
+    name: str = ""
     months: tuple[int, ...] = ()
     start: int | None = None
     on: date | None = None
@@ -67,9 +70,19 @@ def load(path: Path = CALENDAR) -> list[Chore]:
     entries = yaml.safe_load(path.read_text()) or []
     chores = []
     for n, entry in enumerate(entries, 1):
-        unknown = set(entry) - {"when", "months", "from", "date", "chore", "steps"}
+        unknown = set(entry) - {
+            "when",
+            "name",
+            "months",
+            "from",
+            "date",
+            "chore",
+            "steps",
+        }
         if unknown:
             raise ValueError(f"{path.name} entry {n}: unknown fields {sorted(unknown)}")
+        if not entry.get("name"):
+            raise ValueError(f"{path.name} entry {n}: every chore needs a short name")
         months = tuple(entry.get("months") or ())
         if months and "date" in entry:
             raise ValueError(f"{path.name} entry {n}: give months or a date, not both")
@@ -81,6 +94,7 @@ def load(path: Path = CALENDAR) -> list[Chore]:
                 when=str(entry["when"]),
                 chore=str(entry["chore"]),
                 steps=str(entry["steps"]),
+                name=str(entry["name"]),
                 months=months,
                 start=entry.get("from"),
                 on=on,
@@ -114,3 +128,34 @@ def todo_is_current(chores: list[Chore], todo: Path = TODO) -> bool:
 
 def due(chores: list[Chore], today: date) -> list[Chore]:
     return [c for c in chores if c.due(today)]
+
+
+def reminder(
+    chores: list[Chore], today: date, sent: dict[str, object]
+) -> tuple[tuple[str, str] | None, dict[str, object]]:
+    """The Thursday evening notification, and what to remember having sent.
+
+    `sent` is the record of the last run: the month and the chores already named in
+    it. A new month starts empty, so its first run names everything due that month;
+    later runs name only chores that became due since (a dated one entering its five
+    weeks). Returns (title, message), or None when there is nothing new.
+    """
+    month = f"{today:%Y-%m}"
+    named = sent.get("chores")
+    already: set[str] = set()
+    if sent.get("month") == month and isinstance(named, list):
+        already = {str(c) for c in named}
+    found = due(chores, today)
+    fresh = [c for c in found if c.chore not in already]
+    record: dict[str, object] = {
+        "month": month,
+        "chores": sorted(already | {c.chore for c in found}),
+    }
+    if not fresh:
+        return None, record
+    lines = "\n".join(f"• {c.name}" for c in fresh)
+    if already:
+        title = "Newly due chore" if len(fresh) == 1 else "Newly due chores"
+    else:
+        title = f"Chores due in {today:%B} ({len(fresh)})"
+    return (title, f"{lines}\nSteps: docs/TODO.md, Calendar."), record

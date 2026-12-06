@@ -98,6 +98,30 @@ Regenerating AI readings is billed, so the refresh asks first:
 folder, which an iPhone Shortcut can also write), and `hip regenerate-now` asks for one
 outside the schedule. A second `launchd` agent watches for that request.
 
+### Chore reminders
+
+`hip chores --notify` runs on Thursdays at 21:00 (`launchd`,
+`scripts/launchd/com.housing-intelligence.chores-reminder.plist`; what it sent in
+`logs/chores-reminded.json`, its output in `logs/chores-reminder.log`). It sends one Pushover
+message naming the chores in TODO's Calendar that are due: on the month's first run every
+chore due that month, after that only chores newly due (a dated one is named from five
+weeks before). Nothing new, no message. It reads only `config/calendar.yml`, so it runs
+whether or not the Friday refresh does. When a chore is done for good, delete its entry
+in `config/calendar.yml` and run `hip chores`; a recurring one stays.
+
+Install once:
+
+```bash
+cp scripts/launchd/com.housing-intelligence.chores-reminder.plist ~/Library/LaunchAgents/
+```
+
+```bash
+launchctl load ~/Library/LaunchAgents/com.housing-intelligence.chores-reminder.plist
+```
+
+If Pushover refuses the message, nothing is recorded as sent and the next Thursday sends
+it again.
+
 ### Publishing
 
 Production is files, not a running service: `make publish` builds them and `make deploy`
@@ -346,7 +370,7 @@ and `~/.config/rclone/rclone.conf`.
 8. **Prove it works.** `make api` and open `http://localhost:8000/health`; then
    `make publish`, `make deploy` and `make check-live`. The first run builds Parquet and
    DuckDB again from the archive.
-9. **Scheduled jobs.** Copy both files in `scripts/launchd/` to `~/Library/LaunchAgents/`
+9. **Scheduled jobs.** Copy the three files in `scripts/launchd/` to `~/Library/LaunchAgents/`
    and `launchctl load` each (the comment at the top of each file has the commands).
    Run the weekly one by hand first: `uv run python scripts/scheduled_refresh.py`.
 10. **Commit hooks.** `make hooks`.

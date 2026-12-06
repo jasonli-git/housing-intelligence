@@ -1684,14 +1684,34 @@ def chores_command(
         False, "--check", help="Fail if TODO.md's Calendar is out of date."
     ),
     due: bool = typer.Option(False, "--due", help="List the chores due today."),
+    notify: bool = typer.Option(
+        False, "--notify", help="Send the Thursday reminder of chores newly due."
+    ),
 ) -> None:
     """Write TODO.md's Calendar table from config/calendar.yml, or list what is due."""
+    import json
     from datetime import date
 
+    from hip.chores import SENT, load, reminder, todo_is_current, write_todo
     from hip.chores import due as due_on
-    from hip.chores import load, todo_is_current, write_todo
 
     chores = load()
+    if notify:
+        from hip.notify import send
+
+        sent = json.loads(SENT.read_text()) if SENT.exists() else {}
+        message, record = reminder(chores, date.today(), sent)
+        if message is None:
+            typer.echo("No chores newly due.")
+        else:
+            typer.echo(f"{message[0]}\n{message[1]}")
+            if not send(*message):
+                # Not recorded as sent, so next Thursday tries again.
+                typer.secho("Pushover did not take it; see the log.", fg="red")
+                raise typer.Exit(code=1)
+        SENT.parent.mkdir(exist_ok=True)
+        SENT.write_text(json.dumps(record, indent=2) + "\n")
+        return
     if due:
         found = due_on(chores, date.today())
         for chore in found:
