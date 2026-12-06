@@ -287,7 +287,7 @@ Reviewed 2026-11-06 · live
 **Issues**
 
 - Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so "+6% each time the glow halves" carries land and quiet with it.
-- `eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed.
+- `eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.
 
 ### Boroughitis
 
