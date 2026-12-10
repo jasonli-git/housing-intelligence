@@ -40,7 +40,8 @@ export default async function SeeTheStarsPage() {
     >
       {!points.length ? <p className="story-note">This story is waiting for the night-lights file, which is downloaded by hand.</p> : (
         <>
-          <div className="story-two">
+          {/* The share image takes the map and its list together, side by side (2026-12-06). */}
+          <div className="story-two" data-share-chart data-share-whole data-share-side>
             <figure className="story-figure" tabIndex={0}>
               <p className="ladder-key">{BANDS.map((b) => <span key={b.label}><i style={{ background: "var(--story-4)", opacity: b.o }} />{b.label}</span>)}</p>
               <svg className="map" viewBox={`0 0 ${MAP_W} ${map.projector.height}`} role="img" aria-label="Map of New Jersey's towns shaded by the night-time brightness over their homes; the darkest are listed beside it.">
