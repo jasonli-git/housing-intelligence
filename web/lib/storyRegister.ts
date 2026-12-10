@@ -106,7 +106,7 @@ export const REVIEWS: Record<string, StoryReview> = {
       { id: "zillow_zhvi", use: "typical home value, each town against its county", asOf: "through September 2026" },
     ],
     issues: [
-      "Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so \"+6% each time the glow halves\" carries land and quiet with it.",
+      "Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so \"+5% each time the glow halves\" carries land and quiet with it. (+6% when reviewed on 2026-11-06; +5% on the live page by 2026-12-06, as Zillow's prices moved.)",
       "`eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.",
     ],
   },
