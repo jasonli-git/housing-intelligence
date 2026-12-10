@@ -11,6 +11,7 @@ import functools
 import hashlib
 import inspect
 import json
+import sys
 import tempfile
 import zipfile
 from collections.abc import Callable, Iterator
@@ -62,6 +63,10 @@ def _adapter_code(source_id: str) -> str:
     unchanged, so every run skipped it and Pennsylvania's utilities never landed, here
     or on any machine after the merge. The adapter's own classes (not `SourceAdapter`,
     whose fetching shapes no row) are hashed, so any edit to them lands once more.
+
+    Their whole modules, not the classes alone: on 2026-12-10 a fix to the dates in
+    `nj_civil_boundaries`' module-level tables changed no class, so `hip land` kept the
+    old Parquet and the warehouse kept the old dates until it was re-landed by hand.
     """
     from hip.sources.registry import SOURCE_CLASSES
 
@@ -69,10 +74,13 @@ def _adapter_code(source_id: str) -> str:
     if cls is None:
         return ""
     code = hashlib.sha256()
-    for klass in cls.__mro__:
-        if klass is SourceAdapter or not klass.__module__.startswith("hip.sources"):
-            continue
-        code.update(inspect.getsource(klass).encode())
+    modules = dict.fromkeys(
+        klass.__module__
+        for klass in cls.__mro__
+        if klass is not SourceAdapter and klass.__module__.startswith("hip.sources")
+    )
+    for name in modules:
+        code.update(inspect.getsource(sys.modules[name]).encode())
     return code.hexdigest()[:16]
 
 

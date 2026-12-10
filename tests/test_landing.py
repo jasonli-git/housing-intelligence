@@ -139,6 +139,32 @@ def test_a_change_to_the_adapter_lands_its_files_again(
     assert needs_landing(release, out, overwrite=False) is True
 
 
+def test_the_code_stamp_covers_an_adapters_module_tables(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2026-12-10: fixed dates in `nj_civil_boundaries`' module-level tables changed no
+    class, so the stamp held and the old Parquet stayed. The stamp reads the module."""
+    import importlib
+    import inspect
+
+    from hip.landing import tabular
+
+    module = importlib.import_module("hip.sources.nj_civil_boundaries")
+    real = inspect.getsource
+    tabular._adapter_code.cache_clear()
+    before = tabular._adapter_code("nj_civil_boundaries")
+    monkeypatch.setattr(
+        tabular.inspect,
+        "getsource",
+        lambda obj: real(obj) + ("\nREAD_BY_HAND = {}" if obj is module else ""),
+    )
+    tabular._adapter_code.cache_clear()
+    try:
+        assert tabular._adapter_code("nj_civil_boundaries") != before
+    finally:
+        tabular._adapter_code.cache_clear()
+
+
 def test_a_byte_order_mark_is_not_part_of_the_first_column(tmp_path: Path) -> None:
     """IRS SOI's 2023-24 files open with a UTF-8 byte-order mark (2026-11-20)."""
     body = "\ufeffy1_statefips,y1_countyfips,n1\n34,001,12\n"

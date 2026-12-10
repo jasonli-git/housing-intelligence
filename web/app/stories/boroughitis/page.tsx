@@ -22,10 +22,12 @@ const TYPES = [
   { key: "township", label: "Township", slot: "s1" },
   { key: "city", label: "City", slot: "s3" },
   { key: "town", label: "Town or village", slot: "s4" },
+  // A name with no type word: Princeton, the borough and township merged in 2013.
+  { key: "other", label: "Other", slot: "s7" },
 ] as const;
 const kind = (name: string) => {
   const last = name.split(" ").at(-1) ?? "";
-  return TYPES.find((t) => t.key === last)?.key ?? (last === "village" ? "town" : null);
+  return TYPES.find((t) => t.key === last)?.key ?? (last === "village" ? "town" : "other");
 };
 
 export default async function BoroughitisPage() {
@@ -52,22 +54,24 @@ export default async function BoroughitisPage() {
   for (const d of dots) peak.set(d.y, (peak.get(d.y) ?? 0) + 1);
   const [busiestYear, busiestCount] = [...peak].sort((a, b) => b[1] - a[1])[0] ?? [1894, 0];
   const boroughs = towns.filter((t) => kind(t.name) === "borough").length;
+  const others = towns.filter((t) => kind(t.name) === "other");
+  const shown = TYPES.filter((t) => dots.some((d) => d.k === t.key));
   return (
     <StoryShell
       title="Boroughitis"
       takeaway={<><b>One decade made {Math.round((decade(1890) / Math.max(1, boroughs)) * 100)}% of New Jersey&rsquo;s boroughs.</b> {decade(1890)} of the {boroughs} with a date became boroughs in the 1890s, and {busiestCount} towns in {busiestYear} alone.</>}
       lede={<>New Jersey has 564 municipalities, more for its size than almost any state, and many of them came in one burst. In the 1890s a law let any neighbourhood that wanted its own school district become a borough, and dozens did. Each dot is a town, at the year it became the kind of municipality it is today, coloured by that kind.</>}
-      note={<>Dates: John P. Snyder&rsquo;s <i>The Story of New Jersey&rsquo;s Civil Boundaries, 1606&ndash;1968</i> (New Jersey Geological Survey, 1969), for {fromBook - since.length} towns: the year each became a borough, township, city, town or village, a rename keeping the earlier year, and read by hand where the scan is unreadable. {since.length > 0 && <>{since.length} took their present form after the book ends: {since.map((t) => `${t.name} (${t.values[BOOK]})`).join(", ")}. </>}{towns.length > fromBook && <>For the {towns.length - fromBook} it does not date, Wikidata&rsquo;s inception (CC0), which can be a settlement date. </>}{564 - towns.length} towns have no date and are not drawn; {boroughs} of the {towns.length} drawn are boroughs. Types are today&rsquo;s, from the Census Bureau&rsquo;s names, so a town that became a city later is drawn as a city. Years before {FROM} are gathered at the left edge.</>}
+      note={<>Dates: John P. Snyder&rsquo;s <i>The Story of New Jersey&rsquo;s Civil Boundaries, 1606&ndash;1968</i> (New Jersey Geological Survey, 1969), for {fromBook - since.length} towns: the year each became a borough, township, city, town or village, a rename keeping the earlier year, and read by hand where the scan is unreadable. {since.length > 0 && <>{since.length} took their present form after the book ends: {since.map((t) => `${t.name} (${t.values[BOOK]})`).join(", ")}. </>}{towns.length > fromBook && <>For the {towns.length - fromBook} it does not date, Wikidata&rsquo;s inception (CC0), which can be a settlement date. </>}{564 - towns.length} towns have no date and are not drawn; {boroughs} of the {towns.length} drawn are boroughs. Types are today&rsquo;s, from the Census Bureau&rsquo;s names, so a town that became a city later is drawn as a city{others.length > 0 && <>; {others.map((t) => t.name).join(", ")}, whose name carries no type, is drawn as other</>}. Years before {FROM} are gathered at the left edge.</>}
     >
       <figure className="story-figure" tabIndex={0}>
-        <p className="ladder-key">{TYPES.map((t) => <span key={t.key}><i style={{ background: `var(--story-${t.slot.slice(1)})` }} />{t.label}</span>)}</p>
+        <p className="ladder-key">{shown.map((t) => <span key={t.key}><i style={{ background: `var(--story-${t.slot.slice(1)})` }} />{t.label}</span>)}</p>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Beeswarm of ${towns.length} New Jersey towns by the year each became its present kind of municipality, coloured by type, with a dense cluster of boroughs in the 1890s.`}>
           <g className="grid" aria-hidden="true">
             {Array.from({ length: (TO - FROM) / 50 + 1 }, (_, i) => FROM + i * 50).map((y) => <g key={y}><line x1={x(y)} x2={x(y)} y1={12} y2={H - 24} /><text x={x(y)} y={H - 8} textAnchor="middle">{y}</text></g>)}
           </g>
           <rect x={x(1890)} y={12} width={x(1900) - x(1890)} height={H - 36} className="muted" fillOpacity={0.4} aria-hidden="true" />
           {dots.map((d) => (
-            <circle key={d.t.id} cx={d.cx} cy={MID - d.level * DOT} r={DOT / 2 - 0.4} className={d.k ? TYPES.find((t) => t.key === d.k)!.slot : "muted"}>
+            <circle key={d.t.id} cx={d.cx} cy={MID - d.level * DOT} r={DOT / 2 - 0.4} className={TYPES.find((t) => t.key === d.k)!.slot}>
               <title>{`${d.t.name}, ${d.t.countyName}: ${d.y}`}</title>
             </circle>
           ))}

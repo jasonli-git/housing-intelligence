@@ -80,6 +80,7 @@
 .story-figure .s2 { fill: var(--story-2); }
 .story-figure .s3 { fill: var(--story-3); }
 .story-figure .s4 { fill: var(--story-4); }
+.story-figure .s7 { fill: var(--story-7); }
 .story-figure .muted { fill: var(--plate-rule, var(--border)); }
 .story-figure .county { fill: var(--surface-2); stroke: var(--plate-strong-rule, var(--border)); stroke-width: .8; }
 .story-figure .town { stroke: var(--surface-1); stroke-width: .4; }
