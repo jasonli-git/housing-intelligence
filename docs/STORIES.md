@@ -71,7 +71,7 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-11-27 | [When the town was built](../web/app/stories/when-the-town-was-built/page.tsx) | posted |
 | 2026-11-30 | [Where New Jersey lives](../web/app/stories/where-new-jersey-lives/page.tsx) | scheduled |
 | 2026-12-04 | [The pizza–bagel line](../web/app/stories/the-pizza-bagel-line/page.tsx) | scheduled |
-| 2026-12-07 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | planned |
+| 2026-12-07 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | posted |
 | 2026-12-11 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | planned |
 | 2026-12-14 | [What goes with pricier towns](../web/app/stories/pricier-towns/page.tsx) | planned |
 | 2026-12-18 | [Diner capital](../web/app/stories/diner-capital/page.tsx) | planned |
@@ -286,7 +286,7 @@ Reviewed 2026-11-06 · live
 
 **Issues**
 
-- Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so "+6% each time the glow halves" carries land and quiet with it.
+- Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so "+5% each time the glow halves" carries land and quiet with it. (+6% when reviewed on 2026-11-06; +5% on the live page by 2026-12-06, as Zillow's prices moved.)
 - `eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.
 
 ### Boroughitis

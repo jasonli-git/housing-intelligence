@@ -106,7 +106,7 @@ export const REVIEWS: Record<string, StoryReview> = {
       { id: "zillow_zhvi", use: "typical home value, each town against its county", asOf: "through September 2026" },
     ],
     issues: [
-      "Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so \"+6% each time the glow halves\" carries land and quiet with it.",
+      "Radiance seen from orbit stands in for sky darkness, as the note says; the darkest towns are also the most rural, with bigger lots, so \"+5% each time the glow halves\" carries land and quiet with it. (+6% when reviewed on 2026-11-06; +5% on the live page by 2026-12-06, as Zillow's prices moved.)",
       "`eog_vnl` is not tracked for new releases (freshness status not_tracked); the 2025 composite will not be noticed. A TODO calendar row (each April and October, from 2026-12-06) is the check.",
     ],
   },
@@ -307,7 +307,7 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-11-27", slug: "when-the-town-was-built", state: "posted" },
   { date: "2026-11-30", slug: "where-new-jersey-lives", state: "scheduled" },
   { date: "2026-12-04", slug: "the-pizza-bagel-line", state: "scheduled" },
-  { date: "2026-12-07", slug: "where-you-can-see-the-stars", state: "planned" },
+  { date: "2026-12-07", slug: "where-you-can-see-the-stars", state: "posted" },
   { date: "2026-12-11", slug: "boroughitis", state: "planned" },
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
   { date: "2026-12-18", slug: "diner-capital", state: "planned" },
