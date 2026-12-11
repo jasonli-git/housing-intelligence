@@ -535,7 +535,9 @@ models:
       - name: value
         tests:
           - not_null
-          - accepted_range: {name: stg_story_civil_boundaries_in_range, min_value: 1600, max_value: 1968}
+          # Not 1968, where the book ends: towns that took their present form since
+          # (Princeton, 2013) are added by hand, and failed the check on 2026-12-11.
+          - accepted_range: {name: stg_story_civil_boundaries_in_range, min_value: 1600, max_value: "{{ modules.datetime.date.today().year }}"}
   - name: stg_story_heat
     description: Days a year each county's average high passed 90°F; built once landed.
     columns:
