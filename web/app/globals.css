@@ -438,7 +438,8 @@ body > main { flex: 1 0 auto; width: 100%; }
 /* Colour from the header it sits in (a light town panel, the dark state map, the
    briefing's bar), so one button reads on all of them. */
 .download-data-button svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.download-data-format { font-weight: 450; opacity: 0.75; }
+/* Quieter by weight only: at 75% opacity it fell to 3.93:1 on the light place panels (2026-12-11). */
+.download-data-format { font-weight: 450; }
 .download-data-button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .download-data-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .download-data-detail { margin: 0; font-size: 0.85rem; color: inherit; opacity: 0.8; }
