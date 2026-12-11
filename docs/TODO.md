@@ -29,25 +29,18 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 64 in review (built 2026-12-04)
+## Now — no milestone in progress
 
-Milestone 64 is built on `milestone/m64-downloads` and waits for the owner's review of
-its pull request: one "Download the data (CSV)" button at the right of the section bar on
-every state and place page, a CSV per state without Zillow (`downloads/housing-{xx}.csv`),
-`/data`'s column guide, and the report pages removed with their addresses redirected
-(ARCHITECTURE #558–#560). After merge it ships with the next Friday refresh: the
-publish writes the state files and `rclone sync` removes the report Markdown from R2.
-
-- [ ] After the deploy, `make check-live`: the redirects from `/…/report` and the state
-  files on the data host.
-- [ ] Decide whether step 3 of the domain move (deleting Next's segment files) is still
-  wanted. Measured 2026-12-04 on a full build: 37,766 files (was about 71,700) and
-  5.6 GB, 62,234 under the 100,000-file cap; the capacity check projects 75,080 with a
-  second copy of both states. The cap no longer needs it; what it would still save is
-  upload time and about 3.4 GB of RSC payloads.
+Milestone 64 shipped on 2026-12-11 (ROADMAP). The next milestone is the owner's pick;
+Milestone 65 (county briefings) is the one planned.
 
 ## Open
 
+- **Domain move, step 3: still wanted?** (from Milestone 64). Measured 2026-12-04 on a
+  full build: 37,766 files (was about 71,700) and 5.6 GB, 62,234 under the 100,000-file
+  cap; the capacity check projects 75,080 with a second copy of both states. The cap no
+  longer needs Next's segment files deleted; what it would still save is upload time and
+  about 3.4 GB of RSC payloads.
 - **Tableau Public piece: first sync to confirm** (owner, 2026-12-05, ARCHITECTURE #561,
   #562). Published with *Keep data in sync* on 2026-12-05, every table from the Sheet.
   Left: after the 2026-12-11 refresh, check the viz's page shows a sync and the
