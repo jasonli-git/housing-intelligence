@@ -91,20 +91,20 @@ Reviewed 2026-11-06 · live
 
 | Source | Used for | As of | Coverage |
 |---|---|---|---|
-| `zillow_zhvi` | typical home value, each town against towns in its county | through September 2026 | 388 of 564 towns have a value |
+| `zillow_zhvi` | typical home value, each town against towns in its county | through September 2026 | 405 of 564 towns have a value (388 when reviewed on 2026-11-06) |
 | `census_acs` | work from home, owners, detached, long commutes, old housing, transit, renter strain, big buildings | 2020–2024 ACS | — |
 | `census_lodes` | share of residents' jobs in New York City | 2023 | — |
 | `bts_ntm` | homes within reach of a rail station | current stops | — |
 | `nj_tax_rates` | the Director's Ratio (assessments overdue) | 2025, published 2026-03-11 | — |
-| `fema_nfhl` | share of homes in a flood zone | fetched 2026-10-03 | 369 of the 388 towns |
+| `fema_nfhl` | share of homes in a flood zone | fetched 2026-10-03 | 369 of the 388 towns when reviewed on 2026-11-06 |
 | `epa_sdwis` | homes on a water system with a health-based violation since 2015 | fetched 2026-10-03 | — |
 | `njdep_kcsl` | open contaminated sites | fetched 2026-10-30 | — |
 
 **Issues**
 
-- No uncertainty is shown, and three traits rest on small groups: near a train 24 towns (+15%), transit commuters 30 (−5%), big apartment buildings 37 (−17%). The Wawa line shows a 95% range for the same reason (ARCHITECTURE #472).
+- No uncertainty is shown, and three traits rest on small groups: near a train 24 towns (+16%), transit commuters 30 (−3%), big apartment buildings 38 (−16%) on the live page by 2026-12-11 (+15%, −5%, 37 towns and −17% when reviewed on 2026-11-06). The Wawa line shows a 95% range for the same reason (ARCHITECTURE #472).
 - "Contaminated sites" counts sites, not sites per home, so it partly measures a town's size; its priciest examples are Franklin Lakes, Summit and Colts Neck.
-- "Many work from home" (+47%) largely stands in for income and occupation; the note's "goes with, does not make" covers it, but it leads the chart.
+- "Many work from home" (+43% on the live page by 2026-12-11; +47% when reviewed on 2026-11-06) largely stands in for income and occupation; the note's "goes with, does not make" covers it, but it leads the chart.
 
 **Ideas** (not decided)
 

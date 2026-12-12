@@ -37,7 +37,10 @@ export default async function PricierTownsPage() {
       note={<>Premium: the gap in Zillow&rsquo;s typical home value between towns with a trait and towns without it,
         each compared only with towns in its own county, so a trait is not standing in for one county against
         another. {priced} of New Jersey&rsquo;s 564 towns have a typical home value. A trait goes with pricier
-        towns; it does not make them so. Survey shares carry margins of error, shown on each town&rsquo;s page.</>}
+        towns; it does not make them so. Survey shares carry margins of error, shown on each town&rsquo;s page.
+        Traits come from the Census Bureau&rsquo;s American Community Survey and job flows (LEHD), the Bureau of
+        Transportation Statistics&rsquo; rail stations, the Division of Taxation&rsquo;s Director&rsquo;s Ratio,
+        FEMA flood maps, EPA drinking-water records and NJDEP&rsquo;s contaminated sites.</>}
     >
         <ul className="diverging" aria-label="Diverging bars: each town trait by how much pricier or cheaper towns with it are than towns without it in the same county. The figures are in the table below.">
           <li className="ladder-axis" aria-hidden="true"><span>Trait</span><span className="track"><span>&larr; cheaper than the county</span><span>pricier &rarr;</span></span><span className="num">Premium</span></li>
