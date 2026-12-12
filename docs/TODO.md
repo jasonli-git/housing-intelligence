@@ -41,11 +41,10 @@ Milestone 65 (county briefings) is the one planned.
   cap; the capacity check projects 75,080 with a second copy of both states. The cap no
   longer needs Next's segment files deleted; what it would still save is upload time and
   about 3.4 GB of RSC payloads.
-- **Tableau Public piece: first sync to confirm** (owner, 2026-12-05, ARCHITECTURE #561,
-  #562). Published with *Keep data in sync* on 2026-12-05, every table from the Sheet.
-  Left: after the 2026-12-11 refresh, check the viz's page shows a sync and the
-  headline moves to the new months. The tax-bill (2024) and tax-rate (2025) years and the
-  Town list are still fixed in the workbook; the workbook generator lives on
+- **Tableau Public piece: fixed parts** (owner, 2026-12-05, ARCHITECTURE #561, #562).
+  Syncing from the Sheet is confirmed: the viz's page showed "Data refreshed: Dec 10,
+  2026 at 10:00 PM" (checked 2026-12-11). Still fixed in the workbook: the tax-bill
+  (2024) and tax-rate (2025) years and the Town list; the workbook generator lives on
   `experiment/tableau-prototype`, not `main`.
 - **Pennsylvania tax bills from millage rates, later** (owner, 2026-12-03). Milestone 68
   prices Pennsylvania's tax with the Census's self-reported median (B25103), which lags
