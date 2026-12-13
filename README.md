@@ -18,8 +18,8 @@ optional AI layer only explains figures that were already computed.
 > codes, plus five tools. Pennsylvania, the second state, has its
 > <!-- fill:pa_counties -->67<!-- /fill --> counties,
 > <!-- fill:pa_towns -->2,571<!-- /fill --> towns and
-> <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
-> broadband or visual stories.
+> <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records
+> or visual stories.
 >
 > **Latest.** Pennsylvania's story measures: its towns, counties and ZIP
 > codes now carry tree canopy, ground height, noise, night lights, heat, house footprints,
@@ -27,8 +27,7 @@ optional AI layer only explains figures that were already computed.
 > Public piece, ["What New Jersey homes actually sell for"](#dashboard), that updates
 > itself from a Google Sheet.
 >
-> **Next.** Pennsylvania's broadband files, open in [TODO.md](docs/TODO.md); its story
-> measures are read since Milestone 69. See [ROADMAP.md](docs/ROADMAP.md) and
+> **Next.** Milestone 65, county briefings, is the one planned. See [ROADMAP.md](docs/ROADMAP.md) and
 > [CHANGELOG.md](CHANGELOG.md).
 
 [SPEC.md](docs/SPEC.md) says what the platform is for, [ARCHITECTURE.md](docs/ARCHITECTURE.md) how

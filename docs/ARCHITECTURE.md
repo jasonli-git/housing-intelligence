@@ -1609,8 +1609,7 @@ configured. (An earlier version said one was.)
 
 Accepted for Version 1, written down so they are not rediscovered as bugs.
 
-- **Pennsylvania has less than New Jersey** (M63, #524–#534). No broadband figures until
-  its two FCC location files are handed in; no CDC PLACES health estimates (CDC's 2025
+- **Pennsylvania has less than New Jersey** (M63, #524–#534). No CDC PLACES health estimates (CDC's 2025
   release has none for Pennsylvania); no visual stories, though their sources now read it
   (#566); no tax or deed records
   (MOD-IV, SR-1A and the effective tax rates are New Jersey's), so no recorded sale
