@@ -13,10 +13,8 @@ import { RegionMap } from "@/components/RegionMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { HomeStories } from "@/components/HomeStories";
-import { HomeBudgetBand } from "@/components/HomeBudgetBand";
 import { ChangeArrow } from "@/components/ChangeArrow";
 import { budgetHref } from "@/lib/homeBudget";
-import { affordData } from "@/lib/affordData";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
 import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
@@ -106,10 +104,9 @@ export default async function HousingLandingPage() {
   const fallback = LIBRARY_STORIES.at(-1)!;
   const story = featuredOn(posts, easternDate(new Date())) ?? { date: "", slug: storySlug(fallback), title: fallback.title, href: fallback.href };
   // The region map's figures and the covered states' cards, read at build time.
-  const [regionSeries, townCounts, afford] = await Promise.all([
+  const [regionSeries, townCounts] = await Promise.all([
     censusRegionSeries(),
     Promise.all(COVERED_STATES.map(async (c) => (await api.regions(`level=municipality&state=${c.code}&limit=1`))?.total ?? 0)),
-    affordData(),
   ]);
   const panels = regionSeries.map((r) => regionPanel(r, series.newHomeSales ?? []));
   const covered = COVERED_STATES.map((c, i) => ({
@@ -171,7 +168,6 @@ export default async function HousingLandingPage() {
 
       {/* Under the search, what living in the covered states costs (owner, 2026-12-03); the US
           market follows as its verdict line, then the region map. */}
-      {afford && <HomeBudgetBand data={afford} />}
 
 
       {tiles.length > 0 && <section id="us-market" className={home.section}>
