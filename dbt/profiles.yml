@@ -16,9 +16,11 @@ hip:
       threads: 4
       # Capped, a large join spills to disk instead of pushing the Mac into swap;
       # DuckDB's own default is 80% of memory (`Settings.duckdb_memory_limit`).
+      # Only the cap: dbt-duckdb applies these on every connection it opens, and DuckDB
+      # refuses to move its spill folder once a run has used it, which failed every model
+      # after the first (ARCHITECTURE #575). It spills to its own default, beside the file.
       settings:
         memory_limit: "{{ env_var('HIP_DUCKDB_MEMORY_LIMIT', '6GB') }}"
-        temp_directory: "{{ env_var('HIP_DUCKDB_SPILL_DIR', 'data/duckdb/spill') }}"
       extensions:
         - httpfs
         - spatial
