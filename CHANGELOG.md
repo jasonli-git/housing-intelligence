@@ -140,6 +140,8 @@ are not yet recorded here.
 
 ### Changed
 
+- **Two guard hooks** (2026-12-13, ARCHITECTURE #574): the pre-commit hook refuses a staged
+  `.env` file, and a Claude Code hook refuses hand edits to `docs/STORIES.md`.
 - **DuckDB is capped at 6 GB** (2026-12-13, ARCHITECTURE #573): dbt and every hip
   connection spill to `data/duckdb/spill` past the cap instead of pushing the Mac into
   swap; `HIP_DUCKDB_MEMORY_LIMIT` changes it.
