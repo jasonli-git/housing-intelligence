@@ -14,6 +14,22 @@ from pathlib import Path
 
 import duckdb
 
+from hip.config import get_settings
+
+
+def duckdb_config() -> dict[str, str | bool | int | float | list[str]]:
+    """The memory cap and spill folder every DuckDB connection opens with.
+
+    DuckDB would otherwise take 80% of the machine's memory; capped, a large join
+    spills to disk rather than pushing the Mac into swap (`Settings.duckdb_memory_limit`).
+    dbt gets the same two values through its profile (`hip.transform.dbt_runner`).
+    """
+    settings = get_settings()
+    return {
+        "memory_limit": settings.duckdb_memory_limit,
+        "temp_directory": str(settings.duckdb_spill_dir),
+    }
+
 
 @contextmanager
 def duckdb_session(
@@ -29,7 +45,7 @@ def duckdb_session(
     if path is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
 
-    con = duckdb.connect(target)
+    con = duckdb.connect(target, config=duckdb_config())
     try:
         if spatial:
             # INSTALL is a no-op once the extension is in the local cache; the first

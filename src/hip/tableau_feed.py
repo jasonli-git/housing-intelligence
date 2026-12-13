@@ -52,6 +52,8 @@ import duckdb
 import gspread
 import yaml
 
+from hip.duck import duckdb_config
+
 # The classes a public, downloadable copy may carry. non_commercial (Zillow) and
 # display_only (Freddie Mac) may be shown on the site but not handed out.
 REDISTRIBUTABLE = {"public_domain", "public_record", "attribution"}
@@ -141,7 +143,7 @@ def build(duckdb_path: Path, parquet_dir: Path, config_dir: Path) -> Feed:
     """Read the warehouse and the SR1A parquet into the feed's tables."""
     notices = check_licences(config_dir)
     sr1a = parquet_dir / "nj_sr1a" / "*" / "sales.parquet"
-    con = duckdb.connect()
+    con = duckdb.connect(config=duckdb_config())
     con.execute(f"attach '{duckdb_path}' as wh (read_only)")
 
     # Usable (`un_type = 'U'`) one-to-four-family (class 2) deeds, the same filter as

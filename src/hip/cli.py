@@ -43,7 +43,7 @@ from hip.config import (
     load_metrics,
     load_sources,
 )
-from hip.duck import duckdb_session
+from hip.duck import duckdb_config, duckdb_session
 from hip.eval_cli import app as eval_app
 from hip.eval_cli import explain_command
 from hip.geography.backdrop import load_backdrop
@@ -2041,7 +2041,9 @@ def datacommons_discover_command(
     def progress(i: int, total: int, finding: datacommons.Finding) -> None:
         typer.echo(f"[{i:>3}/{total}] {finding.verdict:<34} {finding.metric_id}")
 
-    con = duckdb.connect(str(settings.duckdb_path), read_only=True)
+    con = duckdb.connect(
+        str(settings.duckdb_path), read_only=True, config=duckdb_config()
+    )
     try:
         findings = datacommons.survey(
             metrics, datacommons.DataCommons(key), con, geoid, progress=progress
