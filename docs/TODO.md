@@ -29,13 +29,12 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 69 in review
+## Now — Milestone 69 merged, deploying Friday
 
-Milestone 69 (national sources in Pennsylvania) is on `milestone/m69-national-sources-pa`,
-awaiting the owner's review; it should merge before Friday 2026-12-18's refresh, which
-runs from `main` and would otherwise withdraw Pennsylvania's story figures. After it,
-the next milestone is the owner's pick; Milestone 65 (county briefings) is the one
-planned.
+Milestone 69 (national sources in Pennsylvania) merged on 2026-12-13
+([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and reaches the
+live site with Friday 2026-12-18's refresh; ROADMAP marks it done after that deploy. The
+next milestone is the owner's pick; Milestone 65 (county briefings) is the one planned.
 
 ## Open
 
@@ -54,10 +53,10 @@ planned.
   and reflects long-held assessments. A bill built from county, municipal and school-
   district millage times assessed value would be exact, but each of the 67 counties
   assesses on its own base and ratio. Not scheduled.
-- Pennsylvania's FCC location files: download *By State, Pennsylvania: Served/Unserved*
-  and *Fiber to the Premises* (edition D25, 13 Oct 2026) into
-  `data/manual/fcc_bdc_locations/` (FCC refuses scripts). Until then Pennsylvania has no
-  broadband figures (Milestone 63).
+- FCC's June 2026 broadband edition (J26, posted 2026-12-08): both states read D25 as
+  revised 2026-12-01. Moving to J26 takes six hand downloads, the national summary and
+  each state's two location files, then `hip acquire` for `fcc_bdc` and
+  `fcc_bdc_locations` with the new vintage (Calendar, each June and December).
 - **Before a third state: fit the site under Cloudflare's 100,000-file cap, move the domain,
   and revisit R2 writes.** (Milestone 63; ARCHITECTURE #454 and Known Limitations, re-measured
   2026-11-22.) The export is 71,687 files at 10 GB with two states, 72% of the Worker's
@@ -301,7 +300,7 @@ from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 | 2027-01-01 | Gemini 3.6–3.8 Flash's introductory price ends: $1.50 / $7.50 per million tokens (Flex half); update `config/evaluation.yml` the same day | — |
 | Each quarter | `make restore-check`: restore the newest warehouse backup into a scratch database and compare row counts (docs/RUNBOOK.md, Backups). Also after any change to the Postgres image | — |
 | Each quarter | Look at DCA's Construction Reporter, stopped at January 2026 while DCA overhauls it; discovery picks up the yearly summary (usually July) on its own, and a changed layout is refused (#300) | `config/sources.yml` `nj_construction` |
-| Each June and December | FCC's broadband files are downloaded by hand, so no refresh notices a new filing (#360, #372). Look for an as-of date or revision newer than the one held | County and place summaries into `data/manual/fcc_bdc/`, then `hip acquire --source fcc_bdc --vintage <as-of>_<revision>`; the two New Jersey location files (served/unserved and fiber) from the National Broadband Map into `data/manual/fcc_bdc_locations/` through a browser, since scripts get a 403 |
+| Each June and December | FCC's broadband files are downloaded by hand, so no refresh notices a new filing (#360, #372). Look for an as-of date or revision newer than the one held | County and place summaries into `data/manual/fcc_bdc/`, then `hip acquire --source fcc_bdc --vintage <as-of>_<revision>`; each state's two location files (served/unserved and fiber) from the National Broadband Map into `data/manual/fcc_bdc_locations/` through a browser, since scripts get a 403 |
 | Each April and October | EOG's annual night-lights composite (`eog_vnl`, *Where you can see the stars*) sits behind a sign-in, so no refresh notices a new year; it holds 2024. Sign in and look under annual v2.2 for a newer year | Put the `VNL_*average_masked*.tif` into `data/manual/eog_vnl/`, `hip acquire --source eog_vnl --vintage <year>`, then re-check the story in `web/lib/storyRegister.ts` |
 | Each January | DOE's LEAD energy burden (`doe_lead`) is pinned to its 2022 data, and a newer edition would be a new OpenEI submission at a new address (#360). Look for one | If there is one, review its county file against `EnergyBurdenAdapter` before moving the URL |
 | Each October | Review the 22 place photos (#368): each Commons page still exists under the same licence, and each scene is still current | `web/lib/photos.json`; a changed file already stops `make publish` |

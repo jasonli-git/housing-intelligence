@@ -13,6 +13,11 @@ are not yet recorded here.
 
 ### Added
 
+- **Pennsylvania's broadband** (2026-12-13, ARCHITECTURE #372, #531): every Pennsylvania
+  town, county and ZIP code now carries FCC's location counts, the share with a fiber
+  offer and the locations with no wired 100/20 Mbps offer: 62% fiber and 5.1% without a
+  wired offer statewide, against New Jersey's 77% and 0.5%. Both states read FCC's
+  December 2025 edition as revised 2026-12-01; New Jersey's counts are unchanged.
 - **Pennsylvania's story measures** (Milestone 69, ARCHITECTURE #566–#572): the story
   sources and OpenStreetMap now read Pennsylvania as well as New Jersey, so its 67
   counties, 2,571 towns and its ZIP codes carry tree canopy, ground height, homes under
