@@ -1,6 +1,8 @@
 -- The most widely known person born in each town, by Wikidata's count of Wikipedia
 -- language editions with an article on them (the visual stories, 2026-10-23): one
 -- label for each town's dot. Ties go to the earlier Wikidata item.
+-- New Jersey's alone, from New Jersey's files (#532, Milestone 69): the story-points
+-- API returns every row it holds, and the story is New Jersey's.
 {{ config(materialized='table', enabled=var('story_wikidata_landed', false)) }}
 
 with towns as (
