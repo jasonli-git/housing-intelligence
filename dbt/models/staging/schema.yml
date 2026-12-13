@@ -468,7 +468,9 @@ models:
       - name: value
         tests:
           - not_null
-          - accepted_range: {name: stg_story_raster_in_range, min_value: 0, max_value: 2000}
+          # Feet, shares and percent; the top is Pennsylvania's highest ground, Mount
+          # Davis at 3,213 feet (Milestone 69; New Jersey's homes stand under 2,000).
+          - accepted_range: {name: stg_story_raster_in_range, min_value: 0, max_value: 3300}
   - name: stg_story_osm
     description: >-
       Chains and diners mapped in OpenStreetMap, per municipality, county and the state.
@@ -476,7 +478,8 @@ models:
       - name: value
         tests:
           - not_null
-          - accepted_range: {name: stg_story_osm_is_a_count, min_value: 0, max_value: 2000}
+          # A state's count is the largest: Pennsylvania's pizzerias, 2,158 (2026-12-13).
+          - accepted_range: {name: stg_story_osm_is_a_count, min_value: 0, max_value: 10000}
   - name: stg_story_overture
     description: >-
       Chains, diners, bagel shops and pizzerias in Overture Maps Places, per municipality,
@@ -485,7 +488,8 @@ models:
       - name: value
         tests:
           - not_null
-          - accepted_range: {name: stg_story_overture_is_a_count, min_value: 0, max_value: 3000}
+          # A state's count is the largest: Pennsylvania's pizzerias, 4,298 (2026-12-13).
+          - accepted_range: {name: stg_story_overture_is_a_count, min_value: 0, max_value: 10000}
   - name: stg_story_streets
     description: >-
       Shares of a town's local street names by their ending, from TIGER's road files.
@@ -526,7 +530,10 @@ models:
       - name: value
         tests:
           - not_null
-          - accepted_range: {name: stg_story_wikidata_in_range, min_value: 0, max_value: 2100}
+          # Years and counts of people checked apart: Philadelphia's notable births
+          # passed any bound a year could share (9,254 on 2026-12-13).
+          - accepted_range: {name: stg_story_wikidata_in_range, min_value: 1600, max_value: 2100, rows: "metric_id = 'wikidata_incorporated_year'"}
+          - accepted_range: {name: stg_story_wikidata_births_in_range, min_value: 0, max_value: 50000, rows: "metric_id = 'wikidata_notable_births'"}
   - name: stg_story_civil_boundaries
     description: >-
       The year each town became its present kind of municipality, from Snyder's The

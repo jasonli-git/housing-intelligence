@@ -1,10 +1,12 @@
-"""New Jersey cut from a national image service, pixel by pixel (the visual stories).
+"""Each state cut from a national image service, pixel by pixel (the visual stories).
 
 Two federal rasters the stories read are published as ArcGIS image services: the USDA
 Forest Service's tree canopy cover (NLCD TCC) and the USGS 3D Elevation Program. Each
 national file runs to gigabytes; the service's `exportImage` cuts a box around New
 Jersey at about 100 metres a pixel and returns the raw values (`format=bip`), 5 MB of
-canopy and 17 MB of elevation, in one request.
+canopy and 17 MB of elevation, in one request. Since Milestone 69 each scoped state has
+its own box (`GRIDS`) and its own layer (`scoped_layer`: `canopy`, `canopy_pa`), so
+New Jersey's image is the one it always was.
 
 **How it is read.** One `exportImage` request for an uncompressed GeoTIFF, read here
 (`read_tiff`) rather than with a raster library the platform does not otherwise need.
@@ -24,6 +26,7 @@ from __future__ import annotations
 import json
 import logging
 import struct
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -31,14 +34,77 @@ from typing import Any, ClassVar
 
 import httpx
 
-from hip.sources.base import Discovery, ReleaseRef, SourceAdapter, SourceError
+from hip.sources.base import (
+    Discovery,
+    ReleaseRef,
+    SourceAdapter,
+    SourceError,
+    layer_state,
+    scoped_layer,
+)
 
 logger = logging.getLogger(__name__)
 
-# New Jersey's extent, about 10 km wider each way, in degrees (EPSG:4326).
-BOX = (-75.6, 38.9, -73.88, 41.36)
-# About 0.001 degrees a pixel: 85 m east-west, 111 m north-south at New Jersey's latitude.
-WIDTH, HEIGHT = 1720, 2460
+
+@dataclass(frozen=True)
+class Grid:
+    """A state's image: its box in degrees (EPSG:4326) and its size in pixels."""
+
+    box: tuple[float, float, float, float]
+    width: int
+    height: int
+
+
+# Each state's extent, about 10 km wider each way, at about 0.001 degrees a pixel: 85 m
+# east-west and 111 m north-south at these latitudes. Reviewed per state; a state not
+# here is refused rather than cut to a guess. Pennsylvania's (Milestone 69) runs from
+# the Ohio line to the Delaware and from Maryland to Lake Erie's shore, 6,070 by 2,750
+# pixels, inside the elevation service's 8,000-pixel limit.
+GRIDS: dict[str, Grid] = {
+    "NJ": Grid((-75.6, 38.9, -73.88, 41.36), 1720, 2460),
+    "PA": Grid((-80.64, 39.62, -74.57, 42.37), 6070, 2750),
+}
+# New Jersey's, by the names it had before a second state.
+BOX = GRIDS["NJ"].box
+WIDTH, HEIGHT = GRIDS["NJ"].width, GRIDS["NJ"].height
+
+
+# The most pixels asked of a service at once: New Jersey's whole image, which both
+# services answer. A bigger state is asked for in tiles no larger and stitched: 3DEP
+# answered Pennsylvania's whole 6,070 by 2,750 with a 504 on 2026-12-13.
+TILE_PIXELS = GRIDS["NJ"].width * GRIDS["NJ"].height
+
+
+def tiles(cut: Grid) -> list[tuple[int, int, int, int]]:
+    """The grid split into tiles of at most `TILE_PIXELS`: (col, row, width, height)."""
+    across = down = 1
+    while -(-cut.width // across) * -(-cut.height // down) > TILE_PIXELS:
+        if -(-cut.width // across) >= -(-cut.height // down):
+            across += 1
+        else:
+            down += 1
+    tile_w, tile_h = -(-cut.width // across), -(-cut.height // down)
+    return [
+        (col, row, min(tile_w, cut.width - col), min(tile_h, cut.height - row))
+        for row in range(0, cut.height, tile_h)
+        for col in range(0, cut.width, tile_w)
+    ]
+
+
+def grid(state: str) -> Grid:
+    """The reviewed grid for `state`; an unreviewed state is an error."""
+    try:
+        return GRIDS[state.upper()]
+    except KeyError:
+        raise SourceError(f"No image grid reviewed for {state}") from None
+
+
+def split_layer(layer: str, bases: Iterable[str]) -> tuple[str, str]:
+    """A scoped layer's base name and state: `canopy_pa` is ("canopy", "PA")."""
+    for base in bases:
+        if layer == base or layer.startswith(f"{base}_"):
+            return base, layer_state(layer, base)
+    raise SourceError(f"{layer}: not one of {sorted(bases)}")
 
 
 @dataclass(frozen=True)
@@ -50,25 +116,32 @@ class ImageLayer:
 
 
 class ImageExportAdapter(SourceAdapter):
-    """A source read as one raw image of New Jersey from an ArcGIS image service."""
+    """A source read as one raw image per state from an ArcGIS image service."""
 
     landing_format: ClassVar[str] = "raster"
-    states: ClassVar[tuple[str, ...] | None] = ("NJ",)
+    states: ClassVar[tuple[str, ...] | None] = tuple(GRIDS)
     LAYERS: ClassVar[dict[str, ImageLayer]]
+
+    def __init__(self, states: Sequence[str] = ("NJ",)) -> None:
+        self.scoped = [s.upper() for s in states]
+        for state in self.scoped:
+            grid(state)
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         vintage = vintage or self.default_vintage
         return [
             ReleaseRef(
                 source_id=self.source_id,
-                layer=name,
+                layer=scoped_layer(name, state),
                 vintage=vintage,
                 # The vintage is part of the request (it picks the raster), so it is
-                # part of the URL the raw cache compares (#214).
-                url=f"{layer.url}/exportImage?bbox={','.join(map(str, BOX))}"
-                f"&size={WIDTH},{HEIGHT}&format=bip&pixelType={layer.pixel_type}"
-                f"&vintage={vintage}",
+                # part of the URL the raw cache compares (#214). New Jersey's URL is
+                # the one it had alone, so its cached image still answers.
+                url=f"{layer.url}/exportImage?bbox={','.join(map(str, grid(state).box))}"
+                f"&size={grid(state).width},{grid(state).height}&format=bip"
+                f"&pixelType={layer.pixel_type}&vintage={vintage}",
             )
+            for state in self.scoped
             for name, layer in self.LAYERS.items()
         ]
 
@@ -80,12 +153,46 @@ class ImageExportAdapter(SourceAdapter):
         return httpx.Client(timeout=httpx.Timeout(30.0, read=300.0), headers=self.headers)
 
     def _fetch_bytes(self, ref: ReleaseRef, destination: Path) -> None:
-        layer = self.LAYERS[ref.layer]
+        base, state = split_layer(ref.layer, self.LAYERS)
+        layer, cut = self.LAYERS[base], grid(state)
+        pieces = tiles(cut)
+        with self._client() as client:
+            if len(pieces) == 1:
+                # New Jersey's image, asked for whole as it always was.
+                header, pixels = self._export(
+                    client, ref, layer, cut.box, cut.width, cut.height
+                )
+            else:
+                header, pixels = self._stitch(client, ref, layer, cut, pieces)
+        header["pixel_type"] = layer.pixel_type
+        with destination.open("wb") as handle:
+            handle.write((json.dumps(header) + "\n").encode())
+            handle.write(pixels)
+        logger.info(
+            "%s/%s: %sx%s pixels in %s request(s)",
+            ref.source_id,
+            ref.layer,
+            header["width"],
+            header["height"],
+            len(pieces),
+        )
+        self._last_validators = {}
+
+    def _export(
+        self,
+        client: httpx.Client,
+        ref: ReleaseRef,
+        layer: ImageLayer,
+        box: tuple[float, float, float, float],
+        width: int,
+        height: int,
+    ) -> tuple[dict[str, Any], bytes]:
+        """One `exportImage` request: the image's size and extent, and its pixels."""
         params: dict[str, Any] = {
-            "bbox": ",".join(map(str, BOX)),
+            "bbox": ",".join(map(str, box)),
             "bboxSR": "4326",
             "imageSR": "4326",
-            "size": f"{WIDTH},{HEIGHT}",
+            "size": f"{width},{height}",
             # An uncompressed TIFF, not `bip`: on 2026-10-22 the service's raw `bip`
             # answer came back 1,935 pixels wide while its JSON said 1,720. A TIFF
             # states its own size and georeferencing.
@@ -98,26 +205,64 @@ class ImageExportAdapter(SourceAdapter):
         rule = self._mosaic_rule(layer, ref.vintage)
         if rule:
             params["mosaicRule"] = rule
-        with self._client() as client:
-            response = client.get(f"{layer.url}/exportImage", params=params)
-            response.raise_for_status()
+        response = client.get(f"{layer.url}/exportImage", params=params)
+        response.raise_for_status()
         if not response.content.startswith((b"II*\x00", b"MM\x00*")):
             raise SourceError(
                 f"{ref.source_id}/{ref.layer}: the service did not answer with a TIFF"
             )
-        header, pixels = read_tiff(response.content)
-        header["pixel_type"] = layer.pixel_type
-        with destination.open("wb") as handle:
-            handle.write((json.dumps(header) + "\n").encode())
-            handle.write(pixels)
-        logger.info(
-            "%s/%s: %sx%s pixels",
-            ref.source_id,
-            ref.layer,
-            header["width"],
-            header["height"],
-        )
-        self._last_validators = {}
+        return read_tiff(response.content)
+
+    def _stitch(
+        self,
+        client: httpx.Client,
+        ref: ReleaseRef,
+        layer: ImageLayer,
+        cut: Grid,
+        pieces: list[tuple[int, int, int, int]],
+    ) -> tuple[dict[str, Any], bytes]:
+        """A state's image asked for in tiles and laid back together, row by row.
+
+        Each tile is a whole number of the grid's pixels, so the stitched image is the
+        grid exactly; a tile the service answers at another size or offset is refused
+        rather than laid a pixel out of place.
+        """
+        xmin, ymin, xmax, ymax = cut.box
+        dx, dy = (xmax - xmin) / cut.width, (ymax - ymin) / cut.height
+        size = 1 if layer.pixel_type == "U8" else 4
+        image = bytearray(cut.width * cut.height * size)
+        for col, row, width, height in pieces:
+            west, north = xmin + col * dx, ymax - row * dy
+            box = (
+                round(west, 6),
+                round(north - height * dy, 6),
+                round(west + width * dx, 6),
+                round(north, 6),
+            )
+            header, pixels = self._export(client, ref, layer, box, width, height)
+            if (header["width"], header["height"]) != (width, height) or (
+                abs(float(header["xmin"]) - west) > dx / 2
+                or abs(float(header["ymax"]) - north) > dy / 2
+            ):
+                raise SourceError(
+                    f"{ref.source_id}/{ref.layer}: the tile at {col},{row} came back "
+                    f"{header['width']}x{header['height']} at "
+                    f"{header['xmin']},{header['ymax']}"
+                )
+            for r in range(height):
+                start = ((row + r) * cut.width + col) * size
+                image[start : start + width * size] = pixels[
+                    r * width * size : (r + 1) * width * size
+                ]
+        header = {
+            "width": cut.width,
+            "height": cut.height,
+            "xmin": xmin,
+            "ymax": ymax,
+            "xmax": xmax,
+            "ymin": ymin,
+        }
+        return header, bytes(image)
 
     def _mosaic_rule(self, layer: ImageLayer, vintage: str) -> str | None:
         """The mosaic rule pinning `vintage`'s raster; None for the default mosaic."""

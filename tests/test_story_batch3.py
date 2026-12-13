@@ -125,7 +125,7 @@ def test_impervious_keeps_unpaved_ground_and_drops_open_water(tmp_path: Path) ->
     import rasterio
     from rasterio.transform import from_bounds
 
-    from hip.sources.imagery import BOX, HEIGHT, WIDTH
+    from hip.sources.imagery import BOX, GRIDS, HEIGHT, WIDTH
     from hip.sources.nlcd import ImperviousAdapter
 
     # The service's own tag says 0 is no data; NLCD's outside-the-survey code is 127.
@@ -139,7 +139,7 @@ def test_impervious_keeps_unpaved_ground_and_drops_open_water(tmp_path: Path) ->
     ) as out:  # fmt: skip
         out.write(data, 1)
 
-    _, pixels = ImperviousAdapter().cut(str(tif))
+    _, pixels = ImperviousAdapter().cut(str(tif), GRIDS["NJ"])
     values = np.frombuffer(pixels, dtype="<f4").reshape(HEIGHT, WIDTH)
     assert values[0, 0] == 60.0  # paved, north-west
     assert values[-1, 0] == 0.0  # unpaved is a reading, not a gap

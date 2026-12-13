@@ -29,10 +29,13 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — no milestone in progress
+## Now — Milestone 69 in review
 
-Milestone 64 shipped on 2026-12-11 (ROADMAP). The next milestone is the owner's pick;
-Milestone 65 (county briefings) is the one planned.
+Milestone 69 (national sources in Pennsylvania) is on `milestone/m69-national-sources-pa`,
+awaiting the owner's review; it should merge before Friday 2026-12-18's refresh, which
+runs from `main` and would otherwise withdraw Pennsylvania's story figures. After it,
+the next milestone is the owner's pick; Milestone 65 (county briefings) is the one
+planned.
 
 ## Open
 
@@ -55,8 +58,6 @@ Milestone 65 (county briefings) is the one planned.
   and *Fiber to the Premises* (edition D25, 13 Oct 2026) into
   `data/manual/fcc_bdc_locations/` (FCC refuses scripts). Until then Pennsylvania has no
   broadband figures (Milestone 63).
-- Open the ten story sources to Pennsylvania (Milestone 63, #532): noise, night lights,
-  roads, impervious cover, footprints, heat, Overture, tree canopy, elevation, Wikidata.
 - **Before a third state: fit the site under Cloudflare's 100,000-file cap, move the domain,
   and revisit R2 writes.** (Milestone 63; ARCHITECTURE #454 and Known Limitations, re-measured
   2026-11-22.) The export is 71,687 files at 10 GB with two states, 72% of the Worker's

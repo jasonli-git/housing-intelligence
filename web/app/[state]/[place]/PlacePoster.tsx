@@ -871,7 +871,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
         <div className={styles.split} style={{ marginBottom: 14 }}><i style={{ flexGrow: 1 - privateShare }}>{((1 - privateShare) * 100).toFixed(0)}% public</i><i style={{ flexGrow: privateShare }}>{(privateShare * 100).toFixed(0)}% private</i></div>
         <StoryBars rows={stages.map((stage) => ({ label: `${stage.label}, private`, value: stage.value, formatted: `${stage.value.toFixed(0)}%` }))} />
         {results.length > 0 && said(results.map((result) => ({ value: `${result.value!.toFixed(0)}%`, label: result.label.replace(": met or exceeded expectations", " met expectations") })))}
-        <Prov kind="survey">{districts.length ? `${districts.map((d) => d.name).join(", ")}${resultYear ? `, ${resultYear}` : ""}. ` : ""}Where students live, not where schools are. Charter and vocational schools count as public. Census ACS, NJ Department of Education. · {storyLink("schools")}</Prov>
+        <Prov kind="survey">{districts.length ? `${districts.map((d) => d.name).join(", ")}${resultYear ? `, ${resultYear}` : ""}. ` : ""}Where students live, not where schools are. Charter and vocational schools count as public. {districts.length ? "Census ACS, NJ Department of Education." : "Census ACS."} · {storyLink("schools")}</Prov>
       </section>}
       {facts.length > 0 && <section id="living" className={acts.tile}>
         <h3 className={acts.find}>Services and risks</h3>

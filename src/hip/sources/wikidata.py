@@ -22,30 +22,46 @@ person's English label directly rather than through the label service, which had
 to 57 seconds by 2026-11-29 and was cut short on 2026-11-27; the direct read takes about
 7. Where there is no English label it falls back to the item's id, as the service did,
 so the rows are identical (12,352 compared on 2026-11-29).
+
+One pair of layers per scoped state since Milestone 69 (`municipalities`, `births` for
+New Jersey; `municipalities_pa`, `births_pa`), each asked of its state's item. Measured
+2026-12-13 for Pennsylvania: 3,419 places, matching 2,567 of its 2,571 municipalities
+(1,222 with a date) once codes written without the hyphen (`4218672`) are read too;
+26,396 births in 41 seconds, inside the service's limit but nearer it than New Jersey's.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import timedelta
 from pathlib import Path
 from typing import ClassVar
 from urllib.parse import urlencode
 
-from hip.sources.base import ReleaseRef, SourceAdapter, SourceError
+from hip.sources.base import (
+    ReleaseRef,
+    SourceAdapter,
+    SourceError,
+    scoped_layer,
+)
 
 ENDPOINT = "https://query.wikidata.org/sparql"
 
+# Each state's Wikidata item. Reviewed per state.
+STATE_ITEMS = {"NJ": "Q1408", "PA": "Q1400"}
+
+# Each question, with `{state}` standing for the state's item.
 QUERIES = {
     "municipalities": """
 SELECT ?item ?fips ?county ?inception WHERE {
   ?item wdt:P774 ?fips ; wdt:P131 ?c .
-  ?c wdt:P131 wd:Q1408 ; wdt:P882 ?county .
+  ?c wdt:P131 wd:{state} ; wdt:P882 ?county .
   OPTIONAL { ?item wdt:P571 ?inception }
 }""",
     "births": """
 SELECT ?place ?person ?personLabel ?links WHERE {
   ?place wdt:P774 ?fips ; wdt:P131 ?c .
-  ?c wdt:P131 wd:Q1408 .
+  ?c wdt:P131 wd:{state} .
   ?person wdt:P19 ?place ; wdt:P31 wd:Q5 ; wikibase:sitelinks ?links .
   OPTIONAL { ?person rdfs:label ?en . FILTER(lang(?en) = "en") }
   BIND(COALESCE(?en, STRAFTER(STR(?person), "/entity/")) AS ?personLabel)
@@ -56,7 +72,7 @@ SELECT ?place ?person ?personLabel ?links WHERE {
 class WikidataAdapter(SourceAdapter):
     source_id: ClassVar[str] = "wikidata"
     default_vintage: ClassVar[str] = "current"
-    states: ClassVar[tuple[str, ...] | None] = ("NJ",)
+    states: ClassVar[tuple[str, ...] | None] = tuple(STATE_ITEMS)
     # Edited continuously; a story about history needs nothing fresher than a month.
     revalidate_after: ClassVar[timedelta] = timedelta(days=30)
     headers: dict[str, str] = {  # noqa: RUF012 - the base class's instance attribute
@@ -65,14 +81,26 @@ class WikidataAdapter(SourceAdapter):
         "Accept": "text/csv",
     }
 
+    def __init__(self, states: Sequence[str] = ("NJ",)) -> None:
+        self.scoped = [s.upper() for s in states]
+        unknown = [s for s in self.scoped if s not in STATE_ITEMS]
+        if unknown:
+            raise SourceError(f"Wikidata state items not reviewed for {unknown}")
+
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
+        # `replace`, not `format`: the queries are full of braces. New Jersey's URL is
+        # the one it had alone, so its cached answers still stand.
         return [
             ReleaseRef(
                 source_id=self.source_id,
-                layer=layer,
+                layer=scoped_layer(layer, state),
                 vintage=vintage or self.default_vintage,
-                url=f"{ENDPOINT}?{urlencode({'query': query.strip()})}",
+                url=f"{ENDPOINT}?"
+                + urlencode(
+                    {"query": query.strip().replace("{state}", STATE_ITEMS[state])}
+                ),
             )
+            for state in self.scoped
             for layer, query in QUERIES.items()
         ]
 

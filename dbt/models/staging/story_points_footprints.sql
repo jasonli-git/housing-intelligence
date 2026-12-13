@@ -1,6 +1,8 @@
 -- The spread of house-sized buildings in each county, in 200-square-foot bins (the
 -- visual stories, 2026-10-23), for the ridgeline: the same buildings as
--- `stg_story_footprints`, counted by the county holding their centre.
+-- `stg_story_footprints`, counted by the county holding their centre. New Jersey's
+-- alone, from New Jersey's file (#532, Milestone 69): the story-points API returns every
+-- row it holds, and the story is New Jersey's.
 {{ config(materialized='table', enabled=var('story_footprints_landed', false)) }}
 
 with counties as (
