@@ -177,6 +177,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://hip:hip@localhost:5432/hip"
     data_dir: Path = REPO_ROOT / "data"
     config_dir: Path = REPO_ROOT / "config"
+    # DuckDB's memory cap, for dbt and every connection `hip.duck` opens. DuckDB's own
+    # default is 80% of the machine's memory, 12.8 GB on a 16 GB Mac; beside Docker, the
+    # dev servers and the Claude app, Milestone 69's Pennsylvania staging pushed the Mac
+    # 3 GB into swap. Over the cap DuckDB spills to `duckdb_spill_dir` on disk instead.
+    duckdb_memory_limit: str = "6GB"
     # Human-facing output — validation reports and region reports. Beside `data/` rather
     # than inside it: these are meant to be read, shared, and in the case of the 21
     # county reports committed, while everything under `data/` is a rebuildable machine
@@ -243,6 +248,12 @@ class Settings(BaseSettings):
     @property
     def duckdb_path(self) -> Path:
         return self.data_dir / "duckdb" / "hip.duckdb"
+
+    @property
+    def duckdb_spill_dir(self) -> Path:
+        """Where DuckDB writes what does not fit under `duckdb_memory_limit`; emptied
+        by DuckDB itself when the work is done."""
+        return self.data_dir / "duckdb" / "spill"
 
     @property
     def packets_dir(self) -> Path:

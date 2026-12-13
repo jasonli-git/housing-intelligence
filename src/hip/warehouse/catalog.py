@@ -22,6 +22,7 @@ import duckdb
 from sqlalchemy import Connection, text
 
 from hip.config import Metric, Source
+from hip.duck import duckdb_config
 
 # PostGIS's and Alembic's own tables say nothing about housing.
 _SYSTEM_TABLES = {"alembic_version", "spatial_ref_sys", "layer", "topology"}
@@ -38,7 +39,7 @@ def _staged_tables(duckdb_path: Path) -> dict[str, dict[str, Any]]:
     """Column names, types and row counts of DuckDB's staged tables, read-only."""
     if not duckdb_path.exists():
         return {}
-    con = duckdb.connect(str(duckdb_path), read_only=True)
+    con = duckdb.connect(str(duckdb_path), read_only=True, config=duckdb_config())
     try:
         tables: dict[str, dict[str, Any]] = {
             name: {"rows": rows, "columns": []}
