@@ -13,6 +13,15 @@ are not yet recorded here.
 
 ### Added
 
+- **Pennsylvania's story measures** (Milestone 69, ARCHITECTURE #566–#572): the story
+  sources and OpenStreetMap now read Pennsylvania as well as New Jersey, so its 67
+  counties, 2,571 towns and its ZIP codes carry tree canopy, ground height, homes under
+  10 feet, impervious cover, days over 90°F, local street-name endings, median house
+  footprint, chains and diners (Overture and OpenStreetMap), incorporation years and
+  notable births. Noise and night lights follow once their national files are handed in.
+  New Jersey's figures are unchanged, and the stories themselves stay New Jersey's.
+  Large raster images are now asked for in tiles: USGS's elevation service refused
+  Pennsylvania's whole image.
 - **A Google Sheet for the Tableau Public piece** (ARCHITECTURE #561): `hip
   tableau-sheet` writes the data behind "What New Jersey homes actually sell for" into a
   Google Sheet, and the weekly refresh runs it after the backup, so the Tableau Public
