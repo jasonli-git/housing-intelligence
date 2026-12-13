@@ -26,8 +26,8 @@ optional AI layer only explains figures that were already computed.
 > Before it, the budget explorer in Pennsylvania, with a tax bill from the Census's
 > survey of what owners pay.
 >
-> **Next.** Pennsylvania's broadband, noise and night-lights files, open in
-> [TODO.md](docs/TODO.md); its story measures are read since Milestone 69. See [ROADMAP.md](docs/ROADMAP.md) and
+> **Next.** Pennsylvania's broadband files, open in [TODO.md](docs/TODO.md); its story
+> measures are read since Milestone 69. See [ROADMAP.md](docs/ROADMAP.md) and
 > [CHANGELOG.md](CHANGELOG.md).
 
 [SPEC.md](docs/SPEC.md) says what the platform is for, [ARCHITECTURE.md](docs/ARCHITECTURE.md) how

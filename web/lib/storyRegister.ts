@@ -161,7 +161,7 @@ export const REVIEWS: Record<string, StoryReview> = {
       "\"7% of its land\" counts the squares' whole area; on the blocks' own land it is 7.2%, the same once rounded.",
       "A block's people stand at its interior point, so a square on a town line takes them whole; it counts where people sleep, not work.",
     ],
-    ideas: ["A version for Pennsylvania: its sources are open since Milestone 69 (ARCHITECTURE #566); noise and night lights wait on hand downloads.", "Population change 2010 to 2020 as rising and falling spikes."],
+    ideas: ["A version for Pennsylvania: its sources, noise and night lights included, read it since Milestone 69 (ARCHITECTURE #566).", "Population change 2010 to 2020 as rising and falling spikes."],
   },
   // Reviewed 2026-12-03 for the posting order's December slots.
   "diner-capital": {

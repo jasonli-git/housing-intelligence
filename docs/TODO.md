@@ -58,11 +58,6 @@ planned.
   and *Fiber to the Premises* (edition D25, 13 Oct 2026) into
   `data/manual/fcc_bdc_locations/` (FCC refuses scripts). Until then Pennsylvania has no
   broadband figures (Milestone 63).
-- Hand in the national noise and night-lights files for Pennsylvania (Milestone 69,
-  ARCHITECTURE #566): BTS's CONUS noise geodatabase zip into `data/manual/bts_noise/` and
-  EOG's 2024 annual `average_masked` file into `data/manual/eog_vnl/`, then
-  `hip acquire --source bts_noise` and `--source eog_vnl`. New Jersey's cuts are cached,
-  so until then only Pennsylvania lacks the two measures.
 - **Before a third state: fit the site under Cloudflare's 100,000-file cap, move the domain,
   and revisit R2 writes.** (Milestone 63; ARCHITECTURE #454 and Known Limitations, re-measured
   2026-11-22.) The export is 71,687 files at 10 GB with two states, 72% of the Worker's

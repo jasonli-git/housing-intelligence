@@ -17,8 +17,8 @@ are not yet recorded here.
   sources and OpenStreetMap now read Pennsylvania as well as New Jersey, so its 67
   counties, 2,571 towns and its ZIP codes carry tree canopy, ground height, homes under
   10 feet, impervious cover, days over 90°F, local street-name endings, median house
-  footprint, chains and diners (Overture and OpenStreetMap), incorporation years and
-  notable births. Noise and night lights follow once their national files are handed in.
+  footprint, chains and diners (Overture and OpenStreetMap), incorporation years, notable
+  births, road, rail and air noise, and night lights.
   New Jersey's figures are unchanged, and the stories themselves stay New Jersey's.
   Large raster images are now asked for in tiles: USGS's elevation service refused
   Pennsylvania's whole image.

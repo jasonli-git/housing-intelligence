@@ -402,5 +402,5 @@ Reviewed 2026-11-27 · live
 
 **Ideas** (not decided)
 
-- A version for Pennsylvania: its sources are open since Milestone 69 (ARCHITECTURE #566); noise and night lights wait on hand downloads.
+- A version for Pennsylvania: its sources, noise and night lights included, read it since Milestone 69 (ARCHITECTURE #566).
 - Population change 2010 to 2020 as rising and falling spikes.
