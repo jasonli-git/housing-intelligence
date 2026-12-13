@@ -244,9 +244,8 @@ def run_dbt(
     # dbt-duckdb resolves a relative profile path against the working directory, and
     # hip commands can be run from anywhere.
     os.environ.setdefault("HIP_DUCKDB_PATH", str(duckdb_path or settings.duckdb_path))
-    # The profile's memory cap and spill folder, the same as `hip.duck.duckdb_config`.
+    # The profile's memory cap, the same as `hip.duck.connect`'s.
     os.environ.setdefault("HIP_DUCKDB_MEMORY_LIMIT", settings.duckdb_memory_limit)
-    os.environ.setdefault("HIP_DUCKDB_SPILL_DIR", str(settings.duckdb_spill_dir))
 
     args = [
         command,

@@ -17,18 +17,27 @@ import duckdb
 from hip.config import get_settings
 
 
-def duckdb_config() -> dict[str, str | bool | int | float | list[str]]:
-    """The memory cap and spill folder every DuckDB connection opens with.
+def connect(
+    target: str = ":memory:", *, read_only: bool = False
+) -> duckdb.DuckDBPyConnection:
+    """A DuckDB connection under the project's memory cap.
 
     DuckDB would otherwise take 80% of the machine's memory; capped, a large join
-    spills to disk rather than pushing the Mac into swap (`Settings.duckdb_memory_limit`).
-    dbt gets the same two values through its profile (`hip.transform.dbt_runner`).
+    spills to disk rather than pushing the Mac into swap (`Settings.duckdb_memory_limit`,
+    ARCHITECTURE #573). The cap is SET after connecting, never passed as `config`:
+    DuckDB refuses a second connection to a file one process already holds with other
+    settings, which is what `hip stage` does after dbt has run in-process (#575). An
+    in-memory database is new each time, so it is also given the warehouse's spill
+    folder; a file connection spills there by DuckDB's own default.
     """
     settings = get_settings()
-    return {
-        "memory_limit": settings.duckdb_memory_limit,
-        "temp_directory": str(settings.duckdb_spill_dir),
-    }
+    con = duckdb.connect(target, read_only=read_only)
+    limit = settings.duckdb_memory_limit.replace("'", "''")
+    con.execute(f"SET memory_limit = '{limit}'")
+    if target == ":memory:":
+        spill = str(settings.duckdb_spill_dir).replace("'", "''")
+        con.execute(f"SET temp_directory = '{spill}'")
+    return con
 
 
 @contextmanager
@@ -45,7 +54,7 @@ def duckdb_session(
     if path is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
 
-    con = duckdb.connect(target, config=duckdb_config())
+    con = connect(target)
     try:
         if spatial:
             # INSTALL is a no-op once the extension is in the local cache; the first

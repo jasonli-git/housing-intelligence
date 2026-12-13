@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import duckdb
 import pytest
 import yaml
 
@@ -28,7 +29,22 @@ def test_a_session_opens_with_the_cap_and_spill_folder(capped: Path) -> None:
             "select current_setting('memory_limit'), current_setting('temp_directory')"
         ).fetchone()
     assert limit == "1.0 GiB"
-    assert spill == str(capped / "duckdb" / "spill")
+    assert spill == str(capped / "duckdb" / "hip.duckdb.tmp")
+
+
+def test_a_file_another_connection_holds_still_opens_capped(capped: Path) -> None:
+    """`hip stage` runs dbt in-process, then opens the same file again; passing the cap
+    as connect-time config made DuckDB refuse that second connection (#575)."""
+    path = capped / "duckdb" / "hip.duckdb"
+    path.parent.mkdir(parents=True)
+    held = duckdb.connect(str(path))
+    try:
+        with duckdb_session(path) as con:
+            assert con.execute("select current_setting('memory_limit')").fetchone() == (
+                "1.0 GiB",
+            )
+    finally:
+        held.close()
 
 
 def test_the_default_cap_leaves_room_on_a_16_gb_mac(
@@ -42,8 +58,10 @@ def test_the_default_cap_leaves_room_on_a_16_gb_mac(
         get_settings.cache_clear()
 
 
-def test_dbt_reads_the_same_cap_and_spill_folder() -> None:
+def test_dbt_reads_the_same_cap_and_leaves_the_spill_folder_alone() -> None:
+    """dbt-duckdb re-applies the profile's settings on each connection; DuckDB refuses
+    a second `temp_directory` once one has been used, so the profile sets none (#575)."""
     settings = yaml.safe_load(PROFILE.read_text())["hip"]["outputs"]["duckdb"]["settings"]
     assert "HIP_DUCKDB_MEMORY_LIMIT" in settings["memory_limit"]
     assert "'6GB'" in settings["memory_limit"]
-    assert "HIP_DUCKDB_SPILL_DIR" in settings["temp_directory"]
+    assert "temp_directory" not in settings

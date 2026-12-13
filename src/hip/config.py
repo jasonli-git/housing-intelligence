@@ -252,8 +252,9 @@ class Settings(BaseSettings):
     @property
     def duckdb_spill_dir(self) -> Path:
         """Where DuckDB writes what does not fit under `duckdb_memory_limit`; emptied
-        by DuckDB itself when the work is done."""
-        return self.data_dir / "duckdb" / "spill"
+        by DuckDB itself when the work is done. DuckDB's own default for the warehouse
+        file, which dbt uses, so every connection spills to the one folder (#575)."""
+        return self.duckdb_path.with_name(self.duckdb_path.name + ".tmp")
 
     @property
     def packets_dir(self) -> Path:

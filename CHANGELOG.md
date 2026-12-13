@@ -143,7 +143,7 @@ are not yet recorded here.
 - **Two guard hooks** (2026-12-13, ARCHITECTURE #574): the pre-commit hook refuses a staged
   `.env` file, and a Claude Code hook refuses hand edits to `docs/STORIES.md`.
 - **DuckDB is capped at 6 GB** (2026-12-13, ARCHITECTURE #573): dbt and every hip
-  connection spill to `data/duckdb/spill` past the cap instead of pushing the Mac into
+  connection spill to `data/duckdb/hip.duckdb.tmp` past the cap instead of pushing the Mac into
   swap; `HIP_DUCKDB_MEMORY_LIMIT` changes it.
 - **Six visual stories corrected after review** (2026-12-04, ARCHITECTURE #556): Diner capital counts from Overture, finding 614 diners instead of OpenStreetMap's 241 (Cape May now leads, and diners outnumber Starbucks in 20 of 21 counties); What's in a name? matches whole words, shows each word's range and names only clear differences; What quiet costs says quieter towns cost more when its range shows it; How big the houses really are names the right largest county; Court, Circle, Lane gives each town's county; and the tax story's map describes its shading correctly to screen readers.
 
