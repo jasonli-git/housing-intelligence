@@ -105,6 +105,8 @@ are not yet recorded here.
 
 ### Removed
 
+- **"What a budget buys" on the home page** (2026-12-13, ARCHITECTURE #576). The Budget
+  explorer stays one link from the search, and in the Menu.
 - **The report pages** (Milestone 64, ARCHITECTURE #560): `/<state>/<place>/report`, its
   Markdown download, Print button and Cost to own card. Old report addresses redirect to
   the place's page (a New Jersey town's to its full page), and the place page's report
