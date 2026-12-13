@@ -155,7 +155,7 @@ def test_a_downloaded_raster_is_cut_to_new_jersey(tmp_path: Path) -> None:
     import rasterio
     from rasterio.transform import from_bounds
 
-    from hip.sources.imagery import BOX, HEIGHT, WIDTH
+    from hip.sources.imagery import BOX, GRIDS, HEIGHT, WIDTH
     from hip.sources.manual_rasters import NoiseAdapter
 
     # A coarse 50 dB square over New Jersey's north, empty (quieter than BTS models)
@@ -181,7 +181,7 @@ def test_a_downloaded_raster_is_cut_to_new_jersey(tmp_path: Path) -> None:
         z.write(tif, "noise/noise.tif")
 
     adapter = NoiseAdapter()
-    header, pixels = adapter.cut(adapter._open_path(archive))
+    header, pixels = adapter.cut(adapter._open_path(archive, "NJ"), GRIDS["NJ"])
     values = np.frombuffer(pixels, dtype="<f4").reshape(HEIGHT, WIDTH)
     assert (header["width"], header["height"]) == (WIDTH, HEIGHT)
     assert values[0, 0] == 50.0  # the north

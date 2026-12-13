@@ -1,10 +1,11 @@
-"""Two national rasters downloaded by hand, cut to New Jersey (the visual stories).
+"""Two national rasters downloaded by hand, cut to each scoped state (the visual stories).
 
 BTS's National Transportation Noise Map and the Earth Observation Group's annual VIIRS
 night lights are each published as one national or global raster, gigabytes in size,
 behind a site that refuses scripts (bts.gov) or a login (eogdata.mines.edu). The owner
 downloads each into `data/manual/<source_id>/` (the manual-source path, ARCHITECTURE
-#272), and acquisition cuts it to the same box and grid `hip.sources.imagery` uses, so
+#272), and acquisition cuts it to each state's box and grid `hip.sources.imagery` uses
+(one layer per state since Milestone 69: `noise`, `noise_pa`), so
 the raw cache keeps megabytes rather than the download and landing reads it as it reads
 the canopy (`hip.landing.raster`).
 
@@ -22,22 +23,29 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from collections.abc import Sequence
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, ClassVar
 
-from hip.sources.base import ReleaseRef, SourceAdapter, SourceError
-from hip.sources.imagery import BOX, HEIGHT, WIDTH
+from hip.sources.base import (
+    ReleaseRef,
+    SourceAdapter,
+    SourceError,
+    layer_state,
+    scoped_layer,
+)
+from hip.sources.imagery import GRIDS, Grid, grid
 
 logger = logging.getLogger(__name__)
 
 
 class ManualRasterAdapter(SourceAdapter):
-    """A hand-downloaded raster, cut to New Jersey on the imagery grid at acquisition."""
+    """A hand-downloaded raster, cut to each state's imagery grid at acquisition."""
 
     manual: ClassVar[bool] = True
     landing_format: ClassVar[str] = "raster"
-    states: ClassVar[tuple[str, ...] | None] = ("NJ",)
+    states: ClassVar[tuple[str, ...] | None] = tuple(GRIDS)
     revalidate_after: ClassVar[timedelta] = timedelta(days=30)
     LAYER: ClassVar[str]
     # Which downloaded file is this source's, by name; the publisher's names carry
@@ -50,15 +58,25 @@ class ManualRasterAdapter(SourceAdapter):
     # The value read as no data, where the file's own tag is wrong; None keeps the tag.
     SOURCE_NODATA: ClassVar[float | None] = None
 
+    def __init__(self, states: Sequence[str] = ("NJ",)) -> None:
+        self.scoped = [s.upper() for s in states]
+        for state in self.scoped:
+            grid(state)
+
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         return [
             ReleaseRef(
                 source_id=self.source_id,
-                layer=self.LAYER,
+                layer=scoped_layer(self.LAYER, state),
                 vintage=vintage or self.default_vintage,
                 url=self.manual_from or "",
             )
+            for state in self.scoped
         ]
+
+    def state_of(self, ref: ReleaseRef) -> str:
+        """The state a release is cut for, from its layer's name."""
+        return layer_state(ref.layer, self.LAYER)
 
     @classmethod
     def filename(cls, ref: ReleaseRef) -> str:
@@ -70,7 +88,7 @@ class ManualRasterAdapter(SourceAdapter):
         # The newest by name if several are handed in: the names sort by date.
         return found[-1] if found else folder / self.PATTERN.replace("*", "")
 
-    def _open_path(self, dropped: Path) -> str:
+    def _open_path(self, dropped: Path, state: str) -> str:
         """The GDAL path to read: the file itself, or the raster inside its archive."""
         if dropped.suffix == ".gz":
             return f"/vsigzip/{dropped}"
@@ -98,8 +116,9 @@ class ManualRasterAdapter(SourceAdapter):
         found = sorted(self._manual_dir.glob(self.PATTERN))
         if not found:
             raise SourceError(f"{ref.source_id}: nothing matching {self.PATTERN}")
+        state = self.state_of(ref)
         try:
-            header, pixels = self.cut(self._open_path(found[-1]))
+            header, pixels = self.cut(self._open_path(found[-1], state), grid(state))
         finally:
             self._cleanup()
         with destination.open("wb") as handle:
@@ -110,8 +129,8 @@ class ManualRasterAdapter(SourceAdapter):
     def _cleanup(self) -> None:
         """Remove anything `_open_path` made on the way; nothing, by default."""
 
-    def cut(self, path: str) -> tuple[dict[str, Any], bytes]:
-        """The raster at `path` on New Jersey's grid: header and float32 pixels."""
+    def cut(self, path: str, to: Grid) -> tuple[dict[str, Any], bytes]:
+        """The raster at `path` on a state's grid: header and float32 pixels."""
         try:
             import numpy as np
             import rasterio
@@ -123,9 +142,9 @@ class ManualRasterAdapter(SourceAdapter):
                 f"{self.source_id}: rasterio is not installed; it is in the 'rasters' "
                 "dependency group (`uv sync`)."
             ) from exc
-        xmin, ymin, xmax, ymax = BOX
-        grid = from_bounds(xmin, ymin, xmax, ymax, WIDTH, HEIGHT)
-        out = np.full((HEIGHT, WIDTH), np.nan, dtype="float32")
+        xmin, ymin, xmax, ymax = to.box
+        transform = from_bounds(xmin, ymin, xmax, ymax, to.width, to.height)
+        out = np.full((to.height, to.width), np.nan, dtype="float32")
         with rasterio.open(path) as source:
             nodata = (
                 self.SOURCE_NODATA if self.SOURCE_NODATA is not None else source.nodata
@@ -134,17 +153,17 @@ class ManualRasterAdapter(SourceAdapter):
                 source=rasterio.band(source, 1),
                 destination=out,
                 src_nodata=nodata,
-                dst_transform=grid,
+                dst_transform=transform,
                 dst_crs="EPSG:4326",
                 dst_nodata=np.nan,
                 resampling=getattr(Resampling, self.RESAMPLING),
             )
         if self.EMPTY_AS is not None:
             out[np.isnan(out)] = self.EMPTY_AS
-        logger.info("%s: cut to %sx%s", self.source_id, WIDTH, HEIGHT)
+        logger.info("%s: cut to %sx%s", self.source_id, to.width, to.height)
         header = {
-            "width": WIDTH,
-            "height": HEIGHT,
+            "width": to.width,
+            "height": to.height,
             "pixel_type": "F32",
             "xmin": xmin,
             "ymin": ymin,
@@ -177,15 +196,16 @@ class NoiseAdapter(ManualRasterAdapter):
     EMPTY_AS: ClassVar[float | None] = 0.0
     _tmp: Path | None = None
 
-    def _open_path(self, dropped: Path) -> str:
-        """New Jersey's raster out of BTS's geodatabase, as a GeoTIFF rasterio can read.
+    def _open_path(self, dropped: Path, state: str) -> str:
+        """The state's raster out of BTS's geodatabase, as a GeoTIFF rasterio can read.
 
         The 2022/2023 release is a file geodatabase holding one raster per state. The
         GDAL in rasterio's wheels has no OpenFileGDB driver, so Homebrew's GDAL
-        (`brew install gdal`) extracts New Jersey's with `gdal_translate`; the cut then
-        proceeds as for any GeoTIFF.
+        (`brew install gdal`) extracts the state's with `gdal_translate`; the cut then
+        proceeds as for any GeoTIFF. A state's own raster stops at its border, so a
+        New Jersey home's pixel never reads Pennsylvania's road noise, or the reverse.
         """
-        path = super()._open_path(dropped)
+        path = super()._open_path(dropped, state)
         if not path.endswith(".gdb"):
             return path
         if shutil.which("gdal_translate") is None:
@@ -194,9 +214,9 @@ class NoiseAdapter(ManualRasterAdapter):
                 "command-line tools: `brew install gdal`."
             )
         self._tmp = Path(tempfile.mkdtemp(prefix="hip-noise-"))
-        tif = self._tmp / "nj.tif"
+        tif = self._tmp / f"{state.lower()}.tif"
         subprocess.run(
-            ["gdal_translate", "-q", "-of", "GTiff", _state_layer(path, "NJ"), str(tif)],
+            ["gdal_translate", "-q", "-of", "GTiff", _state_layer(path, state), str(tif)],
             check=True,
         )
         return str(tif)

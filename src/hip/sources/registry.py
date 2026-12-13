@@ -471,29 +471,29 @@ def _construct(source_id: str, scope: GeographyScope) -> SourceAdapter:
     if source_id == HudFhaLimitsAdapter.source_id:
         return HudFhaLimitsAdapter()
     if source_id == OsmAdapter.source_id:
-        return OsmAdapter()
+        return OsmAdapter(states=scope.states)
     if source_id == OvertureAdapter.source_id:
-        return OvertureAdapter()
+        return OvertureAdapter(states=scope.states)
     if source_id == TigerRoadsAdapter.source_id:
-        return TigerRoadsAdapter()
+        return TigerRoadsAdapter(states=scope.states)
     if source_id == TreeCanopyAdapter.source_id:
-        return TreeCanopyAdapter()
+        return TreeCanopyAdapter(states=scope.states)
     if source_id == ElevationAdapter.source_id:
-        return ElevationAdapter()
+        return ElevationAdapter(states=scope.states)
     if source_id == NoiseAdapter.source_id:
-        return NoiseAdapter()
+        return NoiseAdapter(states=scope.states)
     if source_id == NightLightsAdapter.source_id:
-        return NightLightsAdapter()
+        return NightLightsAdapter(states=scope.states)
     if source_id == WikidataAdapter.source_id:
-        return WikidataAdapter()
+        return WikidataAdapter(states=scope.states)
     if source_id == NjCivilBoundariesAdapter.source_id:
         return NjCivilBoundariesAdapter()
     if source_id == NClimGridAdapter.source_id:
-        return NClimGridAdapter()
+        return NClimGridAdapter(states=scope.states)
     if source_id == ImperviousAdapter.source_id:
-        return ImperviousAdapter()
+        return ImperviousAdapter(states=scope.states)
     if source_id == FootprintsAdapter.source_id:
-        return FootprintsAdapter()
+        return FootprintsAdapter(states=scope.states)
     if (milestone := PLANNED.get(source_id)) is not None:
         raise UnknownSourceError(
             f"'{source_id}' has no adapter yet — it ships in Milestone {milestone}. "

@@ -13,11 +13,18 @@ national files — including the 529MB ZCTA file, which has had no state partiti
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import ClassVar, Literal
 
 from hip.config import fips_for
-from hip.sources.base import Discovery, ReleaseRef, SourceAdapter
+from hip.sources.base import (
+    Discovery,
+    ReleaseRef,
+    SourceAdapter,
+    SourceError,
+    scoped_layer,
+)
 
 LayerScope = Literal["national", "state"]
 
@@ -104,9 +111,18 @@ class TigerAdapter(SourceAdapter):
         )
 
 
-# New Jersey's 21 counties, by FIPS code: every odd number from 001 to 041. TIGER's road
-# files come one per county, and the stories read New Jersey's alone.
-NJ_COUNTIES = tuple(f"{n:03d}" for n in range(1, 42, 2))
+# Each state's county count: its counties are every odd FIPS code from 001 to 2n-1, as
+# both states number theirs. TIGER's road files come one per county.
+ROAD_COUNTY_COUNTS = {"NJ": 21, "PA": 67}
+
+
+def road_counties(state: str) -> tuple[str, ...]:
+    """A state's county FIPS codes, three digits each."""
+    return tuple(f"{n:03d}" for n in range(1, 2 * ROAD_COUNTY_COUNTS[state], 2))
+
+
+# New Jersey's 21, by the name they had alone.
+NJ_COUNTIES = road_counties("NJ")
 
 
 class TigerRoadsAdapter(SourceAdapter):
@@ -121,7 +137,13 @@ class TigerRoadsAdapter(SourceAdapter):
     source_id: ClassVar[str] = "census_tiger_roads"
     default_vintage: ClassVar[str] = TigerAdapter.default_vintage
     landing_format: ClassVar[str] = "shapefile"
-    states: ClassVar[tuple[str, ...] | None] = ("NJ",)
+    states: ClassVar[tuple[str, ...] | None] = tuple(ROAD_COUNTY_COUNTS)
+
+    def __init__(self, states: Sequence[str] = ("NJ",)) -> None:
+        self.scoped = [s.upper() for s in states]
+        unknown = [s for s in self.scoped if s not in ROAD_COUNTY_COUNTS]
+        if unknown:
+            raise SourceError(f"Road county lists not reviewed for {unknown}")
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         vintage = vintage or self.default_vintage
@@ -129,13 +151,16 @@ class TigerRoadsAdapter(SourceAdapter):
             # A layer per county rather than one layer scoped by county: the fact
             # loader attributes each figure to one release by (source, layer,
             # vintage), and a town's street names come from its own county's file.
+            # Pennsylvania's carry its code (`roads_001_pa`, Milestone 69): county
+            # codes repeat from state to state.
             ReleaseRef(
                 source_id=self.source_id,
-                layer=f"roads_{county}",
+                layer=scoped_layer(f"roads_{county}", state),
                 vintage=vintage,
-                url=f"{BASE_URL}/TIGER{vintage}/ROADS/tl_{vintage}_{fips_for('NJ')}{county}_roads.zip",
+                url=f"{BASE_URL}/TIGER{vintage}/ROADS/tl_{vintage}_{fips_for(state)}{county}_roads.zip",
             )
-            for county in NJ_COUNTIES
+            for state in self.scoped
+            for county in road_counties(state)
         ]
 
 
