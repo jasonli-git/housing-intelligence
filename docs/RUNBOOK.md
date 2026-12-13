@@ -373,7 +373,10 @@ and `~/.config/rclone/rclone.conf`.
 9. **Scheduled jobs.** Copy the three files in `scripts/launchd/` to `~/Library/LaunchAgents/`
    and `launchctl load` each (the comment at the top of each file has the commands).
    Run the weekly one by hand first: `uv run python scripts/scheduled_refresh.py`.
-10. **Commit hooks.** `make hooks`.
+10. **Commit hooks.** `make hooks`: ruff and the secrets-file guard at each commit. The
+    Claude Code guard against hand edits to `docs/STORIES.md` needs nothing: it is in the
+    repository's `.claude/settings.json`, and the hook reads its input with `jq`, which macOS
+    ships.
 
 **Not yet rehearsed (2026-11-29):** steps 6 and 7 together on an empty Mac. The restore
 alone is proven by `make restore-check`; how long the first refresh and publish take

@@ -342,7 +342,7 @@ It is a sanctioned addition alongside the canonical documents, approved by the u
 
 The register is generated. Edit `web/lib/storyRegister.ts`, then run
 `cd web && npm run stories:register`; a test fails if the two disagree. Never edit
-`docs/STORIES.md` by hand.
+`docs/STORIES.md` by hand. A hook in `.claude/settings.json` refuses the edit (ARCHITECTURE #574).
 
 Update a story's entry when its sources are re-checked, when its data is refreshed or
 replaced, or when a review finds an issue. Record dates as absolute dates. An "idea" in

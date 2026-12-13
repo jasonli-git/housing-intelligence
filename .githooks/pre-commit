@@ -1,11 +1,22 @@
 #!/bin/sh
-# Runs ruff on the Python files a commit stages, so a lint or format slip stops at the
+# Refuses a staged secrets file, then runs ruff on the Python files a commit stages, so a lint or format slip stops at the
 # commit rather than reaching `main` (ARCHITECTURE #359). Installed by `make hooks`, which
 # points git at this directory; every agent working in this checkout gets it.
 #
 # Checks the staged content, not the working tree: a file fixed after `git add` but not
 # re-added is checked as it will be committed. Skip once with `git commit --no-verify`.
 set -eu
+
+# No secrets file is ever committed. `.env` is git-ignored, so only `git add -f` stages
+# one; this catches that, for every agent in the checkout (ARCHITECTURE #574).
+secrets=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '(^|/)\.env(\..+)?$' | grep -v -E '(^|/)\.env\.example$' || true)
+if [ -n "$secrets" ]; then
+  echo "pre-commit: refusing to commit a secrets file:"
+  echo "$secrets" | sed 's/^/  /'
+  echo "  Unstage it with 'git restore --staged <file>'."
+  exit 1
+fi
 
 files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py' '*.pyi')
 [ -z "$files" ] && exit 0
