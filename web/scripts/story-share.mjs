@@ -137,6 +137,10 @@ async function captureChart(browser, url) {
  *  share box, and its link preview falls back to the site's own image. */
 export async function captureShareCard(browser, page, { slug, outDir }) {
   const story = await readStory(page);
+  // The address as readers type it, and the state the story is told for (Milestone 70):
+  // a Pennsylvania version's file is `<slug>-pennsylvania` but its address `/<slug>/pennsylvania`.
+  const address = new URL(page.url()).pathname;
+  const state = (await page.evaluate(() => document.querySelector('[data-story-state]')?.getAttribute('data-story-state'))) === 'PA' ? 'Pennsylvania' : 'New Jersey';
   const whole = await captureChart(browser, page.url());
   if (!whole) return false;
   const credits = [...new Set(CREDITS.filter(([pattern]) => pattern.test(story.notes)).map(([, credit]) => credit))];
@@ -172,9 +176,9 @@ export async function captureShareCard(browser, page, { slug, outDir }) {
       footer b { color: #1d1b18; font-weight: 600; white-space: nowrap; }
       ${short ? format.short.css : ''}
     </style>
-    <div class="copy"><span class="kicker">Visual story · New Jersey</span><h1>${escape(story.title)}</h1>${text ? `<p>${text}</p>` : ''}</div>
+    <div class="copy"><span class="kicker">Visual story · ${state}</span><h1>${escape(story.title)}</h1>${text ? `<p>${text}</p>` : ''}</div>
     <div class="chart${cut ? ' cut' : ''}"><img src="data:image/jpeg;base64,${chart.image.toString('base64')}" alt=""></div>
-    <footer><span>${creditLine ? escape(creditLine) : 'Sources on the page'}</span><b>${SITE}/stories/${slug}</b></footer>`;
+    <footer><span>${creditLine ? escape(creditLine) : 'Sources on the page'}</span><b>${SITE}${address}</b></footer>`;
     const card = await browser.newPage({ viewport: { width: format.width, height: format.height }, deviceScaleFactor: 1 });
     try {
       await card.setContent(html, { waitUntil: 'load' });

@@ -29,12 +29,25 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 69 merged, deploying Friday
+## Now — Milestone 70: Pennsylvania visual stories
 
-Milestone 69 (national sources in Pennsylvania) merged on 2026-12-13
-([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and reaches the
-live site with Friday 2026-12-18's refresh; ROADMAP marks it done after that deploy. The
-next milestone is the owner's pick; Milestone 65 (county briefings) is the one planned.
+On `milestone/m70-pennsylvania-stories` (owner, 2026-12-13). Milestone 69 merged on
+2026-12-13 ([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and
+reaches the live site with Friday 2026-12-18's refresh; ROADMAP marks it done after.
+
+- [x] Story data for either state: `web/lib/storyData.ts` takes a state, New Jersey the
+  default.
+- [x] Addresses: a Pennsylvania version at `/stories/<slug>/pennsylvania`; a story only
+  Pennsylvania has at `/stories/<slug>`; New Jersey's unchanged.
+- [x] The stories library: an "Only in Pennsylvania" section holding the Sheetz–Wawa line
+  and the four Pennsylvania versions; each version links to the other from its page.
+- [x] Sheetz counted from Overture and OpenStreetMap, as Wawa is; then *The Sheetz and Wawa
+  line*.
+- [x] Ports: *Living higher*, *Where you can see the stars*, *What quiet costs*, *The
+  hottest counties*.
+- [ ] `/freshness` and `/changes` for both states, with an Impeccable critique before and
+  after.
+- [ ] Docs, a decision superseding #566's "story figures stay New Jersey's", tests, PR.
 
 ## Open
 

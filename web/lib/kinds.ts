@@ -205,6 +205,7 @@ export const KINDS: Record<string, RecordType> = {
   // The visual stories (2026-10-22).
   osm_wawa_count: "administrative",
   osm_quickchek_count: "administrative",
+  osm_sheetz_count: "administrative",
   osm_starbucks_count: "administrative",
   osm_dunkin_count: "administrative",
   osm_trader_joes_count: "administrative",
@@ -223,6 +224,7 @@ export const KINDS: Record<string, RecordType> = {
   // Milestone 60: the Starbucks index and the pizza–bagel line.
   overture_wawa_count: "administrative",
   overture_quickchek_count: "administrative",
+  overture_sheetz_count: "administrative",
   overture_starbucks_count: "administrative",
   overture_dunkin_count: "administrative",
   overture_trader_joes_count: "administrative",

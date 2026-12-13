@@ -43,11 +43,18 @@ export function shapes(features: Feature[], width: number, frame?: Projector): {
   const out = features.map((f, i) => {
     let x = 0, y = 0, n = 0;
     const d = all[i]
-      .map((ring) => ring.map((pt, j) => {
-        const [px, py] = p.point(pt);
-        x += px; y += py; n++;
-        return `${j ? "L" : "M"}${px} ${py}`;
-      }).join("") + "Z")
+      .map((ring) => {
+        // A point that rounds onto the one before it draws nothing, so it is left out.
+        let last = "";
+        return ring.map((pt, j) => {
+          const [px, py] = p.point(pt);
+          x += px; y += py; n++;
+          const at = `${px} ${py}`;
+          if (j && at === last) return "";
+          last = at;
+          return `${j ? "L" : "M"}${at}`;
+        }).join("") + "Z";
+      })
       .join("");
     return {
       id: Number(f.properties.region_id),

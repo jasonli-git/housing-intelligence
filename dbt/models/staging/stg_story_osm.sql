@@ -30,6 +30,9 @@ labelled as (
            case
                when brand = 'Wawa' then 'wawa'
                when brand in ('QuickChek', 'Quick Chek') or name ilike 'quick%chek%' then 'quickchek'
+               -- Milestone 70: Sheetz by its brand, or an unbranded fuel station named
+               -- Sheetz; its car washes are not stores.
+               when brand = 'Sheetz' or (brand is null and name = 'Sheetz' and amenity = 'fuel') then 'sheetz'
                when brand = 'Starbucks' then 'starbucks'
                when brand like 'Dunkin%' then 'dunkin'
                when brand = 'Trader Joe''s' then 'trader_joes'
@@ -93,7 +96,7 @@ regions as (
     union all select fips, 'state' from landed
 ),
 kinds as (
-    select * from (values ('wawa'), ('quickchek'), ('starbucks'), ('dunkin'),
+    select * from (values ('wawa'), ('quickchek'), ('sheetz'), ('starbucks'), ('dunkin'),
                           ('trader_joes'), ('whole_foods'), ('diner'), ('bagel'),
                           ('pizza')) as k(kind)
 ),

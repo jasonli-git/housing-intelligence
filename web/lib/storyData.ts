@@ -1,6 +1,10 @@
 /**
  * The figures the visual stories are built from, read from the build's API. Server-only:
  * each story page awaits these and hands plain rows to its chart.
+ *
+ * Each reader takes the state a story is told for, New Jersey by default; Pennsylvania's
+ * versions pass "PA" (Milestone 70). A state's places are ranked within it, so a story
+ * never mixes the two.
  */
 import { api, type Region } from "@/lib/api";
 import { centre, inside, PRICE, TRAITS, type Place, type StoryTown } from "@/lib/stories";
@@ -8,13 +12,19 @@ import { shapes, type Projector, type Shape } from "@/lib/storyMap";
 
 const TOWN_METRICS = [PRICE, "zhvi_bottom_tier", "sr1a_median_sale_price", ...TRAITS.map((t) => t.metric)];
 
-export async function storyCounties(): Promise<Map<number, string>> {
-  const counties = await api.regions("level=county&state=NJ&limit=100");
+/** A state a story can be told for. */
+export type StoryState = "NJ" | "PA";
+/** Enough for any covered state's largest level: Pennsylvania's 2,571 towns. */
+const RANKED = 5000;
+
+export async function storyCounties(state: StoryState = "NJ"): Promise<Map<number, string>> {
+  const counties = await api.regions(`level=county&state=${state}&limit=100`);
   return new Map((counties?.items ?? []).map((c) => [c.region_id, c.name.replace(/ County$/, "")]));
 }
 
-export async function storyTownRegions(): Promise<Region[]> {
-  return (await api.regions("level=municipality&state=NJ&limit=1000"))?.items ?? [];
+/** Every town in the state, a page at a time (Pennsylvania's exceed one page). */
+export async function storyTownRegions(state: StoryState = "NJ"): Promise<Region[]> {
+  return (await api.allRegions(`level=municipality&state=${state}`))?.items ?? [];
 }
 
 /** Each region's full yearly series of one measure, oldest first, in batches of regions. */
@@ -52,10 +62,10 @@ export async function storyPoints(story: string): Promise<{ points: { series: st
  * value ranking; the rest (rail access, NYC jobs and others no ranking holds) from their
  * series, latest period each.
  */
-export async function latestFor(metrics: string[], level: string, ids: number[]): Promise<Map<number, Partial<Record<string, number>>>> {
+export async function latestFor(metrics: string[], level: string, ids: number[], state: StoryState = "NJ"): Promise<Map<number, Partial<Record<string, number>>>> {
   const byMetric = await Promise.all(
     metrics.map(async (m) => {
-      const ranked = (await api.values(m, level, 1000, "NJ"))?.items ?? [];
+      const ranked = (await api.values(m, level, RANKED, state))?.items ?? [];
       if (ranked.length) return [m, new Map(ranked.map((r) => [r.region_id, r.value]))] as const;
       const series = await seriesFor(m, ids);
       return [m, new Map([...series].flatMap(([id, s]) => (s.length ? [[id, s.at(-1)!.value] as const] : [])))] as const;
@@ -64,10 +74,10 @@ export async function latestFor(metrics: string[], level: string, ids: number[])
   return new Map(ids.map((id) => [id, Object.fromEntries(byMetric.flatMap(([m, map]) => (map.has(id) ? [[m, map.get(id)!]] : [])))]));
 }
 
-/** Every New Jersey town with its county and the latest value of each measure asked for. */
-export async function storyTowns(metrics: string[] = TOWN_METRICS): Promise<StoryTown[]> {
-  const [counties, towns] = await Promise.all([storyCounties(), storyTownRegions()]);
-  const values = await latestFor(metrics, "municipality", towns.map((t) => t.region_id));
+/** Every town in the state with its county and the latest value of each measure asked for. */
+export async function storyTowns(metrics: string[] = TOWN_METRICS, state: StoryState = "NJ"): Promise<StoryTown[]> {
+  const [counties, towns] = await Promise.all([storyCounties(state), storyTownRegions(state)]);
+  const values = await latestFor(metrics, "municipality", towns.map((t) => t.region_id), state);
   return towns.map((t) => ({
     id: t.region_id,
     name: t.name_lsad ?? t.name,
@@ -90,13 +100,16 @@ export async function each<T, R>(items: T[], fn: (item: T) => Promise<R>, at = 8
   return out;
 }
 
-/** New Jersey's counties or towns as map paths, `width` wide; towns share the counties' frame. */
-export async function storyShapes(level: "county" | "municipality", width: number): Promise<{ shapes: Shape[]; projector: Projector }> {
+/** A state's counties or towns as map paths, `width` wide; towns share the counties' frame. */
+export async function storyShapes(level: "county" | "municipality", width: number, state: StoryState = "NJ"): Promise<{ shapes: Shape[]; projector: Projector }> {
   type Feature = Parameters<typeof shapes>[0][number];
-  const counties = ((await api.geo("county", "NJ", 0.001))?.features ?? []) as unknown as Feature[];
+  // Pennsylvania is three times New Jersey's width drawn at the same width, so its outlines
+  // can be four times coarser and still stay under a pixel.
+  const [countyTolerance, townTolerance] = state === "PA" ? [0.003, 0.002] : [0.001, 0.0005];
+  const counties = ((await api.geo("county", state, countyTolerance))?.features ?? []) as unknown as Feature[];
   const frame = shapes(counties, width);
   if (level === "county") return frame;
-  const towns = ((await api.geo("municipality", "NJ", 0.0005))?.features ?? []) as unknown as Feature[];
+  const towns = ((await api.geo("municipality", state, townTolerance))?.features ?? []) as unknown as Feature[];
   return shapes(towns, width, frame.projector);
 }
 
@@ -105,8 +118,8 @@ export async function storyShapes(level: "county" | "municipality", width: numbe
  * is a mail route, not part of a county, and one that crosses a county line is placed by
  * where its middle falls.
  */
-export async function storyZips(): Promise<(Place & { county: number | null })[]> {
-  const [values, zipGeo, countyGeo] = await Promise.all([api.values(PRICE, "zip", 1000, "NJ"), api.geo("zip", "NJ", 0.001), api.geo("county", "NJ", 0.001)]);
+export async function storyZips(state: StoryState = "NJ"): Promise<(Place & { county: number | null })[]> {
+  const [values, zipGeo, countyGeo] = await Promise.all([api.values(PRICE, "zip", RANKED, state), api.geo("zip", state, 0.001), api.geo("county", state, 0.001)]);
   type Feature = { properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } };
   const rings = (f: Feature): number[][] => {
     const polys = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) as number[][][][];

@@ -49,7 +49,26 @@ export const STORIES = [
   { href: "/stories/the-pizza-bagel-line", title: "The pizza–bagel line", blurb: "How far from New York the bagel shop reaches: bagel shops against pizzerias, north to south." },
   { href: "/stories/hometown-famous", title: "Hometown famous", blurb: "Which towns have produced the most notable people for their size, and the best-known person born in each." },
   { href: "/stories/where-new-jersey-lives", title: "Where New Jersey lives", blurb: "New Jersey's 9.3 million people as spikes rising from the map, square by square, and the most crowded towns." },
+  // Pennsylvania (Milestone 70): a story only it has keeps a plain address; a New Jersey
+  // story told for it lives at `/stories/<slug>/pennsylvania`, under its own title.
+  { href: "/stories/the-sheetz-wawa-line", title: "The Sheetz–Wawa line", blurb: "Where Sheetz gives way to Wawa: Pennsylvania's east–west divide, drawn by convenience stores, and what homes cost on either side." },
+  { href: "/stories/living-higher/pennsylvania", title: "Living higher in Pennsylvania", blurb: "How high above the sea Pennsylvania's homes stand, from the Delaware's tidal edge to the Alleghenies, and whether height costs more." },
+  { href: "/stories/where-you-can-see-the-stars/pennsylvania", title: "Where you can see the stars in Pennsylvania", blurb: "The darkest night skies over Pennsylvania's homes, from satellite night lights, and whether darker towns cost less." },
+  { href: "/stories/what-quiet-costs/pennsylvania", title: "What quiet costs in Pennsylvania", blurb: "Road, rail and air noise around Pennsylvania's homes, and whether quieter towns cost more." },
+  { href: "/stories/the-hottest-counties/pennsylvania", title: "The hottest counties in Pennsylvania", blurb: "How many summer days pass 90°F in each Pennsylvania county now, against the thirty years from 1951." },
 ];
+
+/** The state a story is told for: Pennsylvania's carry `/pennsylvania`, or are its alone. */
+export const PENNSYLVANIA_ONLY: ReadonlySet<string> = new Set(["/stories/the-sheetz-wawa-line"]);
+export function storyState(href: string): "NJ" | "PA" {
+  return href.endsWith("/pennsylvania") || PENNSYLVANIA_ONLY.has(href) ? "PA" : "NJ";
+}
+
+/** The same story told for the other state, if there is one. */
+export function otherVersion(href: string): { href: string; state: "NJ" | "PA" } | null {
+  const other = href.endsWith("/pennsylvania") ? href.slice(0, -"/pennsylvania".length) : `${href}/pennsylvania`;
+  return STORIES.some((s) => s.href === other) ? { href: other, state: storyState(other) } : null;
+}
 
 /** A town with the latest value of each measure the stories read. */
 export type StoryTown = {
