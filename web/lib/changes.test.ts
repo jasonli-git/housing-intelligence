@@ -172,12 +172,12 @@ describe("revisedValue and changeLabel", () => {
 });
 
 describe("placeNames (Milestone 71)", () => {
-  it("adds the legal type only where two rows would read the same (critique CH9)", () => {
+  it("adds the legal type where the API gives one, for a name shared in its county (critique CH9)", () => {
     const base = { level: "municipality", county: "Hunterdon", state: "NJ" as const };
     const names = placeNames([
       place({ ...base, region_id: 1, name: "Clinton", name_lsad: "Clinton town" }),
       place({ ...base, region_id: 2, name: "Clinton", name_lsad: "Clinton township" }),
-      place({ ...base, region_id: 3, name: "Lebanon", name_lsad: "Lebanon borough" }),
+      place({ ...base, region_id: 3, name: "Lebanon", name_lsad: null }),
     ]);
     expect(names).toEqual([
       "Clinton town, Hunterdon County, NJ",

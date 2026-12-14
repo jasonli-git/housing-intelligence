@@ -1048,7 +1048,7 @@ export type FreshnessReport = {
 export type RevisedPlace = {
   region_id: number;
   name: string;
-  /** TIGER's legal name, "Clinton town": tells apart a county's same-named places (M71). */
+  /** TIGER's legal name, "Clinton town", only where its county has a same-named place (M71). */
   name_lsad?: string | null;
   level: string | null;
   /** The containing county, for a municipality. */

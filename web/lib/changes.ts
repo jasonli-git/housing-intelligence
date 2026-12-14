@@ -36,14 +36,12 @@ export function placeName(place: RevisedPlace, legal = false): string {
 }
 
 /**
- * Each row's name, with the legal type added where two rows would otherwise read the same:
- * Hunterdon County has a Clinton town and a Clinton township (critique CH9).
+ * Each row's name, with the legal type where its county has another place of the same
+ * name: Hunterdon County has a Clinton town and a Clinton township (critique CH9). The API
+ * sends the legal name only for those.
  */
 export function placeNames(places: RevisedPlace[]): string[] {
-  const plain = places.map((place) => placeName(place));
-  return places.map((place, i) =>
-    plain.indexOf(plain[i]) !== plain.lastIndexOf(plain[i]) ? placeName(place, true) : plain[i],
-  );
+  return places.map((place) => placeName(place, true));
 }
 
 /**
