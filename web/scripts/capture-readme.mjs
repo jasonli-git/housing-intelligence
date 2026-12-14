@@ -12,20 +12,31 @@ import { captureShareCard } from './story-share.mjs';
 const origin = process.env.SCREENSHOT_ORIGIN ?? 'http://localhost:3006';
 const outDir = resolve(process.env.SCREENSHOT_DIR ?? '../dist/artifacts/screenshots');
 
-// What the README shows: the entry, the state, a county and a town, every tool in the bar,
-// and the visual stories. Kept in step with the bar's links (Masthead.tsx): three of them
-// went unpictured from 2026-10-12 to 2026-10-22.
+// What the README shows, in its groups: places (both states, each kind of place page), every
+// tool in the bar, the visual stories (the library and one story), and the four pages about
+// the data (COHORT in SourcesCohort.tsx). Kept in step with the bar's links (Masthead.tsx):
+// three of them went unpictured from 2026-10-12 to 2026-10-22, and Pennsylvania, ZIPs, a
+// story and the data pages until 2026-12-14. `phone: false` skips the phone capture for a
+// page the README pictures only on a desktop.
 const PAGES = [
   { name: 'home', path: '/' },
   { name: 'new-jersey', path: '/states/new-jersey' },
+  { name: 'pennsylvania', path: '/states/pennsylvania', phone: false },
   { name: 'county', path: '/nj/mercer-county' },
   { name: 'town', path: '/nj/princeton/full' },
+  { name: 'pa-town', path: '/pa/pittsburgh', phone: false },
+  { name: 'zip', path: '/nj/zip-08540', phone: false },
   { name: 'budget-explorer', path: '/atlas?level=municipality&measure=sr1a_median_sale_price&view=latest&budget=1&income=110000' },
   { name: 'buyers-guide', path: '/nj/princeton' },
   { name: 'tax-lookup', path: '/tax' },
   { name: 'atlas', path: '/atlas' },
   { name: 'compare', path: '/compare?places=224,394,85' },
   { name: 'visual-stories', path: '/stories' },
+  { name: 'story', path: '/stories/the-wawa-line', phone: false },
+  { name: 'data', path: '/data', phone: false },
+  { name: 'sources', path: '/sources', phone: false },
+  { name: 'freshness', path: '/freshness', phone: false },
+  { name: 'changes', path: '/changes', phone: false },
 ];
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 1000, scale: 1 },
@@ -135,7 +146,8 @@ try {
       locale: 'en-US',
     });
     const page = await context.newPage();
-    for (const { name, path } of PAGES) {
+    for (const { name, path, phone = true } of PAGES) {
+      if (viewport.name === 'mobile' && !phone) continue;
       const response = await page.goto(origin + path, { waitUntil: 'networkidle', timeout: 90_000 });
       if (!response?.ok()) throw new Error(`${path}: ${response?.status() ?? 'no response'}`);
       await page.evaluate(() => document.fonts.ready);
