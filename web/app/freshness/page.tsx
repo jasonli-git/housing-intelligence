@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FreshnessTimeline, Mark } from "@/components/FreshnessTimeline";
+import { InquiryNote } from "@/components/InquiryNote";
 import { Masthead } from "@/components/Masthead";
 import { NextRelease } from "@/components/NextRelease";
 import { SourceFilter } from "@/components/SourceFilter";
@@ -12,6 +13,7 @@ import { api } from "@/lib/api";
 import {
   checkedDaysBefore,
   COVERAGE_LABEL,
+  COVERAGE_SHORT,
   coverageSplit,
   dayLabel,
   groupByCadence,
@@ -101,6 +103,8 @@ export default async function FreshnessPage() {
           <details className={styles.explainer}>
             <summary>How to read these dates</summary>
             <dl>
+              <dt>NJ, PA, US</dt>
+              <dd>Whose places a source covers: New Jersey, Pennsylvania or both. US marks national figures, such as the mortgage rate, which serve both states&rsquo; pages.</dd>
               <dt>Covers up to</dt>
               <dd>The latest period a source&rsquo;s figures describe. &ldquo;Still under way&rdquo; marks a period set in advance, such as a rent year, that has not ended yet.</dd>
               <dt>Snapshot</dt>
@@ -111,6 +115,8 @@ export default async function FreshnessPage() {
               <dd>When the data the site shows was fetched.</dd>
               <dt>Next release</dt>
               <dd>The publisher&rsquo;s own calendar, linked where it publishes one; never a date we guessed.</dd>
+              <dt>Notes</dt>
+              <dd>What a publisher told us when we asked, where no published page says it.</dd>
             </dl>
           </details>
 
@@ -126,12 +132,13 @@ export default async function FreshnessPage() {
                     <th scope="col">We last checked</th>
                     <th scope="col">We downloaded</th>
                     <th scope="col">Next release</th>
+                    <th scope="col">Notes</th>
                   </tr>
                 </thead>
                 {groups.map((group) => (
                   <tbody key={group.cadence} data-group={group.cadence}>
                     <tr className={styles.group}>
-                      <th scope="colgroup" colSpan={6}>
+                      <th scope="colgroup" colSpan={7}>
                         {group.label} <span>{group.sources.length} {group.sources.length === 1 ? "source" : "sources"}</span>
                       </th>
                     </tr>
@@ -150,7 +157,10 @@ export default async function FreshnessPage() {
                               <span data-terms="off">{source.name}</span>
                             )}
                             <span className="fresh-sub">{source.publisher}</span>
-                            <span className="fresh-sub">{COVERAGE_LABEL[source.coverage]}</span>
+                            <span className={`fresh-sub ${styles.states}`}>
+                              <span aria-hidden="true">{COVERAGE_SHORT[source.coverage]}</span>
+                              <span className="visually-hidden">{COVERAGE_LABEL[source.coverage]}</span>
+                            </span>
                           </th>
                           <td data-label="Status">
                             <span className={styles.status}>
@@ -190,6 +200,16 @@ export default async function FreshnessPage() {
                           <td data-label="We downloaded">{dayLabel(source.acquired_at)}</td>
                           <td data-label="Next release">
                             <NextRelease source={source} builtAt={report.generated_at} />
+                          </td>
+                          {/* What a publisher told us when we asked (the newest answer), where
+                              no published page says it. Empty for most sources. */}
+                          <td data-label="Notes" className={styles.notes}>
+                            {source.inquiries?.at(-1) && (
+                              <InquiryNote
+                                inquiry={source.inquiries.at(-1)!}
+                                headline={source.expected_by === "inquiry" ? `${source.inquiries.at(-1)!.office} told us` : undefined}
+                              />
+                            )}
                           </td>
                         </tr>
                       );

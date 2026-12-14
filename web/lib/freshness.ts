@@ -224,6 +224,15 @@ export const COVERAGE_LABEL: Record<SourceCoverage, string> = {
   national: "National figures only",
 };
 
+/** The same, as postal codes for the table's source column (the full name stays for
+ *  screen readers). National series serve both states' pages. */
+export const COVERAGE_SHORT: Record<SourceCoverage, string> = {
+  nj_pa: "NJ PA",
+  nj: "NJ",
+  pa: "PA",
+  national: "US",
+};
+
 /** Whether a source serves a reader looking at one state: national figures serve both. */
 export function coversState(coverage: SourceCoverage, state: "NJ" | "PA"): boolean {
   return coverage !== (state === "NJ" ? "pa" : "nj");
