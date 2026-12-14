@@ -1424,3 +1424,30 @@ milestone. Results from an experiment might inform them, but putting nowcasts or
 forecasts on the website stays a separate decision.
 
 Do not implement yet.
+
+## One national AI reading on the home page, with a switch
+
+**Status:** Possible direction (owner, 2026-12-13). Perhaps after Milestone 65.
+
+Instead of a reading for each county or state, consider one AI reading of the national
+housing market on the home page.
+
+- **Switch:** while the reading is current, it shows by default, with a switch to the
+  structured summary already on the home page ("A typical 30-year mortgage rate is …"),
+  much like the briefing and full-page switch on place pages. When it is stale, the
+  switch goes away and the structured summary shows on its own.
+- **More measures:** the reading may need more national figures than the current 14 to
+  give a fuller picture, for example inventory, sales volume or an affordability
+  measure.
+- **Keeping it current:** the national figures move weekly, so a reading written by hand
+  would show for about a week, then fall back to the summary. Keeping it showing would
+  mean rewriting it automatically in the Friday refresh, with the existing number checks.
+  That reverses "nothing regenerates on its own" for this one reading. Not decided.
+- **Cost:** about a cent or two a week. The main cost is upkeep, not the model.
+
+**Context.** All 21 New Jersey county readings date from a single run on 2026-10-22 and
+have been stale and hidden since; the Friday refresh never ran `hip explain`. The owner
+wants them left hidden for now. A national reading would also touch PRODUCT.md's open
+question of whether the home page leads with search, stories or a market summary.
+
+Do not implement yet.
