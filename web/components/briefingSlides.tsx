@@ -157,7 +157,7 @@ export function slidesFor(data: GuideData, nj: Medians, { art, builtAt, scope = 
       body: <><Strip level={price} low="Least expensive" high="Most expensive" middle={middle} />{sale && zhvi && <p className="bf-note">Zillow’s estimate for the typical home is {usd(zhvi.value)}. Sales count only homes that changed hands.</p>}</> },
     ...(theTowns ? [theTowns] : []),
     { key: "tax", notes: noteOf(check("tax")), section: "Cost", kicker: "Property taxes", standing: stand(tax), source: sourceOf(tax), flagged: Boolean(check("tax")?.flag),
-      headline: tax ? (highest(tax) <= 50 ? `Taxes here are the ${ordinal(highest(tax))} highest of ${tax.of} ${state} ${nouns}` : `Taxes here are ${say(tax, "higher than", "lower than")}`) : state === "PA" ? "Pennsylvania’s tax bills are not published here" : "No tax bill is published here",
+      headline: tax ? (highest(tax) <= 50 && highest(tax) <= (tax.of ?? 0) / 4 ? `Taxes here are the ${ordinal(highest(tax))} highest of ${tax.of} ${state} ${nouns}` : `Taxes here are ${say(tax, "higher than", "lower than")}`) : state === "PA" ? "Pennsylvania’s tax bills are not published here" : "No tax bill is published here",
       figure: tax ? { value: usd(tax.value), label: "typical tax bill a year", versus: versus(nj.modiv_median_tax_bill, usd) } : undefined,
       why: state === "PA" ? "Pennsylvania has no statewide file of tax bills like New Jersey’s; this site reads New Jersey’s alone." : "New Jersey’s tax bills are set by each town’s and school district’s budget, so they differ widely between neighbours.",
       body: <><Strip level={tax} low="Lowest bills" high="Highest bills" middle={middle} />{check("tax")?.flag && <p className="bf-flag">{check("tax")!.flag}</p>}</> },

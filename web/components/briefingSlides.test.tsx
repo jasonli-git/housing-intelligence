@@ -130,6 +130,12 @@ describe("a county's briefing (Milestone 65)", () => {
     expect(slides.some((s) => s.key === "towns")).toBe(false);
   });
 
+  it("ranks a county's tax bill by place only near the top, never \"20th highest of 21\"", () => {
+    const tax = (percentile: number, rank: number) => slidesFor(county([level("modiv_median_tax_bill", 9_000, percentile, { of: 21, rank })], "NJ"), {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "tax")!.headline;
+    expect(tax(95, 2)).toBe("Taxes here are the 2nd highest of 21 NJ counties");
+    expect(tax(5, 20)).toBe("Taxes here are lower than in 95% of NJ counties");
+  });
+
   it("does not say a top county beats 100% of counties", () => {
     const top = county([level("sr1a_median_sale_price", 900_000, 100, { of: 21 })], "NJ");
     expect(slidesFor(top, {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "price")!.headline).toBe("Homes here cost more than in any other NJ county");
