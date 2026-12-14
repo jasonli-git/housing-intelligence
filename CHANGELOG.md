@@ -13,6 +13,11 @@ are not yet recorded here.
 
 ### Added
 
+- **County briefings** (Milestone 65, ARCHITECTURE #579): every county in New Jersey and
+  Pennsylvania opens a short briefing at its address, set against its state's median
+  county, with an "Its towns" slide showing the cheapest and dearest towns (and, in New
+  Jersey, the lowest and highest tax bills), each linked. The full page moves to `/full`.
+  `/guide` finds counties too.
 - **Pennsylvania visual stories** (Milestone 70, ARCHITECTURE #577): an "Only in
   Pennsylvania" section in the stories library. It leads with *The Sheetz–Wawa line*,
   new, which counts both chains' stores by town from Overture and OpenStreetMap

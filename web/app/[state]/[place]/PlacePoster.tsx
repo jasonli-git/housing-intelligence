@@ -920,6 +920,11 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
       <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.compact} ${styles.plain} ${acts.page}`} suppressHydrationWarning>
         <Crumbs trail={[{ href: "/", label: "Home" }, ...stateCrumbs(region.state_code)]} here={name} />
         <PosterNav links={countyLinks} end={<PlaceDownload regionId={regionId} geoid={region.geoid} name={name} figures={[...packet.levels, ...packet.metrics]} compact />} />
+        {/* Milestone 65: a county's briefing is its address too, so it gets the same switch. */}
+        <nav className={acts.views} aria-label="View">
+          <span aria-current="page">Full page</span>
+          <Link href={regionPath(regionId)}>Briefing</Link>
+        </nav>
 
         <header className={`${styles.panel} ${styles.hero} ${acts.hero}`} data-kind="county">
           {region.state_code === "NJ" && <GardenStateArtwork header />}
@@ -1045,7 +1050,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
     <ul>{glance.map(({ t, l }) => <li key={t.key}><a href={`#${GLANCE_AT[t.key]}`}>
       <strong>{l.unit === "year" ? String(Math.round(l.value)) : formatMetric(l.value, l.unit, l.metric_id)}</strong>
       <span>{t.label}</span>
-      <small>{takeawayShare(l, t.more, t.less, st)}</small>
+      <small>{takeawayShare(l, t.more, t.less, st, unitPlural)}</small>
     </a></li>)}</ul>
   </div>;
   const conclusion: Record<string, string | null> = {
@@ -1055,7 +1060,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
     tax: taxBill ? `Property tax is ${dollars(taxBill.value)} a year${taxStanding ? `, ${taxStanding.charAt(0).toLowerCase()}${taxStanding.slice(1)}` : ""}` : null,
     renting: rent !== null ? (rentShare !== null ? `Renting takes ${rentShare.toFixed(0)}% of a typical income here` : `Rent runs ${dollars(rent)} a month`) : null,
     housing: (bedrooms.length > 0 || owned !== null || stock.length > 0) ? (threePlus > 0 ? `${(threePlus * 100).toFixed(0)}% of homes have three or more bedrooms` : owned !== null ? `${(owned * 100).toFixed(0)}% of homes are owner-occupied` : null) : null,
-    area: level("acs_mean_commute_minutes")?.percentile != null ? `The average commute is ${Math.round(level("acs_mean_commute_minutes")!.value)} minutes, ${takeawayShare(level("acs_mean_commute_minutes")!, "longer than", "shorter than", st)}` : workBars.length > 0 && elsewhere !== null ? `${elsewhere.toFixed(0)}% of residents work outside ${isZip ? "the ZIP code" : "town"}` : null,
+    area: level("acs_mean_commute_minutes")?.percentile != null ? `The average commute is ${Math.round(level("acs_mean_commute_minutes")!.value)} minutes, ${takeawayShare(level("acs_mean_commute_minutes")!, "longer than", "shorter than", st, unitPlural)}` : workBars.length > 0 && elsewhere !== null ? `${elsewhere.toFixed(0)}% of residents work outside ${isZip ? "the ZIP code" : "town"}` : null,
   };
 
   // #522: each section's figure set against the state's median town or ZIP code,
@@ -1099,7 +1104,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
       {/* #520: the same town two ways; the briefing is the town's own address. */}
       {briefs && <nav className={acts.views} aria-label="View">
         <span aria-current="page">Full page</span>
-        <Link href={regionPath(regionId)}>Briefing <small>7 slides</small></Link>
+        <Link href={regionPath(regionId)}>Briefing</Link>
       </nav>}
 
       <header className={`${styles.panel} ${styles.hero} ${acts.hero}`} data-kind={isZip ? "zip" : "town"} data-nomap={briefs ? "" : undefined}>

@@ -21,10 +21,9 @@ optional AI layer only explains figures that were already computed.
 > <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
 > and five visual stories of its own.
 >
-> **Latest.** Pennsylvania's visual stories: an "Only in Pennsylvania" section led by
-> *The Sheetz–Wawa line*, four stories retold for its towns and counties, and the pages
-> about the data (how current each source is, and which figures were revised) for both
-> states.
+> **Latest.** County briefings: every county in New Jersey and Pennsylvania now opens a
+> short briefing, set against its state's median county, with a slide on the spread
+> between its cheapest and dearest towns. The full page is one switch away.
 >
 > **Next.** Milestone 65, county briefings, is the one planned. See [ROADMAP.md](docs/ROADMAP.md) and
 > [CHANGELOG.md](CHANGELOG.md).
@@ -42,7 +41,7 @@ Taken from the build each deploy ships, so they always show the live site (ARCHI
 |---|---|
 | <a href="https://housing.jasonli.app/"><img src="https://housing-data.jasonli.app/screenshots/home-desktop.png" alt="Home page" width="420"></a><br>**Home** — search any place, or start from a tool | <a href="https://housing.jasonli.app/states/new-jersey"><img src="https://housing-data.jasonli.app/screenshots/new-jersey-desktop.png" alt="New Jersey page" width="420"></a><br>**New Jersey** — the state, its 21 counties |
 | <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-desktop.png" alt="Mercer County page" width="420"></a><br>**A county** — costs, the towns, about the place | <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/town-desktop.png" alt="Princeton page" width="420"></a><br>**A town** — its briefing, every figure one switch away |
-| <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/guide"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any town in seven slides |
+| <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/guide"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any NJ town or county, in a few slides |
 | <a href="https://housing.jasonli.app/tax"><img src="https://housing-data.jasonli.app/screenshots/tax-lookup-desktop.png" alt="Property tax lookup" width="420"></a><br>**Property tax lookup** — any address’s bill | <a href="https://housing.jasonli.app/atlas"><img src="https://housing-data.jasonli.app/screenshots/atlas-desktop.png" alt="Housing map" width="420"></a><br>**Housing map** — every measure on a map |
 | <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s and Pennsylvania’s figures, drawn |
 
@@ -71,9 +70,9 @@ Google Sheet the workbook syncs from (ARCHITECTURE #562).
 - **What comes with a place** — flood risk, drinking water and lead lines, utilities and
   broadband, schools, commutes and transit, affordable housing, and who is moving in.
 - **Cheaper alternatives** — towns and ZIP codes like this one that cost less.
-- **Five tools** — a budget explorer, a seven-slide briefing on any town, a property tax lookup for any
-  address in the state, a housing map of every measure, and a page comparing up to
-  four places side by side, shareable by its link.
+- **Five tools** — a budget explorer, a short briefing on any New Jersey town or any
+  county, a property tax lookup for any address in the state, a housing map of every
+  measure, and a page comparing up to four places side by side, shareable by its link.
 - **Sourced and honest** — every figure names its source, date and kind; survey figures
   carry their margin of error and uncertain ranks a range; revisions are recorded.
 - **Plain-language readings** — an AI reading per county that may state only figures the

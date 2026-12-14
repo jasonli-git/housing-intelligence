@@ -132,6 +132,9 @@ body:has(.bf-page) main.bf-page {
 .bf-strip-ends small:last-child { text-align: right; }
 .bf-slide ol.bf-next { list-style: decimal; padding-left: 1.4em; }
 .bf-slide .bf-strip-ends { font-size: .8em; }
+/* A county's towns (Milestone 65): many small dots, not the one place's large one. */
+.bf-towns .bf-strip-track i { width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: .7; box-shadow: none; background: var(--bf); }
+.bf-slide .bf-towns .bf-strip-track i { box-shadow: none; }
 
 /* Speaker notes and full screen. */
 .bf-tools { display: flex; align-items: center; gap: 10px; }

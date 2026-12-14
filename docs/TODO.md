@@ -29,26 +29,23 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 70: Pennsylvania visual stories
+## Now — Milestone 65: County briefings
 
-On `milestone/m70-pennsylvania-stories` (owner, 2026-12-13). Milestone 69 merged on
-2026-12-13 ([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and
-reaches the live site with Friday 2026-12-18's refresh; ROADMAP marks it done after.
+On `milestone/m65-county-briefings` (owner, 2026-12-13). Milestones 69 and 70 merged on
+2026-12-13 and reach the live site with Friday 2026-12-18's refresh; ROADMAP marks them
+done after.
 
-- [x] Story data for either state: `web/lib/storyData.ts` takes a state, New Jersey the
-  default.
-- [x] Addresses: a Pennsylvania version at `/stories/<slug>/pennsylvania`; a story only
-  Pennsylvania has at `/stories/<slug>`; New Jersey's unchanged.
-- [x] The stories library: an "Only in Pennsylvania" section holding the Sheetz–Wawa line
-  and the four Pennsylvania versions; each version links to the other from its page.
-- [x] Sheetz counted from Overture and OpenStreetMap, as Wawa is; then *The Sheetz and Wawa
-  line*.
-- [x] Ports: *Living higher*, *Where you can see the stars*, *What quiet costs*, *The
-  hottest counties*.
-- [x] `/freshness` and `/changes` for both states, with an Impeccable critique before and
-  after (ARCHITECTURE #578): 23 → 29/40 and 19 → 24/40.
-- [x] Docs, a decision superseding #566's "story figures stay New Jersey's" (#577), tests,
-  PR.
+- [x] Every county in New Jersey and Pennsylvania (88) gets a briefing at its address; its
+  full page moves to `/full`, with the Briefing | Full page switch on both (#520).
+- [x] The slides set a county against its state's median county, and a town against New
+  Jersey's median town; where a state publishes no figure (Pennsylvania's tax bills), the
+  slide says so.
+- [x] An "Its towns" slide for counties: the cheapest and dearest towns, and the lowest and
+  highest tax bills in New Jersey, each linked to its town.
+- [x] Fixed rules only, no AI readings: the decision replacing #511's "reusing their
+  published readings" (ARCHITECTURE #579).
+- [x] `/guide` searches counties too.
+- [x] Docs, tests, PR.
 
 ## Open
 
