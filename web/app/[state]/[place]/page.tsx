@@ -29,10 +29,12 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   if (regionId === null || !region) return {};
   if (hasBriefing(regionId)) {
     const top = standsOut((await api.packet(regionId, "5y"))?.levels ?? []).map((x) => x.t.topic);
-    const stands = top.length ? `stands out on ${top.join(", ").replace(/, ([^,]*)$/, " and $1")}` : "in seven slides";
+    const stands = top.length ? `stands out on ${top.join(", ").replace(/, ([^,]*)$/, " and $1")}` : "in a few slides";
+    const county = region.level === "county";
+    const median = `${region.state_code === "PA" ? "Pennsylvania" : "New Jersey"}’s median ${county ? "county" : "town"}`;
     return pageMetadata({
       title: `${regionTitle(region)} — Housing`,
-      description: `${placeLine(region)}. A seven-slide briefing: ${region.name} ${stands}, with prices, taxes, flood risk and its homes beside New Jersey’s median town.`,
+      description: `${placeLine(region)}. A short briefing: ${region.name} ${stands}, with prices, ${county ? "its towns, " : ""}taxes, flood risk and its homes beside ${median}.`,
       path: regionPath(regionId),
     });
   }

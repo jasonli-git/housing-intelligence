@@ -23,6 +23,9 @@
 :root {
   /* The briefing's slide (#498): white paper in either theme, like a presentation. */
   --slide-paper: #ffffff; --slide-ink: #16181c; --slide-muted: #5d6169; --slide-rule: #d9dbe0;
+  /* Each kind of briefing's accent on the white slide (Milestone 65): a town's is the town
+     teal's light value; a county's an indigo, the site's county green being too close. */
+  --slide-town: #267775; --slide-county: #4a43a8; --slide-guide: #925460;
   --slide-flag: #b7791f; --slide-flag-text: #8a5a12; --slide-link: #1f5fa8;
   --slide-stage: light-dark(#ffffff, #000000); --slide-grid: light-dark(#0000000f, #ffffff14);
   /* The compare page's ledger (mock, 2026-11-11): cool paper ruled in columns. */

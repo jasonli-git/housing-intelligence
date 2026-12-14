@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { PacketLevel } from "@/lib/api";
 import type { GuideData } from "@/lib/guide";
-import { slidesFor } from "./briefingSlides";
+import { slidesFor, type CountyTowns, type Scope } from "./briefingSlides";
 
 /** A figure with a statewide standing: `percentile` is the share of towns it does better than. */
 function level(metric_id: string, value: number, percentile: number | null, extra: Partial<PacketLevel> = {}): PacketLevel {
@@ -71,5 +71,91 @@ describe("a town's briefing", () => {
   it("sends every figure to the town's full page", () => {
     render(<>{slidesFor(hoboken, {}, { builtAt }).at(-1)!.body}</>);
     expect(screen.getByRole("link", { name: "Hoboken’s full page" }).getAttribute("href")).toBe("/nj/hoboken/full");
+  });
+});
+
+const PA: Scope = { state: "PA", stateName: "Pennsylvania", noun: "county", nouns: "counties" };
+const NJ_COUNTY: Scope = { state: "NJ", stateName: "New Jersey", noun: "county", nouns: "counties" };
+
+function county(levels: PacketLevel[], state = "PA"): GuideData {
+  const base = town(levels);
+  return { ...base, region: { region_id: 393733, geoid: "42003", level: "county", name: "Allegheny", label: `Allegheny County, ${state}`, state_code: state, parent: null } };
+}
+
+const towns: CountyTowns = {
+  count: 130,
+  priceLabel: "Zillow’s typical home value",
+  price: { low: { id: 395000, name: "Braddock", value: 52_000 }, high: { id: 395917, name: "Edgeworth", value: 1_058_000 }, with: 48, values: [52_000, 200_000, 1_058_000] },
+  tax: null,
+  ids: new Set([395000, 395917]),
+  spread: {},
+};
+
+describe("a county's briefing (Milestone 65)", () => {
+  const allegheny = county([
+    level("zhvi_sfr", 240_000, 61, { of: 67 }),
+    level("fema_flood_homes_share", 0.01, 2, { unit: "share", of: 67 }),
+    level("acs_median_year_built", 1955, 15, { unit: "year", of: 67 }),
+  ]);
+
+  it("adds Its towns after the price slide, and names the county in full", () => {
+    const slides = slidesFor(allegheny, {}, { builtAt, scope: PA, towns });
+    expect(slides.map((s) => s.key)).toEqual(["title", "bottom", "price", "towns", "tax", "flood", "homes", "sources"]);
+    expect(slides[0].headline).toBe("Allegheny County");
+  });
+
+  it("is set against its state's counties, not New Jersey's towns", () => {
+    const by = Object.fromEntries(slidesFor(allegheny, { zhvi_sfr: 200_000 }, { builtAt, scope: PA, towns }).map((s) => [s.key, s]));
+    expect(by.price.headline).toBe("Homes here cost more than in 61% of PA counties");
+    expect(by.price.figure!.versus).toBe("PA median county: $200,000");
+    expect(by.homes.headline).toBe("Homes here are older than in 85% of PA counties");
+    expect(by.bottom.why).toBe("Only three of the six figures this slide compares are published here; each is set against Pennsylvania’s median county.");
+  });
+
+  it("says Pennsylvania's tax bills are not published, rather than dropping the slide", () => {
+    const tax = slidesFor(allegheny, {}, { builtAt, scope: PA, towns }).find((s) => s.key === "tax")!;
+    expect(tax.headline).toBe("Pennsylvania’s tax bills are not published here");
+    expect(tax.figure).toBeUndefined();
+  });
+
+  it("gives the spread between its towns, each end linked, and counts the towns with no figure", () => {
+    const slide = slidesFor(allegheny, {}, { builtAt, scope: PA, towns }).find((s) => s.key === "towns")!;
+    expect(slide.headline).toBe("Its dearest town costs 20.3 times its cheapest");
+    expect(slide.figure!.value).toBe("20.3×");
+    render(<>{slide.body}</>);
+    expect(screen.getByRole("link", { name: "Edgeworth" }).getAttribute("href")).toMatch(/^\/pa\//);
+    expect(screen.getByText(/48 of 130 towns have a figure/)).toBeTruthy();
+  });
+
+  it("leaves Its towns out where fewer than two towns have a figure", () => {
+    const slides = slidesFor(allegheny, {}, { builtAt, scope: PA, towns: { ...towns, price: null } });
+    expect(slides.some((s) => s.key === "towns")).toBe(false);
+  });
+
+  it("ranks a county's tax bill by place only near the top, never \"20th highest of 21\"", () => {
+    const tax = (percentile: number, rank: number) => slidesFor(county([level("modiv_median_tax_bill", 9_000, percentile, { of: 21, rank })], "NJ"), {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "tax")!.headline;
+    expect(tax(95, 2)).toBe("Taxes here are the 2nd highest of 21 NJ counties");
+    expect(tax(5, 20)).toBe("Taxes here are lower than in 95% of NJ counties");
+  });
+
+  it("draws its towns beneath the county's own line, on the slide's measure", () => {
+    const spread = { zhvi_sfr: { metric: "zhvi_sfr", of: 677, values: new Map([[1, 100_000], [2, 300_000]]), pcts: [10, 70] } };
+    const withSpread = { ...towns, spread: { ...spread, price: spread.zhvi_sfr } };
+    const slide = slidesFor(allegheny, {}, { builtAt, scope: PA, towns: withSpread }).find((s) => s.key === "price")!;
+    const { container } = render(<>{slide.body}</>);
+    expect([...container.querySelectorAll(".bf-strip-towns i")].map((i) => (i as HTMLElement).style.left)).toEqual(["10%", "70%"]);
+    expect(container.textContent).toContain("Its 2 towns with a figure, among PA’s 677");
+  });
+
+  it("says why a flood share is missing where FEMA's map falls short", () => {
+    const capeMay = county([level("fema_mapped_homes_share", 0.846, 50, { unit: "ratio", of: 21 })], "NJ");
+    const flood = slidesFor(capeMay, {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "flood")!;
+    expect(flood.headline).toBe("FEMA’s flood map covers only 85% of homes here");
+    expect(flood.why).toMatch(/at least 95%/);
+  });
+
+  it("does not say a top county beats 100% of counties", () => {
+    const top = county([level("sr1a_median_sale_price", 900_000, 100, { of: 21 })], "NJ");
+    expect(slidesFor(top, {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "price")!.headline).toBe("Homes here cost more than in any other NJ county");
   });
 });

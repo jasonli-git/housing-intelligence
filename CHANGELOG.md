@@ -13,6 +13,14 @@ are not yet recorded here.
 
 ### Added
 
+- **County briefings** (Milestone 65, ARCHITECTURE #579): every county in New Jersey and
+  Pennsylvania opens a short briefing at its address, set against its state's median
+  county, with an "Its towns" slide showing the cheapest and dearest towns (and, in New
+  Jersey, the lowest and highest tax bills), each linked. The full page moves to `/full`.
+  `/guide` finds counties too. A county's deck opens on its own map, its towns shaded by
+  price; each slide shows its towns beneath the county's figure; counties and towns each
+  have their own accent colour. Where FEMA's flood map covers under 95% of homes, the
+  flood slide now says so.
 - **Pennsylvania visual stories** (Milestone 70, ARCHITECTURE #577): an "Only in
   Pennsylvania" section in the stories library. It leads with *The Sheetz–Wawa line*,
   new, which counts both chains' stores by town from Overture and OpenStreetMap

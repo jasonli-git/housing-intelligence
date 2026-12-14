@@ -9,7 +9,7 @@ import type { SearchEntry } from "@/lib/search";
 
 /**
  * `/guide`, the briefing's entry in the Menu, as a search (ARCHITECTURE #520): picking a
- * town opens its own address, which is its briefing. An older link's `?place=<id>` is
+ * town or county opens its own address, which is its briefing. An older link's `?place=<id>` is
  * sent to that town's address, since the briefing no longer loads in this page.
  */
 export function BriefingSearch() {
@@ -30,8 +30,8 @@ export function BriefingSearch() {
     entries={entries}
     failed={failed}
     onPick={(entry) => router.push(regionPath(entry.id))}
-    label="Search a New Jersey town for its briefing"
-    placeholder="Search a town, e.g. Princeton"
+    label="Search a New Jersey town, or a county in New Jersey or Pennsylvania, for its briefing"
+    placeholder="Search a town or county, e.g. Princeton"
     name="briefing-town"
   />;
 }

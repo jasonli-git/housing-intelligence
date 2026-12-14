@@ -14,6 +14,8 @@
   --kind-zip: light-dark(#735e91, #d2bce9);
   --kind-budget: light-dark(#a44e34, #edb09b);
   --kind-guide: light-dark(#925460, #d7a3ad);
+  /* A county's briefing (Milestone 65): its own accent, apart from the town teal. */
+  --kind-county-briefing: light-dark(#4a43a8, #b8b3f2);
   --kind-tax: light-dark(#006977, #8ed9e2);
   --kind-help: light-dark(#59654a, #c4d1b2);
 }

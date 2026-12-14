@@ -18,23 +18,29 @@ export const ordinal = (n: number) => `${n}${[11, 12, 13].includes(n % 100) ? "t
 
 export type Standing = { mark: "typical" | "high" | "low" | "very-high" | "very-low"; words: string; short: string };
 
-/** Where a figure sits among the state's places, in words. */
-export function standing(level: PacketLevel | null | undefined): Standing | null {
+/** Where a figure sits among its state's places, in words. */
+export function standing(level: PacketLevel | null | undefined, state = "NJ"): Standing | null {
   if (!level || level.percentile == null) return null;
   const p = sizePct(level);
   const of = `${ordinal(highest(level))} highest of ${level.of}`;
-  if (p >= 90) return { mark: "very-high", words: `Top tenth in NJ · ${of}`, short: "Top tenth in NJ" };
-  if (p >= 70) return { mark: "high", words: `Above most of NJ · ${of}`, short: "Above most of NJ" };
-  if (p <= 10) return { mark: "very-low", words: `Bottom tenth in NJ · ${of}`, short: "Bottom tenth in NJ" };
-  if (p <= 30) return { mark: "low", words: `Below most of NJ · ${of}`, short: "Below most of NJ" };
-  return { mark: "typical", words: `Typical for NJ · ${of}`, short: "Typical for NJ" };
+  if (p >= 90) return { mark: "very-high", words: `Top tenth in ${state} · ${of}`, short: `Top tenth in ${state}` };
+  if (p >= 70) return { mark: "high", words: `Above most of ${state} · ${of}`, short: `Above most of ${state}` };
+  if (p <= 10) return { mark: "very-low", words: `Bottom tenth in ${state} · ${of}`, short: `Bottom tenth in ${state}` };
+  if (p <= 30) return { mark: "low", words: `Below most of ${state} · ${of}`, short: `Below most of ${state}` };
+  return { mark: "typical", words: `Typical for ${state} · ${of}`, short: `Typical for ${state}` };
 }
 
-/** "more than in 94% of NJ towns" / "less than in 70%": a percentile in words, among
- * the place's own state's towns (ranks count within a state, Milestone 63). */
-export const share = (l: PacketLevel, more: string, less: string, state = "NJ") => {
+/** "more than in 94% of NJ towns" / "less than in 70% of PA counties": a percentile in
+ * words, among the place's own state's places of its kind (ranks count within a state,
+ * Milestone 63; a county ranks among counties, Milestone 65). */
+export const share = (l: PacketLevel, more: string, less: string, state = "NJ", places = "towns") => {
   const p = Math.round(sizePct(l));
-  return p >= 50 ? `${more} in ${p}% of ${state} towns` : `${less} in ${100 - p}% of ${state} towns`;
+  // The very top or bottom of the state: "more than in 100% of NJ counties" read as more
+  // than itself (Milestone 65; with 21 counties the top one rounds to 100).
+  const one = places === "counties" ? "county" : places.replace(/s$/, "");
+  if (p >= 100) return `${more} in any other ${state} ${one}`;
+  if (p <= 0) return `${less} in any other ${state} ${one}`;
+  return p >= 50 ? `${more} in ${p}% of ${state} ${places}` : `${less} in ${100 - p}% of ${state} ${places}`;
 };
 
 /** The briefing's six takeaway topics. The first published id of each is the one read. */

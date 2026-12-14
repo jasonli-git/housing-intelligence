@@ -1,5 +1,12 @@
 /* #498, #520: a town's briefing deck. */
 .bf-page { --bf: var(--kind-guide, var(--text-primary)); max-width: 980px; margin: 0 auto; padding-block: 24px 56px; }
+/* Milestone 65: each kind of briefing has its own accent, so a town's and a county's are
+   told apart at a glance. A town's is the site's town teal (kinds.css); a county's is an
+   indigo, since the site's county green sits too close to the town teal to tell apart. The
+   accent marks only what is this place's: its dot, its map, the current slide. */
+.bf-page { --bf-paper: var(--slide-guide); }
+.bf-page[data-scope="town"] { --bf: var(--kind-town); --bf-paper: var(--slide-town); }
+.bf-page[data-scope="county"] { --bf: var(--kind-county-briefing); --bf-paper: var(--slide-county); }
 .bf-start { text-align: center; display: grid; gap: 10px; justify-items: center; padding-top: 6vh; }
 .bf-start h2 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; }
 .bf-start p { margin: 0; color: var(--text-muted); }
@@ -18,7 +25,7 @@
 .bf-progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .bf-progress button { display: block; width: 100%; height: 6px !important; min-height: 0 !important; border: 0; border-radius: 99px; background: var(--plate-strong-rule); cursor: pointer; padding: 0; }
 .bf-progress button[data-flag="true"] { background: color-mix(in srgb, var(--notice) 55%, transparent); }
-.bf-progress button[aria-current="step"] { background: var(--text-primary); }
+.bf-progress button[aria-current="step"] { background: var(--bf); }
 .bf-slide { min-height: 480px; padding: clamp(24px, 5vw, 48px); border-radius: 28px; border: 1px solid var(--glass-edge, var(--plate-strong-rule)); background: var(--glass); display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; }
 @keyframes bf-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bf-slide { animation: none; } }
@@ -58,6 +65,9 @@
    Type is sized to the slide's own width (container units), so it scales as a whole. */
 .bf-frame { container-type: inline-size; width: 100%; margin: 0 auto; }
 .bf-slide {
+  /* The slide is always white paper: a light-dark() accent resolves where it is declared,
+     on the page, so the slide takes the accent's light value by name. */
+  color-scheme: light; --bf: var(--bf-paper);
   --text-primary: var(--slide-ink); --text-muted: var(--slide-muted); --plate-strong-rule: var(--slide-rule); --surface-card: var(--slide-paper);
   aspect-ratio: 16 / 9; min-height: 0 !important; height: auto; overflow: hidden;
   border-radius: 0 !important; border: 0 !important; background: var(--slide-paper) !important; color: var(--slide-ink);
@@ -74,7 +84,7 @@
 .bf-slide .bf-checks li, .bf-slide .bf-next li { padding: .5cqw 0; grid-template-columns: 14cqw 1fr; }
 .bf-slide .bf-stack { height: 5cqw; }
 .bf-slide .bf-stack :is(b, small) { font-size: .8em; }
-.bf-slide .bf-strip-track i { box-shadow: 0 0 0 .3cqw var(--slide-paper); }
+.bf-slide .bf-strip-track i { box-shadow: 0 0 0 .3cqw var(--slide-paper); background: var(--bf); }
 .bf-slide .bf-standing[data-mark^="very"], .bf-slide .bf-kicker em { border-color: var(--slide-flag); color: var(--slide-flag-text); }
 .bf-slide .bf-flag { border-left-color: var(--slide-flag); }
 .bf-slide a { color: var(--slide-link); }
@@ -101,7 +111,7 @@ body:has(.bf-page) main.bf-page {
 /* First design batch: section header, action title, key figure, footer, tiles. */
 .bf-slide { gap: 1.2cqw !important; padding-bottom: 2.4cqw !important; }
 .bf-sections { display: flex; gap: 2.2cqw; font-size: .72em; letter-spacing: .08em; text-transform: uppercase; color: var(--slide-muted); padding-bottom: 1cqw; border-bottom: 1px solid var(--slide-rule); }
-.bf-sections span[data-on="true"] { color: var(--slide-ink); font-weight: 600; box-shadow: 0 calc(1cqw + 1px) 0 -.1cqw var(--slide-ink); }
+.bf-sections span[data-on="true"] { color: var(--slide-ink); font-weight: 600; box-shadow: 0 calc(1cqw + 1px) 0 -.1cqw var(--bf); }
 .bf-slide .bf-kicker { margin-top: .6cqw; }
 .bf-slide .bf-headline { font-size: 2.7cqw; max-width: 34ch; font-weight: 500; }
 .bf-main { flex: 1; min-height: 0; display: grid; grid-template-columns: auto 1fr; gap: 4cqw; align-items: start; }
@@ -132,6 +142,17 @@ body:has(.bf-page) main.bf-page {
 .bf-strip-ends small:last-child { text-align: right; }
 .bf-slide ol.bf-next { list-style: decimal; padding-left: 1.4em; }
 .bf-slide .bf-strip-ends { font-size: .8em; }
+/* A county's towns (Milestone 65): many small dots, not the one place's large one. */
+.bf-slide :is(.bf-towns .bf-strip-track, .bf-strip-towns) i { width: 1cqw; height: 1cqw; min-width: 7px; min-height: 7px; margin: 0; translate: -50% -50%; opacity: .55; box-shadow: none; background: var(--bf); }
+.bf-slide .bf-strip-towns { height: .5cqw; min-height: 3px; margin-top: 1.4cqw; background: var(--slide-rule); }
+.bf-strip-caption { font-size: .8em; color: var(--slide-muted); }
+/* A county's title map: its towns shaded by price, with a small key beneath. */
+.bf-county-art { flex-direction: column; align-items: flex-end; gap: 1cqw; }
+.bf-county-art .bf-title-map { height: auto; max-height: calc(100% - 4cqw); }
+.bf-map-key { margin: 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .8cqw; font-size: .55em; color: var(--slide-muted); }
+.bf-map-key i { display: inline-flex; gap: 2px; }
+.bf-map-key b { width: 2cqw; min-width: 12px; height: 1cqw; min-height: 7px; background: var(--bf); }
+.bf-map-none { flex-basis: 100%; text-align: right; }
 
 /* Speaker notes and full screen. */
 .bf-tools { display: flex; align-items: center; gap: 10px; }
@@ -175,7 +196,7 @@ body:has(.bf-page) main.bf-page > .tool-head { width: min(96vw, calc((100vh - 23
   .bf-deck { width: 100%; }
   .bf-slide { aspect-ratio: auto !important; min-height: calc(100svh - 320px) !important; padding: 16px 18px 10px !important; gap: 10px !important; font-size: 15px !important; border-radius: 16px !important; touch-action: pan-y; }
   .bf-sections { gap: 12px; font-size: 10px; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
-  .bf-sections span[data-on="true"] { box-shadow: 0 9px 0 -1px var(--slide-ink); }
+  .bf-sections span[data-on="true"] { box-shadow: 0 9px 0 -1px var(--bf); }
   .bf-slide .bf-kicker { margin-top: 2px; font-size: 12px; }
   .bf-slide .bf-headline { font-size: 23px !important; line-height: 1.18; max-width: none; }
   .bf-slide[data-plain="true"][aria-label^="1 of"] .bf-headline { font-size: 46px !important; }

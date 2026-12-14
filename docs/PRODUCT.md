@@ -49,8 +49,8 @@ figures the data holds.
 - **Coverage:** New Jersey in full (the state, 21 counties, 564 towns, 598 ZIP codes) and
   Pennsylvania (67 counties, 2,571 towns, 1,833 ZIP codes) without New Jersey's tax
   records; it has five visual stories of its own (Milestone 70). Other states: none yet.
-- **Pages:** a page for every place (a New Jersey town's address opens its seven-slide
-  briefing, with the full page at `/full`), state pages, a housing map of every measure,
+- **Pages:** a page for every place (a New Jersey town's or any county's address opens
+  its briefing, with the full page at `/full`), state pages, a housing map of every measure,
   Compare (up to four places), a property tax lookup for any New Jersey address, a budget
   explorer (`/afford`), and visual stories (19 for New Jersey, 5 for Pennsylvania), posted to X and Bluesky twice
   a week.
