@@ -246,3 +246,21 @@
   .termsIndex a { padding: .6rem .7rem; }
   .indexName { font-size: 13px; }
 }
+
+/* /data: both states' towns shaded by the values held, in a card like the other leads. */
+.coverage { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: center; margin: 2.25rem 0 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.coverageMap { display: block; width: 100%; height: auto; color: var(--text-primary); }
+.coverageMap path { fill: currentColor; stroke: var(--surface-card); stroke-width: .35; stroke-linejoin: round; }
+.coverageMap text { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-card); stroke-width: 4px; font: 600 15px var(--font-text); }
+.coverageSide { display: grid; gap: 1.25rem; font-size: 14px; }
+.coverageStates { display: grid; gap: .9rem; margin: 0; }
+.coverageStates dt { font-weight: 600; }
+.coverageStates dd { margin: .1rem 0 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.coverageStates b { color: var(--text-primary); font-weight: 600; }
+.coverageKey { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font: 13px var(--font-text); font-variant-numeric: tabular-nums; }
+.coverageKey i { display: inline-block; width: 14px; height: 14px; margin-right: .5rem; vertical-align: -2px; border-radius: 3px; background: var(--text-primary); }
+.coverageNote { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+@media (max-width: 47.5rem) {
+  .coverage { grid-template-columns: 1fr; padding: .9rem; }
+  .coverageMap text { font-size: 20px; }
+}

@@ -1,25 +1,23 @@
 "use client";
 
 /**
- * MOCK (2026-11-13): "How the data is built" as one page, for a reader who has no idea of
- * the project's size. In place of the Data explorer's six tabs: the scale in plain words;
- * one real figure followed through the six steps; a map of how much each town holds; how
- * far back each source reaches; the latest updates; the kinds of numbers; and a dictionary
- * that can be read by the questions people ask. Schema, profiling and the ERD leave the page.
+ * "How the data is built" (MOCK of 2026-11-13; in the set about the data since Milestone
+ * 71): one real figure followed through the six steps, how far back each source reaches,
+ * the kinds of numbers, and a dictionary read by the questions people ask. The scale and
+ * the map of both states lead the page from the server (DataCoverage); who publishes and
+ * how current each source is are /sources' and /freshness' jobs, linked rather than
+ * repeated. Schema, profiling and the ERD stay in the developers' fold.
  */
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import styles from "./DataStory.module.css";
 import type { Catalog, CatalogMetric } from "@/lib/dataCatalog";
 import { KIND_LABELS, KIND_MEANINGS, type RecordType } from "@/lib/kinds";
 import { TERMS_BY_ID } from "@/lib/terms";
 
-export type Coverage = { width: number; height: number; towns: { d: string; n: number; name: string }[]; split: { zillowTowns: number; zillow: number; other: number } };
 export type Example = { place: string; value: number; year: string; rank: number | null; of: number | null; source: string; fetched: string | null; parcels: number | null; model: string | null; metric: string; href: string };
-export type Update = { name: string; publisher: string; at: string; next: string | null };
 
 const n = (v: number) => v.toLocaleString("en-US");
-const roughly = (v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : n(v);
 const year = (d: string | null) => d?.slice(0, 4) ?? "–";
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
 const ordinal = (k: number) => `${k}${[11, 12, 13].includes(k % 100) ? "th" : ["th", "st", "nd", "rd"][k % 10] ?? "th"}`;
@@ -61,29 +59,6 @@ function FollowOne({ e, tests }: { e: Example; tests: number }) {
   </section>;
 }
 
-/** 2. Every town, shaded by how many values it holds. */
-function CoverageMap({ c }: { c: Coverage }) {
-  const sorted = c.towns.map((t) => t.n).sort((a, b) => a - b);
-  const at = (f: number) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * f))];
-  // Four bands at the quartiles, so each holds about a quarter of the towns.
-  const bands = [at(0.25), at(0.5), at(0.75), sorted.at(-1)!];
-  const level = (v: number) => Math.max(0, bands.findIndex((b) => v <= b));
-  const [hover, setHover] = useState<{ name: string; n: number } | null>(null);
-  return <section className={styles.section} aria-labelledby="ds-map">
-    <h2 id="ds-map">Every town, covered</h2>
-    <p className={styles.sub}>Values held per town. Towns Zillow tracks ({n(c.split.zillowTowns)}) hold about {n(c.split.zillow)}; the rest about {n(c.split.other)}.</p>
-    <div className={styles.mapWrap}>
-      <svg className={styles.map} viewBox={`0 0 ${c.width} ${c.height}`} role="img" aria-label={`Map of New Jersey's ${c.towns.length} towns by how many values each holds, from ${sorted[0]} to ${sorted.at(-1)}.`} onMouseLeave={() => setHover(null)}>
-        {c.towns.map((t, i) => <path key={i} d={t.d} fillOpacity={0.15 + level(t.n) * 0.25} onMouseEnter={() => setHover(t)} />)}
-      </svg>
-      <div className={styles.mapSide}>
-        <p className={styles.mapHover} aria-live="polite">{hover ? <><b>{hover.name}</b>{n(hover.n)} values</> : <span>Point at a town</span>}</p>
-        <ul className={styles.legend}>{bands.map((b, i) => <li key={i}><i style={{ opacity: 0.15 + i * 0.25 }} />{i === 0 ? `${n(sorted[0])}–${n(b)}` : `${n(bands[i - 1] + 1)}–${n(b)}`} values</li>)}</ul>
-      </div>
-    </div>
-  </section>;
-}
-
 /** 3. How far back each source reaches. */
 function Timeline({ catalog }: { catalog: Catalog }) {
   // One line per publisher: its earliest figure to its latest, across all its sources.
@@ -115,31 +90,14 @@ function Timeline({ catalog }: { catalog: Catalog }) {
   </section>;
 }
 
-/** 4. What arrived most recently, and what is due next. */
-function Updates({ updates }: { updates: Update[] }) {
-  return <section className={styles.section} aria-labelledby="ds-new">
-    <h2 id="ds-new">Latest updates</h2>
-    <p className={styles.sub}><a href="/freshness">Full schedule →</a></p>
-    <ul className={styles.updates}>{updates.map((u) => <li key={u.name}><time>{day(u.at)}</time><b>{u.publisher}</b>{u.next && <small>Next: {u.next}</small>}</li>)}</ul>
-  </section>;
-}
-
-export function DataStory({ catalog, places, coverage, example, updates }: { catalog: Catalog; places: { towns: number; counties: number; zips: number }; coverage: Coverage | null; example: Example | null; updates: Update[] }) {
+export function DataStory({ catalog, example }: { catalog: Catalog; example: Example | null }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<string>("all");
   const [topic, setTopic] = useState<number | null>(null);
   const [limit, setLimit] = useState(25);
   const sources = new Map(catalog.sources.map((s) => [s.id, s]));
   const label = new Map(catalog.metrics.map((m) => [m.id, m.label]));
-  const values = catalog.metrics.reduce((sum, m) => sum + (m.observations ?? 0), 0);
   const tests = catalog.models.reduce((sum, m) => sum + m.tests, 0);
-  const firstYear = catalog.metrics.map((m) => m.first).filter(Boolean).sort()[0];
-  const publishers = useMemo(() => {
-    const count = new Map<string, number>();
-    // The site's own calculations are not a publisher.
-    for (const m of catalog.metrics) { const p = sources.get(m.source)?.publisher; if (p && !self(p)) count.set(p, (count.get(p) ?? 0) + 1); }
-    return [...count].sort((a, b) => b[1] - a[1]);
-  }, [catalog]); // eslint-disable-line react-hooks/exhaustive-deps
   const kinds = KIND_ORDER.map((k) => [k, catalog.metrics.filter((m) => m.kind === k).length] as const).filter(([, c]) => c > 0);
   const toDictionary = () => document.getElementById("ds-dictionary")?.scrollIntoView({ behavior: "smooth" });
 
@@ -152,28 +110,8 @@ export function DataStory({ catalog, places, coverage, example, updates }: { cat
   const stepsOf = (m: CatalogMetric) => catalog.models.filter((x) => x.metrics.includes(m.id));
 
   return <div className={styles.page}>
-    <header className={styles.hero}>
-      <p className={styles.kicker}>How the data is built</p>
-      <h1>{roughly(values)} public numbers, about every place in New Jersey</h1>
-      <dl className={styles.scale}>
-        <div><dt>public sources</dt><dd>{n(catalog.sources.length)}</dd><small>from {publishers.length} publishers</small></div>
-        <div><dt>kinds of figures</dt><dd>{n(catalog.metrics.length)}</dd><small>prices, taxes, schools, floods…</small></div>
-        <div><dt>places</dt><dd>{n(places.towns + places.counties + places.zips)}</dd><small>{n(places.towns)} towns, {n(places.counties)} counties, {n(places.zips)} ZIP codes</small></div>
-        <div><dt>reaching back to</dt><dd>{year(firstYear ?? null)}</dd><small>and updated as each source releases</small></div>
-      </dl>
-    </header>
-
     {example && <FollowOne e={example} tests={tests} />}
-    {coverage && <CoverageMap c={coverage} />}
     <Timeline catalog={catalog} />
-
-    <section className={styles.section} aria-labelledby="ds-who">
-      <h2 id="ds-who">Who it comes from</h2>
-      <ul className={styles.bars}>{publishers.slice(0, 12).map(([p, c]) => <li key={p}><span>{p}</span><i style={{ width: `${(c / publishers[0][1]) * 100}%` }} /><b>{c}</b></li>)}</ul>
-      <p className={styles.tiny}>Figures per publisher · <a href="/sources">all {publishers.length} publishers and their terms →</a></p>
-    </section>
-
-    {updates.length > 0 && <Updates updates={updates} />}
 
     <section className={styles.section} aria-labelledby="ds-kinds">
       <h2 id="ds-kinds">Six kinds of numbers</h2>
