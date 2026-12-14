@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import {
   checkedDaysBefore,
   COVERAGE_LABEL,
+  coverageSplit,
   dayLabel,
   groupByCadence,
   shownStatus,
@@ -62,7 +63,7 @@ export default async function FreshnessPage() {
   }
 
   const groups = groupByCadence(report.sources);
-  const njOnly = report.sources.filter((s) => s.coverage === "nj").length;
+  const split = coverageSplit(report.sources);
 
   return (
     <>
@@ -74,13 +75,22 @@ export default async function FreshnessPage() {
             lead={
               <>
                 Every source behind the site, for New Jersey and Pennsylvania: how recent its data
-                is, and when we last checked for newer. {njOnly} cover New Jersey only, such as its
-                tax records and recorded sales, so Pennsylvania&rsquo;s pages carry fewer figures.
+                is, and when we last checked for newer. More of them are New Jersey&rsquo;s own, such
+                as its tax records and recorded sales, so Pennsylvania&rsquo;s pages carry fewer figures.
               </>
             }
           >
             {/* The same count the home page leads with, so the two never disagree. */}
-            <p className={styles.total}><b>{report.sources.length}</b> public sources</p>
+            <p className={styles.total}>
+              <b>{report.sources.length}</b> public sources
+              {/* Each source once, by which state's pages it reaches (the State buttons below
+                  count every source a state uses, so theirs overlap). */}
+              <span className={styles.split}>
+                <span>{split.shared} shared by both states</span>
+                <span>{split.nj} New Jersey only</span>
+                <span>{split.pa} Pennsylvania only</span>
+              </span>
+            </p>
           </CohortHead>
 
           <SourceFilter

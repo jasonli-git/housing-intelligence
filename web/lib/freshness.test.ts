@@ -12,6 +12,7 @@ import {
   STATUS_COPY,
   builtAgo,
   coversState,
+  coverageSplit,
   stillUnderWay,
   throughLabel,
 } from "@/lib/freshness";
@@ -216,5 +217,12 @@ describe("shownStatus (Milestone 71)", () => {
   });
   it("calls the newest edition that, not current (critique FR6)", () => {
     expect(STATUS_COPY.current.label).toBe("Latest edition");
+  });
+});
+
+describe("coverageSplit", () => {
+  it("counts each source once, with national series as shared", () => {
+    const sources = (["nj_pa", "nj_pa", "national", "nj", "nj", "pa"] as const).map((coverage) => ({ coverage }));
+    expect(coverageSplit(sources)).toEqual({ shared: 3, nj: 2, pa: 1 });
   });
 });

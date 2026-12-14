@@ -9,8 +9,10 @@ import styles from "./SourcesCohort.module.css";
 
 type State = "NJ" | "PA";
 const STATES: { state: State; label: string }[] = [
-  { state: "NJ", label: "New Jersey" },
-  { state: "PA", label: "Pennsylvania" },
+  // "Used for": each counts every source that state's pages draw on, shared ones included,
+  // so the two overlap; the split under the total counts each source once.
+  { state: "NJ", label: "Used for New Jersey" },
+  { state: "PA", label: "Used for Pennsylvania" },
 ];
 
 /**

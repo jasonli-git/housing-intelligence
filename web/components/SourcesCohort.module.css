@@ -14,6 +14,8 @@
 .lead { max-width: 64ch; margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
 .total { margin: 1.5rem 0 0; color: var(--text-secondary); font-size: 15px; }
 .total b { display: block; color: var(--text-primary); font: 600 clamp(2.4rem, 5vw, 3rem)/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.split { display: flex; flex-wrap: wrap; gap: .15rem 0; margin-top: .4rem; }
+.split span + span::before { content: "·"; margin: 0 .6rem; color: var(--text-muted); }
 .lead a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
 
 .section { margin-top: 3.5rem; }
@@ -93,6 +95,9 @@
 /* Phones: each source a block of labelled lines rather than a table to scroll. */
 @media (max-width: 40rem) {
   .bar ul { gap: 0 1.1rem; }
+  .split { flex-direction: column; }
+  .split span + span::before { content: none; }
+  .filterName { flex-basis: 100%; }
   .scroll { overflow: visible; border: 0; border-radius: 0; }
   .ledger, .ledger tbody, .ledger tr, .ledger td, .ledger tbody th { display: block; }
   .ledger thead { display: none; }

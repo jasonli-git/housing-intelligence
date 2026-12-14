@@ -228,3 +228,11 @@ export const COVERAGE_LABEL: Record<SourceCoverage, string> = {
 export function coversState(coverage: SourceCoverage, state: "NJ" | "PA"): boolean {
   return coverage !== (state === "NJ" ? "pa" : "nj");
 }
+
+/** The sources split by which state's pages they reach, each counted once: national series
+ *  (the mortgage rate) reach both states' pages, so they count as shared. */
+export function coverageSplit(sources: readonly { coverage: SourceCoverage }[]): { shared: number; nj: number; pa: number } {
+  const nj = sources.filter((s) => s.coverage === "nj").length;
+  const pa = sources.filter((s) => s.coverage === "pa").length;
+  return { shared: sources.length - nj - pa, nj, pa };
+}
