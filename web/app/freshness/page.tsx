@@ -5,7 +5,7 @@ import { FreshnessTimeline, Mark } from "@/components/FreshnessTimeline";
 import { InquiryNote } from "@/components/InquiryNote";
 import { Masthead } from "@/components/Masthead";
 import { NextRelease } from "@/components/NextRelease";
-import { SourceFilter } from "@/components/SourceFilter";
+import { StatusSummary, TableToolbar } from "@/components/SourceFilter";
 import { CohortBuilt, CohortHead, CohortPage, cohortTitle } from "@/components/SourcesCohort";
 import styles from "@/components/SourcesCohort.module.css";
 import { Term } from "@/components/Term";
@@ -66,6 +66,7 @@ export default async function FreshnessPage() {
 
   const groups = groupByCadence(report.sources);
   const split = coverageSplit(report.sources);
+  const shown = report.sources.map((s) => ({ status: shownStatus(s), coverage: s.coverage }));
 
   return (
     <>
@@ -80,23 +81,14 @@ export default async function FreshnessPage() {
                 is, and when we last checked for newer.
               </>
             }
-          >
-            {/* The same count the home page leads with, so the two never disagree. */}
-            <p className={styles.total}>
-              <b>{report.sources.length}</b> public sources
-              {/* Each source once, by which state's pages it reaches (the State buttons below
-                  count every source a state uses, so theirs overlap). */}
-              <span className={styles.split}>
-                <span>{split.shared} shared by both states</span>
-                <span>{split.nj} New Jersey only</span>
-                <span>{split.pa} Pennsylvania only</span>
-              </span>
-            </p>
-          </CohortHead>
+          />
 
-          <SourceFilter
-            sources={report.sources.map((s) => ({ status: shownStatus(s), coverage: s.coverage }))}
+          <StatusSummary
+            sources={shown}
             statuses={STATUSES.map((status) => ({ status, label: STATUS_COPY[status].label }))}
+            exceptions={report.sources
+              .filter((s) => ["pending", "unreachable"].includes(shownStatus(s)))
+              .map((s) => ({ id: s.source_id, name: s.name, status: shownStatus(s), coverage: s.coverage }))}
           />
           <FreshnessTimeline sources={report.sources} builtAt={report.generated_at} />
 
@@ -122,6 +114,17 @@ export default async function FreshnessPage() {
 
           <section aria-labelledby="fresh-heading" className={styles.section}>
             <h2 id="fresh-heading">Every source, by how often it is published</h2>
+            <TableToolbar
+              sources={shown}
+              split={
+                // Each source once, by which state's pages it reaches; national series count
+                // as shared. The same total the home page leads with.
+                <>
+                  {report.sources.length} public sources: {split.shared} shared, {split.nj} NJ only,{" "}
+                  {split.pa} PA only
+                </>
+              }
+            />
             <div className={styles.scroll} tabIndex={0} role="region" aria-labelledby="fresh-heading">
               <table className={styles.ledger}>
                 <thead>
