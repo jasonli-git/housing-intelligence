@@ -46,7 +46,7 @@ export function pageDestinations(): Destination[] {
     if (label === "Is this unusual here?" && target?.closest("#local-price-history")) continue;
     if (target && available(target)) found.push({ label, selector, target });
   }
-  for (const target of main.querySelectorAll<HTMLElement>("[data-jump-label][id], .legal-page > section > h2[id]")) {
+  for (const target of main.querySelectorAll<HTMLElement>("[data-jump-label][id]")) {
     const label = target.dataset.jumpLabel ?? target.textContent;
     if (label && available(target)) found.push({ label, selector: `[id="${target.id}"]`, target });
   }

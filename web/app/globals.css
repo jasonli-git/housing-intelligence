@@ -1442,19 +1442,6 @@ tr[data-status="pending"] .fresh-status {
 .persistence-bar.latest { fill: var(--up); }
 .persistence-axis { fill: var(--text-muted); font-size: 11px; font-family: var(--font-text); }
 
-/* The terms and privacy pages (#357): prose, so a reading measure rather than the
-   ledger's full width, and list items spaced like paragraphs. */
-.legal-page .section > p,
-.legal-page .section > ul {
-  max-width: 68ch;
-}
-.legal-page .section > ul {
-  padding-left: 1.25rem;
-}
-.legal-page .section > ul > li + li {
-  margin-top: 0.5rem;
-}
-
 /* ============================================================================
  * Quiet utility (ARCHITECTURE #162), folded in from redesign.css on 2026-10-20
  * (#391): the presentation layer, after the component rules above so its rules win.
@@ -3412,10 +3399,6 @@ html[data-housing-mode="afford"] .nj-head ~ .nj-source-notes {
 .tax-context { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: var(--text-small); line-height: 1.5; color: var(--text-secondary); }
 .tax-way-in { margin: 0 0 1.5rem; }
 
-/* A section's pointer to the visual story that draws its figures statewide (2026-10-22). */
-.story-link { margin: 1rem 0 0; font-size: 13px; }
-.story-link a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 44px; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; }
-.story-link a span { padding: .1rem .45rem; border: 1px solid var(--border); border-radius: 999px; font: 600 10px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--text-muted); }
 
 /* Screenshots in the reader's theme (ThemedShot): both are in the markup, one is shown. */
 .shot-dark { display: none !important; }

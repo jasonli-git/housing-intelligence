@@ -73,6 +73,10 @@ class SourceFreshness(BaseModel):
     # A snapshot, not figures for a period (config `snapshot`): the page shows when it
     # was taken rather than a period it "covers up to".
     snapshot: bool = False
+    # Downloaded by hand (config `manual`), and where the publisher's dataset is
+    # (config `homepage`), both shown on the freshness page (Milestone 71).
+    manual: bool = False
+    homepage: str | None = None
     status: Status
     # The newest period actually loaded into the warehouse, not merely discovered — a
     # refresh can find a newer release and not yet have processed it.
@@ -249,6 +253,8 @@ def build_report(
                 cadence=source.cadence,
                 coverage=source.coverage,
                 snapshot=source.snapshot,
+                manual=source.manual,
+                homepage=source.homepage or source.url,
                 status=_status(discovery),
                 period_observed_start=start,
                 period_observed_end=end,

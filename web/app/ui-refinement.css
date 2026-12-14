@@ -341,10 +341,6 @@
   .quiet-history .fresh-cadence-group, .quiet-history .change-batch { padding-top: 1rem; margin-top: .5rem; }
   .quiet-history .fresh-cadence-heading, .quiet-history .change-day { font-size: 23px; }
   .quiet-history .freshness :is(th, td) { padding-block: .7rem; }
-  .legal-page { max-width: 960px; }
-  .legal-page > .section { max-width: 74ch; margin-block: var(--section-space); line-height: 1.7; }
-  .legal-page > .section h2 { font-size: 23px; margin-bottom: .65rem; }
-  .legal-page :is(p, li) { overflow-wrap: anywhere; }
   .report > .page-head .actions { flex-wrap: wrap; gap: .65rem; }
   .report > .section { margin-top: 1.5rem; }
   .report .section h2 { margin-bottom: .7rem; }
@@ -386,7 +382,6 @@
     .quiet-history .history-tabs { gap: .6rem; }
     .quiet-history .history-tabs .page-section-nav { flex-basis: 100%; margin: 0; }
     .quiet-history .history-portrait { padding: .65rem .8rem; }
-    .legal-page > .section { font-size: 15px; }
     .recovery-page { padding-top: 1.5rem; }
     .recovery-art { top: .5rem; opacity: .08; }
     .recovery-art img { display: none; }

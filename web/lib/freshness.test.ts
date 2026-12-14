@@ -8,9 +8,11 @@ import {
   nextLabel,
   nextRelease,
   sortForDisplay,
+  shownStatus,
   STATUS_COPY,
   builtAgo,
   coversState,
+  coverageSplit,
   stillUnderWay,
   throughLabel,
 } from "@/lib/freshness";
@@ -201,5 +203,26 @@ describe("coversState", () => {
     expect(coversState("pa", "PA")).toBe(true);
     expect(coversState("nj", "PA")).toBe(false);
     expect(coversState("pa", "NJ")).toBe(false);
+  });
+});
+
+describe("shownStatus (Milestone 71)", () => {
+  it("says a source downloaded by hand is that, not untracked", () => {
+    expect(shownStatus({ status: "not_tracked", manual: true })).toBe("by_hand");
+    expect(STATUS_COPY.by_hand.label).toBe("Downloaded by hand");
+  });
+  it("keeps every other status as the warehouse gave it", () => {
+    expect(shownStatus({ status: "not_tracked", manual: false })).toBe("not_tracked");
+    expect(shownStatus({ status: "current", manual: true })).toBe("current");
+  });
+  it("calls the newest edition that, not current (critique FR6)", () => {
+    expect(STATUS_COPY.current.label).toBe("Latest edition");
+  });
+});
+
+describe("coverageSplit", () => {
+  it("counts each source once, with national series as shared", () => {
+    const sources = (["nj_pa", "nj_pa", "national", "nj", "nj", "pa"] as const).map((coverage) => ({ coverage }));
+    expect(coverageSplit(sources)).toEqual({ shared: 3, nj: 2, pa: 1 });
   });
 });

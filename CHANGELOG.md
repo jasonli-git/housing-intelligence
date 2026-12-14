@@ -126,6 +126,8 @@ are not yet recorded here.
 
 ### Removed
 
+- **The visual story *How data gets rewritten*** (Milestone 71, ARCHITECTURE #585). `/changes`
+  now leads with the same figures; the story's address redirects there.
 - **"What a budget buys" on the home page** (2026-12-13, ARCHITECTURE #576). The Budget
   explorer stays one link from the search, and in the Menu.
 - **The report pages** (Milestone 64, ARCHITECTURE #560): `/<state>/<place>/report`, its
@@ -168,6 +170,25 @@ are not yet recorded here.
 
 ### Changed
 
+- **The pages about the data are one set** (Milestone 71, ARCHITECTURE #580–#586).
+  `/data`, `/sources`, `/freshness` and `/changes` share one look and a bar naming all
+  four, each with one job and one picture:
+  - `/freshness` opens on how many sources are on their latest edition, a bar split by
+    status whose key filters the table, then a timeline of how recent each source is. A
+    source downloaded by hand says so; NJ / PA filters stay in the address.
+  - `/changes` opens on a ledger of 52 refresh days; towns that share a name in their
+    county are told apart ("Clinton town", "Clinton township").
+  - `/sources` opens on its 33 publishers, each source marked by what its terms allow;
+    the key filters the page. Each source links to its row on `/freshness`.
+  - `/data` opens on a map of all 3,135 towns in both states by the values held, from
+    one new API call (`GET /coverage/{level}`); its dates and publishers now live on
+    `/freshness` and `/sources`. The site counts 65 public sources everywhere.
+  - `/terms` and `/privacy` share the bar's style, with a list of sections beside the
+    text; links that open a new tab say so. Their words are unchanged.
+- **Links to a visual story from other pages are one card** (Milestone 71, ARCHITECTURE
+  #585): a screenshot, the title and a line, on the state, place and tax pages.
+- **README screenshots** are grouped as on the site (places, tools, stories, about the
+  data, phone), adding Pennsylvania, a ZIP, a story and the four data pages.
 - **Two guard hooks** (2026-12-13, ARCHITECTURE #574): the pre-commit hook refuses a staged
   `.env` file, and a Claude Code hook refuses hand edits to `docs/STORIES.md`.
 - **DuckDB is capped at 6 GB** (2026-12-13, ARCHITECTURE #573): dbt and every hip

@@ -29,39 +29,28 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 65: County briefings
+## Now — Milestone 71: The sources pages as one cohort (in review)
 
-On `milestone/m65-county-briefings` (owner, 2026-12-13). Milestones 69 and 70 merged on
-2026-12-13 and reach the live site with Friday 2026-12-18's refresh; ROADMAP marks them
-done after.
+On `milestone/m71-sources-cohort`, PR open; merges on the owner's approval. Milestones 65,
+69 and 70 merged on 2026-12-13 and reach the live site with Friday 2026-12-18's refresh;
+ROADMAP marks them done after. State briefings and the national reading follow as 72 and
+73 (scoped 2026-12-14, not yet in ROADMAP).
 
-- [x] Every county in New Jersey and Pennsylvania (88) gets a briefing at its address; its
-  full page moves to `/full`, with the Briefing | Full page switch on both (#520).
-- [x] The slides set a county against its state's median county, and a town against New
-  Jersey's median town; where a state publishes no figure (Pennsylvania's tax bills), the
-  slide says so.
-- [x] An "Its towns" slide for counties: the cheapest and dearest towns, and the lowest and
-  highest tax bills in New Jersey, each linked to its town.
-- [x] Fixed rules only, no AI readings: the decision replacing #511's "reusing their
-  published readings" (ARCHITECTURE #579).
-- [x] `/guide` searches counties too.
-- [x] A county's own feel (owner, 2026-12-13): a title map of its towns shaded by price,
-  its towns beneath each figure, and an accent for each kind of briefing; the flood slide
-  says when FEMA's map covers under 95% of homes.
-- [x] Docs, tests, PR.
+Built: the shared shell and bar; `/freshness`, `/changes`, `/sources`, `/data`, then
+`/terms` and `/privacy` as the prose variant; the critique's content findings; the story
+hand-off card. What it decided is ARCHITECTURE #580–#586; what shipped is in CHANGELOG.
+
+- [ ] After the merge and the next deploy, check the README's new screenshots exist (they
+  are captured on deploy).
 
 ## Open
 
-- **`/freshness` and `/changes`: the critique's remaining findings** (Milestone 70; owner
-  chose two-state + P1s only, 2026-12-13). Snapshots in `.impeccable/critique/` (local, git-ignored). Largest
-  first: 10px table heads (`data-horizon.css:42`, most detector hits on both pages);
-  "Current" on 2023 data, to read "Latest edition"; Zillow's rows read "not tracked"
-  though downloaded monthly; a state filter, jump list and URL-kept filters on
-  `/changes`; seven `/changes` tables still too wide on a phone (ratios with margins);
-  source names linked to the publishers' datasets; topic grouping; what Pennsylvania
-  lacks, said on `/freshness`; withdrawn values shown as "—"; same-name towns
-  ("Clinton, Hunterdon County" twice); one name per page; columns aligned across tables.
-
+- **Policy findings left from the 2026-12-14 critique** (ARCHITECTURE #586), each needing
+  the owner's word since they change the policies' text and date or the whole site: a
+  shorter footer on `/terms` and `/privacy`; a button on `/privacy` to clear what this
+  browser saved; the FRED notice said twice on `/terms` (T4); "written summaries" against
+  the label "Automated data summary" (T5); page titles "— Housing" against the name
+  "Housing Intelligence" (C7).
 - **Domain move, step 3: still wanted?** (from Milestone 64). Measured 2026-12-04 on a
   full build: 37,766 files (was about 71,700) and 5.6 GB, 62,234 under the 100,000-file
   cap; the capacity check projects 75,080 with a second copy of both states. The cap no

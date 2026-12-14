@@ -18,10 +18,10 @@ it("lists destinations in reading order, including closed disclosures but exclud
   expect(pageDestinations().map(s => s.label)).toEqual(["Highlights & rankings", "Explore the evidence", "Costs to own & rent"]);
 });
 
-it("finds legal headings and dynamically arriving budget results", async () => {
-  const view = render(<main className="legal-page"><SectionJump /><section><h2 id="policy-first">Your privacy</h2></section></main>);
+it("finds labelled headings and dynamically arriving budget results", async () => {
+  const view = render(<main><SectionJump /><section><h2 id="policy-first" data-jump-label="Your privacy">Your privacy</h2></section></main>);
   expect(screen.getByRole("option", { name: "Your privacy" })).toBeTruthy();
-  view.rerender(<main className="legal-page"><SectionJump /><section><h2 id="policy-first">Your privacy</h2></section><section className="budget-town-results" /></main>);
+  view.rerender(<main><SectionJump /><section><h2 id="policy-first" data-jump-label="Your privacy">Your privacy</h2></section><section className="budget-town-results" /></main>);
   await waitFor(() => expect(screen.getByRole("option", { name: "Towns within reach" })).toBeTruthy());
 });
 

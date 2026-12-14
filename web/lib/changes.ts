@@ -20,10 +20,37 @@ const count = (n: number) => n.toLocaleString("en-US");
  * since Milestone 70: both states have a Somerset County, and a bare ZIP names neither.
  * A state's own row is its name alone.
  */
-export function placeName(place: RevisedPlace): string {
-  const name = place.level ? displayName({ name: place.name, level: place.level }) : place.name;
+export function placeName(place: RevisedPlace, legal = false): string {
+  const name =
+    legal && place.name_lsad
+      ? place.name_lsad
+      : place.level === "census_division"
+        ? `${place.name} division` // "Mountain" alone reads as a town (critique CH22)
+        : place.level === "census_region"
+          ? `${place.name} region`
+          : place.level
+            ? displayName({ name: place.name, level: place.level })
+            : place.name;
   const within = place.county ? `${name}, ${place.county} County` : name;
   return place.state && place.level !== "state" ? `${within}, ${place.state}` : within;
+}
+
+/**
+ * Each row's name, with the legal type where its county has another place of the same
+ * name: Hunterdon County has a Clinton town and a Clinton township (critique CH9). The API
+ * sends the legal name only for those.
+ */
+export function placeNames(places: RevisedPlace[]): string[] {
+  return places.map((place) => placeName(place, true));
+}
+
+/**
+ * A revised place's period: an annual figure as its year alone. Where the observation is
+ * gone the API falls back to its start date, which read "Jan 2020" on a yearly series
+ * (critique CH16).
+ */
+export function revisedPeriod(place: RevisedPlace, group: Pick<RevisionGroup, "frequency" | "metric_id">): string {
+  return group.frequency === "annual" ? place.period_end.slice(0, 4) : periodLabel(place.period_end, group.metric_id);
 }
 
 /**
@@ -130,6 +157,21 @@ export function revisedValue(
 }
 
 /**
+ * The same, as the value and its margin apart, so a table can set the margin on its own
+ * line: side by side they pushed Now and Change off a phone's screen (critique CH5).
+ */
+export function revisedParts(
+  value: number | null,
+  group: RevisionGroup,
+  margin: number | null = null,
+): { value: string; margin: string | null } {
+  if (value === null) return { value: "—", margin: null };
+  const shown = revisedValue(value, group);
+  const label = margin === null ? null : marginLabel(value, margin, group.unit, group.metric_id);
+  return { value: shown, margin: label || null };
+}
+
+/**
  * The change: in points for a share or rate ("+0.3 pts"), else relative to the earlier
  * value ("+6.5%", "-46.0%"); "—" where there is none.
  */
@@ -138,9 +180,10 @@ export function changeLabel(place: RevisedPlace, group: Pick<RevisionGroup, "uni
     if (place.difference == null) return "—";
     const label = pointsLabel(place.difference, group);
     // No sign on a move too small to show: "+less than 0.01 pts" read oddly.
-    return label.startsWith("less") ? label : `${place.difference >= 0 ? "+" : "-"}${label}`;
+    return label.startsWith("less") ? label : `${place.difference >= 0 ? "+" : "−"}${label}`;
   }
   if (place.change === null) return "—";
   const pct = place.change * 100;
-  return `${pct >= 0 ? "+" : "-"}${percent(Math.abs(pct))}%`;
+  // A true minus sign, the width of the plus (critique CH21).
+  return `${pct >= 0 ? "+" : "−"}${percent(Math.abs(pct))}%`;
 }

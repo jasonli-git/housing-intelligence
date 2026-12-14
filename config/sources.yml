@@ -43,6 +43,7 @@ sources:
       - "Source: annual system performance reports of Atlantic City Electric, JCP&L, PSE&G and Rockland Electric to the NJ Board of Public Utilities, 2024 and 2025, released under OPRA request C263585. Company-wide actual CAIDI and SAIFI, not today's outage status or a town's own record."
     url: https://www.nj.gov/bpu/about/divisions/reliability/
     cadence: annual
+    manual: true
     coverage: nj
     adapter: hip.sources.nj_bpu:BpuAnnualReportsAdapter
     fallback: >-
@@ -178,6 +179,7 @@ sources:
     url: https://www.nj.gov/dep/opra/opraform.html
     homepage: https://dep.nj.gov/lead/map/
     cadence: annual
+    manual: true
     coverage: nj
     snapshot: true
     adapter: hip.sources.infrastructure:LeadLinesOpraAdapter
@@ -203,7 +205,7 @@ sources:
 
   nj_affordable:
     name: Affordable housing calculations and municipal status reports
-    publisher: NJ Department of Community Affairs
+    publisher: New Jersey Department of Community Affairs
     license: Open public record
     licence_class: public_record
     commercial: {ads: allowed, paid: allowed, note: State information may be copied and distributed.}
@@ -266,6 +268,7 @@ sources:
       contacts. The release page is probed for coverage; the ZIP bot-check is not bypassed.
     url: https://www.huduser.gov/portal/datasets/lihtc/property.html
     cadence: annual
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.hud_assistance:HudLihtcAdapter
     fallback: >-
@@ -376,6 +379,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.zillow:ZhviAdapter
     fallback: >-
@@ -415,6 +419,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.zillow:ZhviBottomAdapter
     fallback: >-
@@ -462,6 +467,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.zillow:ZoriAdapter
     fallback: >-
@@ -891,6 +897,7 @@ sources:
       Government work.
     url: https://www.huduser.gov/portal/datasets/cp.html
     cadence: annual
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.hud:HudChasBulkAdapter
     fallback: >-
@@ -1204,7 +1211,7 @@ sources:
 
   fema_nfip_claims:
     name: NFIP Redacted Claims (v3)
-    publisher: Federal Emergency Management Agency (OpenFEMA)
+    publisher: Federal Emergency Management Agency
     license: OpenFEMA Terms and Conditions
     licence_class: attribution
     commercial:
@@ -1568,6 +1575,7 @@ sources:
     url: https://broadbandmap.fcc.gov/data-download
     homepage: https://broadbandmap.fcc.gov/
     cadence: semiannual
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.fcc:BroadbandSummaryAdapter
     fallback: Official FCC address checker; download and import a newer summary when available.
@@ -1605,6 +1613,7 @@ sources:
     url: https://broadbandmap.fcc.gov/data-download/nationwide-data
     homepage: https://broadbandmap.fcc.gov/
     cadence: semiannual
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.fcc:BroadbandLocationsAdapter
     fallback: Official FCC address checker.
@@ -1913,6 +1922,7 @@ sources:
       newer and needs none of the mosaic repair BTS asks of 2016-2020's.
     url: https://www.bts.gov/geospatial/national-transportation-noise-map
     cadence: irregular
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.manual_rasters:NoiseAdapter
     fallback: >-
@@ -1945,6 +1955,7 @@ sources:
     url: https://eogdata.mines.edu/nighttime_light/annual/v22/
     homepage: https://eogdata.mines.edu/products/vnl/
     cadence: annual
+    manual: true
     coverage: nj_pa
     adapter: hip.sources.manual_rasters:NightLightsAdapter
     fallback: >-

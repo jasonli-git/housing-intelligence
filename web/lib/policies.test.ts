@@ -8,11 +8,16 @@ import { POLICY_TEXT } from "./site";
 const WEB = join(__dirname, "..");
 const page = (name: string) => readFileSync(join(WEB, "app", name, "page.tsx"), "utf8");
 
-/** A page's words: what is inside `<main>`, with class names and spacing set aside, so a
- *  restyle leaves it alone and a changed sentence does not. */
+/** A page's words: what is inside `<main>`, with class names, the names of the elements
+ *  that hold the words, and spacing set aside, so a restyle leaves it alone and a changed
+ *  sentence does not. Attributes stay: a section's title is one (`PolicySection`, M71). */
 export function policyFingerprint(source: string): string {
   const main = source.slice(source.indexOf("<main"), source.lastIndexOf("</main>"));
-  const words = main.replace(/className=("[^"]*"|\{[^}]*\})/g, "").replace(/\s+/g, " ").trim();
+  const words = main
+    .replace(/className=("[^"]*"|\{[^}]*\})/g, "")
+    .replace(/<\/?[A-Za-z][\w.]*|\/?>|\{" "\}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return createHash("sha256").update(words).digest("hex").slice(0, 16);
 }
 

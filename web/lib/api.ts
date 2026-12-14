@@ -712,9 +712,11 @@ export const api = {
     tryGet<Ranking>(
       `/rankings?metric_id=${metricId}&level=${level}&limit=${limit}&basis=value${state ? `&state=${state}` : ""}`,
     ),
-  /** MOCK (2026-11-13): how many values a region holds, read from one row's `total`. */
-  regionValueCount: (id: number) =>
-    tryGet<{ total: number }>(`/regions/${id}/metrics?limit=1`),
+  /** Every place of a level with how many values it holds, for /data's map (Milestone 71). */
+  coverage: (level: "municipality" | "county" | "zip", state?: string) =>
+    tryGet<{ region_id: number; state_code: string; values: number; zillow: boolean }[]>(
+      `/coverage/${level}${state ? `?state=${state}` : ""}`,
+    ),
   /** Every series a region has, at the endpoint's ceiling, as `hip publish` writes it. */
   regionObservations: (id: number) =>
     tryGet<{ total: number; observations: Observation[] }>(`/regions/${id}/metrics?limit=20000`),
@@ -765,7 +767,8 @@ export const api = {
   catalog: () => tryGet<Catalog>(`/catalog`),
   /** How current each source is (Milestone 27). */
   freshness: () => tryGet<FreshnessReport>(`/freshness`),
-  revisions: () => tryGet<RevisionReport>(`/revisions`),
+  // Every refresh the API keeps (up to a year of Fridays), not its default dozen (critique CH7).
+  revisions: () => tryGet<RevisionReport>(`/revisions?batches=52`),
   /** The place's shown figures that changed after first publication (#410). */
   regionRevisions: (id: number) => tryGet<RegionRevisions>(`/regions/${id}/revisions`),
   /**
@@ -994,6 +997,10 @@ export type SourceFreshness = {
   coverage: SourceCoverage;
   /** A picture taken when downloaded, not figures for a period (Milestone 70). */
   snapshot?: boolean;
+  /** Downloaded by hand: no automated check can see a newer edition (Milestone 71). */
+  manual?: boolean;
+  /** Where the publisher's dataset is, for a reader (Milestone 71). */
+  homepage?: string | null;
   status: FreshnessStatus;
   /** The newest period actually loaded, not merely discovered. ISO dates. */
   period_observed_start: string | null;
@@ -1043,6 +1050,8 @@ export type FreshnessReport = {
 export type RevisedPlace = {
   region_id: number;
   name: string;
+  /** TIGER's legal name, "Clinton town", only where its county has a same-named place (M71). */
+  name_lsad?: string | null;
   level: string | null;
   /** The containing county, for a municipality. */
   county: string | null;

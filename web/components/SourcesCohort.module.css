@@ -1,0 +1,295 @@
+/* The pages about the data, as one set (Milestone 71): /data's world. A flat ground, hairline
+   grids, sans 600 headings at /data's sizes, monochrome; mono only for dates and figures.
+   Colours are the site's tokens. */
+
+.page { max-width: 1040px; margin: 0 auto; padding-bottom: 3rem; font-size: 15px; }
+
+/* The bar: four pages, one name each, the current one marked by weight and an underline. */
+.head { padding: 1.25rem 0 0; }
+.bar ul { display: flex; gap: 0 1.5rem; overflow-x: auto; scrollbar-width: none; white-space: nowrap; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border); }
+.bar a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-secondary); font-size: 14px; text-decoration: none; }
+.bar a:hover { color: var(--text-primary); }
+.bar a[aria-current="page"] { border-bottom-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
+.title { margin: 2.25rem 0 .75rem; max-width: 20ch; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 var(--font-text); letter-spacing: -.025em; text-wrap: balance; }
+.lead { max-width: 64ch; margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+.lead a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
+
+.section { margin-top: 3.5rem; }
+.section h2 { margin: 0 0 1rem; font: 600 1.5rem/1.2 var(--font-text); letter-spacing: -.015em; }
+.built { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-secondary); font: 13px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+.result:focus { outline: none; }
+.reset { padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* The answer first (/freshness): a figure, one bar split by status, its key as the status
+   filter, then the sources that need a look, by name. */
+.summary { margin: 2.25rem 0 0; }
+.figure { margin: 0 0 .9rem; color: var(--text-secondary); font-size: 1.05rem; }
+.figure b { margin-right: .3rem; color: var(--text-primary); font: 600 clamp(2.2rem, 4.5vw, 2.8rem)/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.statusBar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 3px; }
+.statusBar span { min-width: 4px; background: var(--tone); transition: opacity .15s; }
+.statusBar [data-off] { opacity: .18; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .6rem 0 0; }
+.legend button { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: 0 .1rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font: 14px var(--font-text); cursor: pointer; }
+.legend button:hover { color: var(--text-primary); }
+.legend button[aria-pressed="true"] { border-bottom-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
+.count { color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.exceptions { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin: .9rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.exceptionLabel { color: var(--tone); font-weight: 600; }
+.exceptions a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.exceptions a:hover { text-decoration-color: currentColor; }
+@media (pointer: coarse) { .legend button { min-height: 44px; } }
+
+/* The table's toolbar: the state switch, the split of the total, and the filtered count. */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: 0 0 .9rem; }
+.switch { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 8px; }
+.switch button { min-width: 3rem; min-height: 32px; padding: 0 .7rem; border: 0; border-radius: 6px; background: none; color: var(--text-secondary); font: 13px var(--font-text); cursor: pointer; }
+.switch button:hover { color: var(--text-primary); }
+.switch button[aria-pressed="true"] { background: color-mix(in srgb, var(--text-primary) 12%, transparent); color: var(--text-primary); font-weight: 600; }
+.splitNote { margin: 0; color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.result { margin: 0 0 0 auto; color: var(--text-secondary); font-size: 13px; }
+@media (pointer: coarse) { .switch button { min-height: 44px; } }
+
+
+/* /changes: the ledger of refresh days. A column per refresh, oldest left: solid is what it
+   corrected, hollow what filled in; log heights against gridlines a hundredfold apart. */
+.figureNote { margin: -.4rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.figureNote a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.days { margin: 1.25rem 0 0; padding: 1rem 1.25rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.daysScroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; }
+.daysScroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.dayPlot { position: relative; flex: 1 0 auto; padding-left: 2.5rem; }
+.dayGrid { position: absolute; top: 1.3rem; bottom: 2.4rem; left: 0; right: 0; pointer-events: none; }
+.dayGrid span { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); color: var(--text-secondary); font: 11px/1 var(--font-mono); transform: translateY(-50%); }
+.dayCols { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dayCol { flex: 1 0 2.6rem; }
+.dayCol a { display: grid; grid-template-rows: 1.3rem 9rem 2.4rem; justify-items: center; border-radius: 6px; color: var(--text-secondary); text-decoration: none; }
+.dayCol a:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); color: var(--text-primary); }
+.dayCount { align-self: end; padding-bottom: .15rem; font: 11px var(--font-mono); font-variant-numeric: tabular-nums; }
+.dayBars { position: relative; display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center; border-bottom: 1px solid var(--text-secondary); }
+.daySolid, .dayHollow { width: 9px; }
+.daySolid { background: var(--text-primary); }
+.dayHollow { box-sizing: border-box; border: 1.5px solid var(--text-secondary); border-bottom: 0; }
+.dayDate { padding-top: .3rem; font: 11px/1.25 var(--font-mono); text-align: center; white-space: nowrap; }
+.dayDate span { display: block; color: var(--text-muted); }
+.days .caption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.dayKey { display: inline-flex; align-items: center; gap: .35rem; }
+.dayKey .daySolid, .dayKey .dayHollow { display: inline-block; height: 10px; }
+.dayKey .dayHollow { border-bottom: 1.5px solid var(--text-secondary); }
+
+/* A refresh day and its measures. */
+.changeDay h2 span { margin-left: .6rem; color: var(--text-secondary); font: 14px var(--font-mono); letter-spacing: 0; }
+.changeGroup { margin: 1.75rem 0 0; }
+.changeGroup h3 { margin: 0 0 .3rem; font: 600 1.05rem/1.3 var(--font-text); }
+.groupNote { max-width: 70ch; margin: 0 0 .3rem; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.groupNote b { color: var(--text-primary); font-weight: 600; }
+.groupSummary { max-width: 70ch; margin: 0 0 .6rem; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.fold { margin: 1.75rem 0 0; }
+.fold > summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-primary); font-size: 14px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.foldBody { margin: .25rem 0 0; padding-left: 1.1rem; border-left: 2px solid var(--border); }
+.foldBody .changeGroup:first-child { margin-top: .75rem; }
+
+/* Every change table on one grid, so Was, Now and Change line up down the page (CH17). */
+.changes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.colPlace { width: 40%; }
+.colPeriod { width: 15%; }
+.colValue { width: 16%; }
+.colChange { width: 13%; }
+.changes th, .changes td { padding: .55rem .6rem; border-top: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.4; overflow-wrap: anywhere; }
+.changes thead th { padding-top: .4rem; padding-bottom: .4rem; border-top: 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); font: 600 12px/1.3 var(--font-text); }
+.changes tbody th { padding-left: 0; font-weight: 500; }
+.changes thead th:first-child { padding-left: 0; }
+.changes tbody th a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.changes .num { text-align: right; }
+.changes .num:last-child { padding-right: 0; }
+.changes :global(.fresh-sub) { display: block; margin-top: .1rem; color: var(--text-secondary); font-size: 12px; font-weight: 400; }
+.narrow { display: none !important; }
+.quiet { color: var(--text-secondary); font-style: italic; }
+
+/* Status colours: each status's hue, set where its data-status is (a row, a mark, a key)
+   and used only by the mark and its label, never the whole row. */
+.page [data-status="current"] { --tone: var(--status-current); }
+.page [data-status="pending"] { --tone: var(--status-pending); }
+.page [data-status="unreachable"] { --tone: var(--status-unreachable); }
+.page [data-status="by_hand"] { --tone: var(--status-by-hand); }
+.page [data-status="not_tracked"] { --tone: var(--status-unchecked); }
+.key, .timeline [data-mark], .status { color: var(--tone, var(--text-primary)); }
+.status :is(button, span, a) { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+
+/* The timeline. Marks are ink; the axis and the built rule are quieter. */
+.timeline { margin: 1.5rem 0 0; padding: 1.25rem 1.25rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.timelineScroll { display: flex; flex-direction: row-reverse; }
+.timelineScroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.timeline svg { display: block; flex: 1 0 100%; width: 100%; height: auto; overflow: visible; }
+.axis line { stroke: var(--border); stroke-width: 1; }
+.axis text { fill: var(--text-secondary); font: 12px var(--font-mono); }
+.baseline { stroke: var(--text-secondary); stroke-width: 1; }
+.today line { stroke: var(--text-primary); stroke-width: 1; stroke-dasharray: 3 3; }
+.today text { fill: var(--text-primary); font: 12px var(--font-mono); }
+.solid { fill: currentColor; }
+.hollow { fill: var(--surface-card); stroke: currentColor; stroke-width: 1.5; }
+.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.timeline a { cursor: pointer; }
+.timeline a:hover :is(circle, rect, path) { stroke: currentColor; stroke-width: 3; }
+.timeline [data-off] { opacity: .12; }
+.caption { margin: .75rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.key { flex: none; overflow: visible; }
+.key .hollow { fill: transparent; }
+
+/* How to read the dates: a quiet fold, a definition list inside. */
+.explainer { margin: 1rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.explainer summary { display: inline-flex; min-height: 36px; align-items: center; color: var(--text-primary); cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.explainer dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; max-width: 70ch; margin: .5rem 0 0; }
+.explainer dt { color: var(--text-primary); font-weight: 600; }
+.explainer dd { margin: 0; line-height: 1.5; }
+
+/* The ledger: one table, so every column lines up (critique FR8); group rows inside. */
+.scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ledger { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ledger thead th { position: sticky; top: 0; padding: .7rem .7rem; border-bottom: 1px solid var(--border); background: var(--surface-card); color: var(--text-secondary); font: 600 12px/1.3 var(--font-text); text-align: left; white-space: nowrap; }
+.ledger td, .ledger tbody th { padding: .75rem .7rem; border-top: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.45; }
+.ledger tbody th { min-width: 12rem; font-weight: 500; }
+.ledger tbody th a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.ledger tbody th a:hover { text-decoration-color: currentColor; }
+.ledger td:nth-child(n+2) { white-space: nowrap; }
+.ledger :global(.fresh-sub) { display: block; margin-top: .15rem; color: var(--text-secondary); font-size: 13px; font-weight: 400; white-space: normal; }
+.ledger :global(.fresh-sub) a { color: inherit; }
+.ledger .group th { padding: 1.4rem .9rem .5rem; border-top: 1px solid var(--border); background: transparent; font: 600 15px/1.3 var(--font-text); }
+.ledger thead + tbody .group th { border-top: 0; padding-top: .9rem; }
+.ledger .group span { margin-left: .5rem; color: var(--text-secondary); font: 13px var(--font-mono); }
+.ledger [hidden] { display: none !important; }
+.states { font: 12px var(--font-mono); letter-spacing: .04em; }
+.ledger td.notes { min-width: 10rem; white-space: normal; }
+.notes :global(.inquiry-note) { display: block; max-width: 20rem; margin: 0; }
+.notes :global(.inquiry-note > summary) { padding: .35rem .6rem; min-height: 36px; }
+.notes :global(.inquiry-headline) { font-size: 13px; }
+.notes :global(.inquiry-body) { padding: 0 .6rem .6rem; }
+.notes :global(.inquiry-body blockquote) { font: 400 13px/1.5 var(--font-text); }
+.ledger tr:target { background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+.status { display: inline-flex; align-items: baseline; gap: .45rem; }
+.status .key { align-self: center; }
+
+/* Phones: each source a block of labelled lines rather than a table to scroll. */
+@media (max-width: 40rem) {
+  .changeDay h2 span { display: block; margin: .3rem 0 0; }
+  .changes .period, .changes col.colPeriod { display: none; }
+  .colPlace { width: 40%; }
+  .colValue { width: 22%; }
+  .colChange { width: 16%; }
+  .changes .wide { display: none; }
+  .narrow { display: block !important; }
+  .changes { font-size: 13px; }
+  .days { padding: .75rem .5rem .5rem; }
+  .foldBody { padding-left: .75rem; }
+  .bar ul { gap: 0 1.1rem; }
+  .scroll { overflow: visible; border: 0; border-radius: 0; }
+  .ledger, .ledger tbody, .ledger tr, .ledger td, .ledger tbody th { display: block; }
+  .ledger thead { display: none; }
+  .ledger tbody tr:not(.group) { padding: .85rem 0; border-top: 1px solid var(--border); }
+  .ledger td, .ledger tbody th { padding: .1rem 0; border: 0; white-space: normal; }
+  .ledger td:nth-child(n+2) { white-space: normal; }
+  .ledger tbody th { min-width: 0; margin-bottom: .35rem; }
+  .ledger td.notes { min-width: 0; padding-left: 0; }
+  .ledger td.notes:empty { display: none; }
+  .ledger td.notes::before { content: none; }
+  .notes :global(.inquiry-note) { max-width: none; margin-top: .5rem; }
+  .ledger td { position: relative; padding-left: 9rem; }
+  .ledger td::before { content: attr(data-label); position: absolute; left: 0; top: .1rem; width: 8.5rem; color: var(--text-secondary); font-size: 13px; }
+  .ledger .group th { padding: 1.75rem 0 .25rem; }
+  .timeline { padding: .75rem .5rem .5rem; }
+  .timelineScroll { overflow-x: auto; padding: 0 .5rem .5rem; scrollbar-width: thin; }
+  .timeline svg { flex-basis: 720px; min-width: 720px; }
+  .axis text, .today text { font-size: 16px; }
+  .explainer dl { grid-template-columns: 1fr; gap: .1rem; }
+  .explainer dd { margin-bottom: .5rem; }
+}
+
+/* /sources: every publisher a cell in a hairline grid, its sources as marks shaped by their
+   terms. Monochrome: solid, half-tone, outline, hatched and dashed, each named in the key. */
+.termsMark { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; transition: opacity .15s; }
+.page [data-terms="public_domain"] { background: var(--text-primary); }
+.page [data-terms="public_record"] { background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
+.page [data-terms="attribution"] { box-shadow: inset 0 0 0 1.5px var(--text-primary); }
+.page [data-terms="non_commercial"] { box-shadow: inset 0 0 0 1.5px var(--text-primary); background: repeating-linear-gradient(135deg, var(--text-primary) 0 1.5px, transparent 1.5px 3.5px); }
+.page [data-terms="display_only"] { outline: 1.5px dashed var(--text-primary); outline-offset: -1.5px; }
+.legendCount { color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.termsIndex { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1px; margin: 1.1rem 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); list-style: none; }
+.termsIndex li { background: var(--surface-card); transition: opacity .15s; }
+.termsIndex li[data-off] { opacity: .35; }
+.termsIndex a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: .5rem .75rem; height: 100%; min-height: 44px; padding: .7rem .85rem; color: var(--text-primary); text-decoration: none; }
+.termsIndex a:hover { background: color-mix(in srgb, var(--text-primary) 5%, var(--surface-card)); }
+.termsIndex a:hover .indexName { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.termsIndex a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.indexName { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.indexCount { grid-row: 1; grid-column: 2; color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.indexMarks { display: flex; flex-wrap: wrap; gap: 3px; grid-row: 2; grid-column: 1 / -1; }
+.indexMarks [data-off] { opacity: .15; }
+.indexResult { min-height: 1.5em; margin: .6rem 0 0; color: var(--text-secondary); font-size: 13px; }
+.indexResult:focus { outline: none; }
+
+/* /sources' list: a publisher a section, a source a row: its name, its terms, its notice. */
+.publisher { margin-top: 2.75rem; padding-top: 1rem; border-top: 1px solid var(--border); scroll-margin-top: 5rem; }
+.publisher h2 { margin: 0; font: 600 1.25rem/1.25 var(--font-text); letter-spacing: -.01em; }
+.publisherLicence { margin: .25rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.sourceList { display: grid; gap: 1.1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.sourceName { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 0; font-weight: 600; }
+.sourceName a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.sourceName a:hover { text-decoration-color: currentColor; }
+.termsTag { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+.sourceMeta { margin: .2rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.sourceMeta a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.sourceMeta a:hover { color: var(--text-primary); }
+.notice { max-width: 72ch; margin: .55rem 0 0; padding: .1rem 0 .1rem .9rem; border-left: 2px solid var(--border); color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
+.notice a { color: var(--text-primary); overflow-wrap: anywhere; text-decoration-color: var(--border); text-underline-offset: 3px; }
+@media (max-width: 40rem) {
+  .termsIndex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .termsIndex a { padding: .6rem .7rem; }
+  .indexName { font-size: 13px; }
+}
+
+/* /data: both states' towns shaded by the values held, in a card like the other leads. */
+.coverage { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: center; margin: 2.25rem 0 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.coverageMap { display: block; width: 100%; height: auto; color: var(--text-primary); }
+.coverageMap path { fill: currentColor; stroke: var(--surface-card); stroke-width: .35; stroke-linejoin: round; }
+.coverageMap text { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-card); stroke-width: 4px; font: 600 15px var(--font-text); }
+.coverageSide { display: grid; gap: 1.25rem; font-size: 14px; }
+.coverageStates { display: grid; gap: .9rem; margin: 0; }
+.coverageStates dt { font-weight: 600; }
+.coverageStates dd { margin: .1rem 0 0; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.coverageStates b { color: var(--text-primary); font-weight: 600; }
+.coverageKey { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font: 13px var(--font-text); font-variant-numeric: tabular-nums; }
+.coverageKey i { display: inline-block; width: 14px; height: 14px; margin-right: .5rem; vertical-align: -2px; border-radius: 3px; background: var(--text-primary); }
+.coverageNote { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+@media (max-width: 47.5rem) {
+  .coverage { grid-template-columns: 1fr; padding: .9rem; }
+  .coverageMap text { font-size: 20px; }
+}
+
+/* The policies (/terms, /privacy): reading text beside a list of its sections, which
+   stays in view on a wide screen and leads the page on a narrow one. */
+.policy { display: grid; grid-template-columns: 13rem minmax(0, 68ch); gap: 3rem; align-items: start; margin-top: 2.5rem; }
+.policyToc { position: sticky; top: 5.5rem; font-size: 14px; }
+.policyToc p { margin: 0 0 .6rem; color: var(--text-secondary); font-size: 13px; }
+.policyToc ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); }
+.policyToc a { display: block; padding: .3rem 0 .3rem .9rem; color: var(--text-secondary); line-height: 1.35; text-decoration: none; }
+.policyToc a:hover { color: var(--text-primary); }
+.policyToc a[aria-current] { margin-left: -1px; padding-left: calc(.9rem - 1px); border-left: 2px solid var(--text-primary); color: var(--text-primary); }
+.policyToc a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.policyText { line-height: 1.7; }
+.policySection { scroll-margin-top: 5.5rem; }
+.policySection + .policySection { margin-top: 2.75rem; }
+.policySection h2 { margin: 0 0 .6rem; font: 600 1.35rem/1.3 var(--font-text); letter-spacing: -.01em; }
+.policySection p, .policySection ul { margin: 0 0 1rem; color: var(--text-secondary); }
+.policySection ul { padding-left: 1.2rem; }
+.policySection li + li { margin-top: .55rem; }
+.policySection strong { color: var(--text-primary); }
+.policySection :is(p, li) { overflow-wrap: anywhere; }
+.policySection a:not(.anchor) { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.policySection a:not(.anchor):hover { text-decoration-color: currentColor; }
+.anchor { margin-left: .5rem; color: var(--text-secondary); font-weight: 400; text-decoration: none; opacity: 0; transition: opacity .15s; }
+.policySection h2:hover .anchor { opacity: 1; }
+@media (hover: none) { .anchor { opacity: .5; } }
+@media (max-width: 64rem) {
+  .policy { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .policyToc { position: static; }
+}

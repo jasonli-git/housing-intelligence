@@ -37,15 +37,42 @@ it is built and why, [ROADMAP.md](docs/ROADMAP.md) where it is going and
 Taken from the build each deploy ships, so they always show the live site (ARCHITECTURE
 #175, #393). Each opens the page it shows.
 
+### Places
+
+The way in, both states, and each kind of place page.
+
 | | |
 |---|---|
 | <a href="https://housing.jasonli.app/"><img src="https://housing-data.jasonli.app/screenshots/home-desktop.png" alt="Home page" width="420"></a><br>**Home** — search any place, or start from a tool | <a href="https://housing.jasonli.app/states/new-jersey"><img src="https://housing-data.jasonli.app/screenshots/new-jersey-desktop.png" alt="New Jersey page" width="420"></a><br>**New Jersey** — the state, its 21 counties |
-| <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-desktop.png" alt="Mercer County page" width="420"></a><br>**A county** — costs, the towns, about the place | <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/town-desktop.png" alt="Princeton page" width="420"></a><br>**A town** — its briefing, every figure one switch away |
-| <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/guide"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any NJ town or county, in a few slides |
-| <a href="https://housing.jasonli.app/tax"><img src="https://housing-data.jasonli.app/screenshots/tax-lookup-desktop.png" alt="Property tax lookup" width="420"></a><br>**Property tax lookup** — any address’s bill | <a href="https://housing.jasonli.app/atlas"><img src="https://housing-data.jasonli.app/screenshots/atlas-desktop.png" alt="Housing map" width="420"></a><br>**Housing map** — every measure on a map |
-| <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s and Pennsylvania’s figures, drawn |
+| <a href="https://housing.jasonli.app/states/pennsylvania"><img src="https://housing-data.jasonli.app/screenshots/pennsylvania-desktop.png" alt="Pennsylvania page" width="420"></a><br>**Pennsylvania** — the state, its 67 counties | <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-desktop.png" alt="Mercer County page" width="420"></a><br>**A county** — costs, the towns, about the place |
+| <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any NJ town or county, in a few slides | <a href="https://housing.jasonli.app/nj/princeton/full"><img src="https://housing-data.jasonli.app/screenshots/town-desktop.png" alt="Princeton page" width="420"></a><br>**A town** — every figure, one switch from its briefing |
+| <a href="https://housing.jasonli.app/pa/pittsburgh"><img src="https://housing-data.jasonli.app/screenshots/pa-town-desktop.png" alt="Pittsburgh page" width="420"></a><br>**A Pennsylvania town** — its full page | <a href="https://housing.jasonli.app/nj/zip-08540"><img src="https://housing-data.jasonli.app/screenshots/zip-desktop.png" alt="ZIP 08540 page" width="420"></a><br>**A ZIP code** — the figures published by ZIP |
 
-On a phone:
+### Tools
+
+Every tool in the bar and its Menu.
+
+| | |
+|---|---|
+| <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/tax"><img src="https://housing-data.jasonli.app/screenshots/tax-lookup-desktop.png" alt="Property tax lookup" width="420"></a><br>**Property tax lookup** — any address’s bill |
+| <a href="https://housing.jasonli.app/atlas"><img src="https://housing-data.jasonli.app/screenshots/atlas-desktop.png" alt="Housing map" width="420"></a><br>**Housing map** — every measure on a map | <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side |
+
+### Visual stories
+
+| | |
+|---|---|
+| <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s and Pennsylvania’s figures, drawn | <a href="https://housing.jasonli.app/stories/the-wawa-line"><img src="https://housing-data.jasonli.app/screenshots/story-desktop.png" alt="The Wawa line story" width="420"></a><br>**A story** — one pattern, drawn and explained |
+
+### About the data
+
+How the site is built and how current it is, from the footer.
+
+| | |
+|---|---|
+| <a href="https://housing.jasonli.app/data"><img src="https://housing-data.jasonli.app/screenshots/data-desktop.png" alt="How the data is built" width="420"></a><br>**How the data is built** — from source to page | <a href="https://housing.jasonli.app/sources"><img src="https://housing-data.jasonli.app/screenshots/sources-desktop.png" alt="Every source and its terms" width="420"></a><br>**Sources** — every source and its terms |
+| <a href="https://housing.jasonli.app/freshness"><img src="https://housing-data.jasonli.app/screenshots/freshness-desktop.png" alt="How current each source is" width="420"></a><br>**How current** — each source’s latest edition | <a href="https://housing.jasonli.app/changes"><img src="https://housing-data.jasonli.app/screenshots/changes-desktop.png" alt="Figures revised after publication" width="420"></a><br>**Revisions** — figures revised after publication |
+
+### On a phone
 
 | | | | |
 |---|---|---|---|

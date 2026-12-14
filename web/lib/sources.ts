@@ -92,3 +92,40 @@ export function licenceLine(names: string[]): string | null {
   const pronoun = names.length === 1 ? "it" : "them";
   return `${joinNames(names)}, and every figure derived from ${pronoun}, reports included.`;
 }
+
+/** A source's licence class, the terms the site works under (Milestone 31, #269). */
+export type TermsClass = "public_domain" | "public_record" | "attribution" | "non_commercial" | "display_only";
+
+/**
+ * The classes as /sources names and explains them (Milestone 71), least restrictive first,
+ * the order of `LICENCE_ORDER` in `hip.config`. The last two limit what may be done with
+ * a figure, which is the line the page leads with.
+ */
+export const TERMS: { cls: TermsClass; label: string; means: string; limits: boolean }[] = [
+  { cls: "public_domain", label: "Public domain", means: "No copyright: a U.S. government work, or released to the public. Free to reuse.", limits: false },
+  { cls: "public_record", label: "Public record", means: "A state's open public record. The site publishes its factual figures, credited, and assumes no wider licence.", limits: false },
+  { cls: "attribution", label: "Credit required", means: "Free to reuse when the publisher is credited, under the terms linked.", limits: false },
+  { cls: "non_commercial", label: "Non-commercial", means: "Free for non-commercial use only, with credit. The reason the site is marked not for commercial use.", limits: true },
+  { cls: "display_only", label: "Display only", means: "Shown and credited here, and left out of every download.", limits: true },
+];
+
+/** The class a source is shown under: its own, or read from its licence wording. */
+export function termsClass(source: { license: string; licence_class?: string | null }): TermsClass {
+  const known = TERMS.find((t) => t.cls === source.licence_class);
+  if (known) return known.cls;
+  return isRestricted(source) ? "non_commercial" : "attribution";
+}
+
+/**
+ * A publisher's name in /sources' index: its short form, without the bracketed or
+ * after-a-semicolon detail the full name carries ("Overture Maps Foundation (Meta, …)").
+ * The section below gives the full name.
+ */
+export function indexName(publisher: string): string {
+  return shortPublisher(publisher).split(/ \(|; /)[0];
+}
+
+/** An address fragment for a publisher, from its index name. */
+export function publisherSlug(publisher: string): string {
+  return indexName(publisher).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}

@@ -11,6 +11,9 @@ import {createLegacyRedirect,createHandler} from '../worker/legacy.mjs';
 test('fixed routes reject wildcards, external and unsafe targets',()=>{
  for(const [from,to] of [['/regions/*','/'],['/regions/1','https://evil.test'],['/regions/1','//evil/path'],['/regions/1','/../x'],['/regions/01','/'],['/other','/']])assert.throws(()=>fixedRoutes({[from]:to}));
  assert.deepEqual(fixedRoutes({'/regions/1':'/states/new-jersey'}),[{from:'/regions/1',to:'/states/new-jersey'}]);
+ // A retired story's address (Milestone 71), but only one story deep.
+ assert.deepEqual(fixedRoutes({'/stories/how-data-gets-rewritten':'/changes'}),[{from:'/stories/how-data-gets-rewritten',to:'/changes'}]);
+ for(const from of ['/stories','/stories/a/b','/stories/*'])assert.throws(()=>fixedRoutes({[from]:'/'}));
 });
 test('only sitemap places; every old page, and both old report addresses to the place (a NJ town to /full); fixed routes cannot shadow a place',()=>{
  const registry={2:{state:'nj',slug:'town',level:'municipality'},3:{state:'nj',slug:'zip-07030',level:'zip'},4:{state:'nj',slug:'gone',level:'zip'}};

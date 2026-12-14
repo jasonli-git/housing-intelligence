@@ -5,6 +5,7 @@ import { HOME_TOOLS } from "@/components/HomeTools";
 import { SiteStatus } from "@/components/SiteStatus";
 import { BlueskyMark, XMark } from "@/components/SocialIcons";
 import { api } from "@/lib/api";
+import { publicSources } from "@/lib/publicSources";
 import { dayLabel } from "@/lib/freshness";
 import { BLUESKY_URL, CONTACT_EMAIL, REPO_URL, X_URL } from "@/lib/site";
 import { FOOTER_NOTICE_SOURCES } from "@/lib/notices";
@@ -56,7 +57,7 @@ export async function SourceFooter() {
   if (!sources?.length) return null;
 
   // `hip_derived` is the platform's own computed metrics, not a third party to credit.
-  const external = sources.filter((s) => s.source_id !== "hip_derived");
+  const external = publicSources(sources);
   const institutions = byInstitution(external);
   // Four notices on every page (ARCHITECTURE #386, #423): Zillow's citation, which its
   // terms require on each page showing its data, and the Census, FRED and HUD User API

@@ -271,3 +271,19 @@ def test_a_source_without_a_fallback_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError, match="fallback"):
         load_sources(config_dir)
+
+
+def test_manual_flag_matches_each_adapter() -> None:
+    """`manual` in sources.yml says what the adapter's own `manual` flag says, so the
+    freshness page's "downloaded by hand" cannot drift from how a source is fetched."""
+    from hip.sources.registry import _source_classes
+
+    sources = load_sources(REPO_CONFIG)
+    adapters = _source_classes()
+    flags = {sid: bool(getattr(cls, "manual", False)) for sid, cls in adapters.items()}
+    mismatched = {
+        sid: (source.manual, flags[sid])
+        for sid, source in sources.items()
+        if sid in flags and source.manual != flags[sid]
+    }
+    assert mismatched == {}

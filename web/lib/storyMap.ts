@@ -72,3 +72,29 @@ export function arc([x1, y1]: [number, number], [x2, y2]: [number, number], bend
   const cx = mx - (y2 - y1) * bend, cy = my + (x2 - x1) * bend;
   return `M${x1} ${y1}Q${Math.round(cx * 10) / 10} ${Math.round(cy * 10) / 10} ${x2} ${y2}`;
 }
+
+/**
+ * Many small places as compact paths (Milestone 71, /data's map of both states' 3,135
+ * towns): whole-pixel points written relative to the one before, so a point costs a few
+ * characters and one that rounds onto the last is dropped. A ring left under three points
+ * still draws as a dot of its first point, so no place vanishes. Half a pixel off is
+ * invisible at a map's size; `shapes` keeps tenths for maps read up close.
+ */
+export function compactPaths(features: Feature[], frame: Projector): string[] {
+  return features.map((f) =>
+    ringsOf(f.geometry)
+      .map((ring) => {
+        const pts: [number, number][] = [];
+        for (const pt of ring) {
+          const [x, y] = frame.point(pt).map(Math.round) as [number, number];
+          const last = pts.at(-1);
+          if (!last || last[0] !== x || last[1] !== y) pts.push([x, y]);
+        }
+        if (pts.length < 3) return `M${pts[0][0]} ${pts[0][1]}h1v1h-1z`;
+        let d = `M${pts[0][0]} ${pts[0][1]}l`;
+        for (let i = 1; i < pts.length; i++) d += `${i > 1 ? " " : ""}${pts[i][0] - pts[i - 1][0]} ${pts[i][1] - pts[i - 1][1]}`;
+        return `${d}z`;
+      })
+      .join(""),
+  );
+}

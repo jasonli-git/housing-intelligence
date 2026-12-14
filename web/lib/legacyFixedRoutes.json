@@ -2,5 +2,6 @@
   "/regions/1": "/states/new-jersey",
   "/regions/1/report": "/states/new-jersey",
   "/regions/16828": "/",
-  "/regions/16828/report": "/"
+  "/regions/16828/report": "/",
+  "/stories/how-data-gets-rewritten": "/changes"
 }
