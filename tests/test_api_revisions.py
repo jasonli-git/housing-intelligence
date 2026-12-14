@@ -186,9 +186,19 @@ def test_the_endpoint_is_bounded_and_newest_first() -> None:
     for batch in body["batches"]:
         assert batch["figures"] == sum(g["figures"] for g in batch["groups"])
         for group in batch["groups"]:
-            changes = [
-                abs(p["change"]) for p in group["largest"] if p["change"] is not None
-            ]
+            # A share or rate ranks by points moved, anything else relative to its
+            # earlier value (Milestone 70).
+            # A ratio counts as a share when both values lie in [0, 1].
+            def size(p: dict, unit: str = group["unit"]) -> float | None:
+                share = unit == "percent" or (
+                    unit == "ratio"
+                    and abs(p["old_value"] or 0) <= 1
+                    and abs(p["new_value"] or 0) <= 1
+                )
+                key = "difference" if share else "change"
+                return None if p[key] is None else abs(p[key])
+
+            changes = [c for p in group["largest"] if (c := size(p)) is not None]
             assert changes == sorted(changes, reverse=True)
             assert len(group["largest"]) <= EXAMPLES
 
@@ -272,3 +282,20 @@ def test_a_place_lists_only_its_shown_figures_that_changed(session: Session) -> 
     assert figure.period_start == latest and figure.last_revised_on == date(2099, 1, 2)
     _revise(session, 224, "zhvi_sfr", latest, 920_000, 900_000, "2099-01-03 12:00:00+00")
     assert "zhvi_sfr" not in {f.metric_id for f in region_revisions(224, session).figures}
+
+
+def test_a_share_ranks_by_points_and_every_place_carries_its_state() -> None:
+    """Milestone 70: 0.0% → 0.3% must not outrank 40% → 60% because it started near
+    zero, and with two states "Somerset County" needs its state."""
+    body = client.get("/revisions").json()
+    if not body["batches"]:
+        pytest.skip("no revisions recorded yet")
+    for batch in body["batches"]:
+        for group in batch["groups"]:
+            for place in group["largest"]:
+                if place["old_value"] is not None and place["new_value"] is not None:
+                    assert place["difference"] == pytest.approx(
+                        place["new_value"] - place["old_value"]
+                    )
+                if place["level"] in ("county", "municipality", "zip"):
+                    assert place["state"] in ("NJ", "PA")

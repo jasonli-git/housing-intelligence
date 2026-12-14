@@ -13,6 +13,19 @@ are not yet recorded here.
 
 ### Added
 
+- **Pennsylvania visual stories** (Milestone 70, ARCHITECTURE #577): an "Only in
+  Pennsylvania" section in the stories library. It leads with *The Sheetz–Wawa line*,
+  new, which counts both chains' stores by town from Overture and OpenStreetMap
+  (Sheetz is now counted in both states, as Wawa is). Four stories are now told for
+  Pennsylvania too, at `/stories/<slug>/pennsylvania`: *Living higher*, *Where you can see
+  the stars*, *What quiet costs* and *The hottest counties*, whose 67 counties are drawn
+  as a dot chart. Each version links to the other; New Jersey's are unchanged.
+- **The pages about the data cover both states** (Milestone 70, ARCHITECTURE #578).
+  `/freshness` says under each source whose places it covers, filters by state as well as
+  status, and calls a map, register or list a snapshot rather than a period "still under
+  way". `/changes` gives every place its state, tells a share or rate's revision in
+  percentage points, and folds the figures still filling in below each day's corrections.
+  Both pages now fit a phone, and both breadcrumbs are no longer New Jersey's.
 - **Pennsylvania's broadband** (2026-12-13, ARCHITECTURE #372, #531): every Pennsylvania
   town, county and ZIP code now carries FCC's location counts, the share with a fiber
   offer and the locations with no wired 100/20 Mbps offer: 62% fiber and 5.1% without a

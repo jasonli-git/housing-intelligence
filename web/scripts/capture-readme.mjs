@@ -43,8 +43,11 @@ const only = process.env.SCREENSHOT_ONLY;
 const storySource = await readFile(new URL('../lib/stories.ts', import.meta.url), 'utf8');
 // SCREENSHOT_STORIES=slug,slug narrows a local run to a few stories.
 const storyFilter = process.env.SCREENSHOT_STORIES?.split(',');
-const storyHrefs = [...new Set([...storySource.matchAll(/href: ?"(\/stories\/[a-z0-9-]+)"/g)].map((match) => match[1]))]
-  .filter((href) => !storyFilter || storyFilter.includes(href.split('/').pop()));
+// A story's file name is its address after /stories/, a Pennsylvania version's
+// "/pennsylvania" joined by a hyphen (storySlug in lib/storyLibrary.ts, Milestone 70).
+const slugOf = (href) => href.replace(/^\/stories\//, '').replace('/', '-');
+const storyHrefs = [...new Set([...storySource.matchAll(/href: ?"(\/stories\/[a-z0-9-]+(?:\/pennsylvania)?)"/g)].map((match) => match[1]))]
+  .filter((href) => !storyFilter || storyFilter.includes(slugOf(href)));
 if (!storyHrefs.length) throw new Error('lib/stories.ts: no stories found');
 // The /stories index's featured cover is a second shot of that story: its chart area alone,
 // with a margin, so the cover shows the figure rather than the page's title and lede.
@@ -66,7 +69,7 @@ try {
         if (!response?.ok()) throw new Error(`${href}: ${response?.status() ?? 'no response'}`);
         await page.evaluate(() => document.fonts.ready);
         await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' });
-        const slug = href.split('/').pop();
+        const slug = slugOf(href);
         // A card's thumbnail starts at the story's title, not the bar above it, and spans the
         // page's full content width, so the card shows it whole at its own 16:10 shape.
         const frame = await page.evaluate(() => {

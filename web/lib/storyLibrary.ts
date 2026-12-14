@@ -1,15 +1,22 @@
 import { STORIES } from "./stories";
 
 export type Story = (typeof STORIES)[number];
+/** A story's name for files and lists: its address after `/stories/`, a Pennsylvania
+ *  version's `/pennsylvania` joined with a hyphen (`living-higher-pennsylvania`). */
+export const storySlug = (story: Story) => slugOf(story.href);
+export const slugOf = (href: string) => href.replace(/^\/stories\//, "").replace("/", "-");
 /**
  * Stories that no longer lead the library: a place page tells most for each town (the
  * infographic pages), and How data gets rewritten sits with the site's trust pages. Their
  * pages stay published; the library keeps the statewide patterns.
  */
 export const ON_PLACE_PAGES: ReadonlySet<string> = new Set(["who-feels-housing-costs", "the-mortgage-market", "is-new-jersey-building", "price-ladder", "the-true-monthly-cost", "what-the-housing-is", "who-moves-in", "your-towns-time-machine", "what-a-house-buys-in-land", "sites-and-cleanup", "where-internet-reaches", "water-you-can-check", "when-the-power-goes-out", "health-in-context", "same-house-different-tax-bill", "where-the-workday-goes", "where-students-go", "the-winter-empty-shore", "income-and-home-value", "how-long-homes-sit", "the-hottest-counties", "is-today-unusual", "priciest-and-cheapest", "how-data-gets-rewritten"]);
-export const LIBRARY_STORIES = STORIES.filter((story) => !ON_PLACE_PAGES.has(story.href.split("/").at(-1)!));
+export const LIBRARY_STORIES = STORIES.filter((story) => !ON_PLACE_PAGES.has(storySlug(story)));
 export const COLLECTIONS = [
   { id: "jersey", title: "Only in New Jersey", description: "The state’s unmistakable character.", stories: ["the-wawa-line", "boroughitis", "the-pizza-bagel-line", "diner-capital", "whats-in-a-name", "the-starbucks-index", "court-circle-lane", "hometown-famous"] },
+  // Milestone 70: Pennsylvania's own story first, then stories told with its figures;
+  // right under New Jersey's own (owner, 2026-12-13).
+  { id: "pennsylvania", title: "Only in Pennsylvania", description: "Its own divides, and its own figures.", stories: ["the-sheetz-wawa-line", "living-higher-pennsylvania", "where-you-can-see-the-stars-pennsylvania", "what-quiet-costs-pennsylvania", "the-hottest-counties-pennsylvania"] },
   { id: "money", title: "What your money buys", description: "Beyond the asking price.", stories: ["pricier-towns", "the-long-commute-premium"] },
   { id: "place", title: "The feel of a place", description: "Trees, streets, space and quiet.", stories: ["the-leafy-premium", "what-quiet-costs", "where-you-can-see-the-stars", "pavement-or-lawn", "living-higher", "how-big-the-houses-are", "when-the-town-was-built", "the-flood-claims-calendar", "where-new-jersey-lives"] },
 ] as const;
@@ -22,8 +29,7 @@ export type CollectionId = (typeof COLLECTIONS)[number]["id"];
  */
 export const FEATURED_STORY = "the-wawa-line";
 export const FEATURED_HEADLINE = ["Where South Jersey", "begins."] as const;
-export const EDITOR_PICKS = ["the-flood-claims-calendar", "boroughitis", "pricier-towns", "where-you-can-see-the-stars", "when-the-town-was-built"];
-export const storySlug = (story: Story) => story.href.split("/").at(-1)!;
+export const EDITOR_PICKS = ["the-flood-claims-calendar", "boroughitis", "pricier-towns", "where-you-can-see-the-stars", "the-sheetz-wawa-line", "when-the-town-was-built"];
 
 /** Short library previews; full story descriptions and search vocabulary stay intact. */
 export const STORY_PREVIEWS: Record<string, string> = {
@@ -70,6 +76,11 @@ export const STORY_PREVIEWS: Record<string, string> = {
   "the-pizza-bagel-line": "Bagel shops versus pizzerias, north to south.",
   "hometown-famous": "Notable people born in each town, relative to its size.",
   "where-new-jersey-lives": "Where the state’s people live, as spikes on a 3D map.",
+  "the-sheetz-wawa-line": "The Sheetz–Wawa divide, and home values on either side.",
+  "living-higher-pennsylvania": "How high Pennsylvania’s homes sit, and what they cost.",
+  "where-you-can-see-the-stars-pennsylvania": "Pennsylvania’s dark skies over homes, and what they cost.",
+  "what-quiet-costs-pennsylvania": "Transport noise around Pennsylvania’s homes, and its price.",
+  "the-hottest-counties-pennsylvania": "Summer days above 90°F in Pennsylvania, then and now.",
 };
 
 export const storyPreview = (story: Story) => STORY_PREVIEWS[storySlug(story)] ?? story.blurb;

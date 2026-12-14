@@ -269,6 +269,7 @@ METRIC_SUBJECTS: dict[str, str] = {
     # the place rather than its housing.
     "osm_wawa_count": "context",
     "osm_quickchek_count": "context",
+    "osm_sheetz_count": "context",
     "osm_starbucks_count": "context",
     "osm_dunkin_count": "context",
     "osm_trader_joes_count": "context",
@@ -287,6 +288,7 @@ METRIC_SUBJECTS: dict[str, str] = {
     # Milestone 60: the Starbucks index and the pizza–bagel line.
     "overture_wawa_count": "context",
     "overture_quickchek_count": "context",
+    "overture_sheetz_count": "context",
     "overture_starbucks_count": "context",
     "overture_dunkin_count": "context",
     "overture_trader_joes_count": "context",

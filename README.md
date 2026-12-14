@@ -18,14 +18,13 @@ optional AI layer only explains figures that were already computed.
 > codes, plus five tools. Pennsylvania, the second state, has its
 > <!-- fill:pa_counties -->67<!-- /fill --> counties,
 > <!-- fill:pa_towns -->2,571<!-- /fill --> towns and
-> <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records
-> or visual stories.
+> <!-- fill:pa_zips -->1,833<!-- /fill --> ZIP codes, without New Jersey's tax records,
+> and five visual stories of its own.
 >
-> **Latest.** Pennsylvania's story measures: its towns, counties and ZIP
-> codes now carry tree canopy, ground height, noise, night lights, heat, house footprints,
-> shops and more, from the same national sources as New Jersey's. Before it, a Tableau
-> Public piece, ["What New Jersey homes actually sell for"](#dashboard), that updates
-> itself from a Google Sheet.
+> **Latest.** Pennsylvania's visual stories: an "Only in Pennsylvania" section led by
+> *The Sheetz–Wawa line*, four stories retold for its towns and counties, and the pages
+> about the data (how current each source is, and which figures were revised) for both
+> states.
 >
 > **Next.** Milestone 65, county briefings, is the one planned. See [ROADMAP.md](docs/ROADMAP.md) and
 > [CHANGELOG.md](CHANGELOG.md).
@@ -45,7 +44,7 @@ Taken from the build each deploy ships, so they always show the live site (ARCHI
 | <a href="https://housing.jasonli.app/nj/mercer-county"><img src="https://housing-data.jasonli.app/screenshots/county-desktop.png" alt="Mercer County page" width="420"></a><br>**A county** — costs, the towns, about the place | <a href="https://housing.jasonli.app/nj/princeton"><img src="https://housing-data.jasonli.app/screenshots/town-desktop.png" alt="Princeton page" width="420"></a><br>**A town** — its briefing, every figure one switch away |
 | <a href="https://housing.jasonli.app/afford"><img src="https://housing-data.jasonli.app/screenshots/budget-explorer-desktop.png" alt="Budget explorer" width="420"></a><br>**Budget explorer** — where can I afford? | <a href="https://housing.jasonli.app/guide"><img src="https://housing-data.jasonli.app/screenshots/buyers-guide-desktop.png" alt="Briefing" width="420"></a><br>**Briefing** — any town in seven slides |
 | <a href="https://housing.jasonli.app/tax"><img src="https://housing-data.jasonli.app/screenshots/tax-lookup-desktop.png" alt="Property tax lookup" width="420"></a><br>**Property tax lookup** — any address’s bill | <a href="https://housing.jasonli.app/atlas"><img src="https://housing-data.jasonli.app/screenshots/atlas-desktop.png" alt="Housing map" width="420"></a><br>**Housing map** — every measure on a map |
-| <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s figures, drawn |
+| <a href="https://housing.jasonli.app/compare?places=224,394,85"><img src="https://housing-data.jasonli.app/screenshots/compare-desktop.png" alt="Compare places" width="420"></a><br>**Compare** — up to four places side by side | <a href="https://housing.jasonli.app/stories"><img src="https://housing-data.jasonli.app/screenshots/visual-stories-desktop.png" alt="Visual stories" width="420"></a><br>**Visual stories** — New Jersey’s and Pennsylvania’s figures, drawn |
 
 On a phone:
 

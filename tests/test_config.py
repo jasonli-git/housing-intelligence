@@ -27,6 +27,7 @@ sources:
     license: Public domain
     url: ${DEMO_URL:-https://example.invalid}
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.demo:Adapter
     fallback: Keep the last release, labelled historical.
     licence_class: public_domain

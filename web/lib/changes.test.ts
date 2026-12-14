@@ -55,6 +55,10 @@ describe("placeName", () => {
     );
     expect(placeName(place({ name: "08402", level: "zip" }))).toBe("ZIP 08402");
     expect(placeName(place({ name: "Hudson", level: "county" }))).toBe("Hudson County");
+    // Two states since Milestone 70: both have a Somerset County.
+    expect(placeName(place({ name: "Somerset", level: "county", state: "PA" }))).toBe("Somerset County, PA");
+    expect(placeName(place({ name: "15448", level: "zip", state: "PA" }))).toBe("ZIP 15448, PA");
+    expect(placeName(place({ name: "Pennsylvania", level: "state", state: "PA" }))).toBe("Pennsylvania");
     // A region since removed keeps the id the API labels it by.
     expect(placeName(place({ name: "region -1", level: null }))).toBe("region -1");
   });
@@ -128,13 +132,13 @@ describe("sizeLabel", () => {
 });
 
 describe("revisedValue and changeLabel", () => {
-  it("formats values as the site does, with rates to the hundredth", () => {
+  it("formats values as the site does, with rates and shares to the hundredth", () => {
     expect(revisedValue(83024.39, group({}))).toBe("$83,024");
     expect(revisedValue(6.81, group({ unit: "percent", metric_id: "mortgage_rate_30y" }))).toBe(
       "6.81%",
     );
     expect(revisedValue(0.2205, group({ unit: "ratio", metric_id: "rent_to_income" }))).toBe(
-      "22.1%",
+      "22.05%",
     );
     expect(revisedValue(null, group({}))).toBe("—");
   });
@@ -146,8 +150,21 @@ describe("revisedValue and changeLabel", () => {
   });
 
   it("gives the change relative to the earlier value", () => {
-    expect(changeLabel(place({ change: -0.4597 }))).toBe("-46.0%");
-    expect(changeLabel(place({ change: 0.0649 }))).toBe("+6.5%");
-    expect(changeLabel(place({ change: null }))).toBe("—");
+    const usd = group({});
+    expect(changeLabel(place({ change: -0.4597 }), usd)).toBe("-46.0%");
+    expect(changeLabel(place({ change: 0.0649 }), usd)).toBe("+6.5%");
+    expect(changeLabel(place({ change: 13.5 }), usd)).toBe("+1,350.0%");
+    expect(changeLabel(place({ change: null }), usd)).toBe("—");
+  });
+
+  it("gives a share or a rate's change in points, never relative to near zero", () => {
+    const share = group({ metric_id: "acs_no_vehicle_share", unit: "ratio" });
+    const rate = group({ metric_id: "mortgage_rate_30y", unit: "percent" });
+    // Shamokin, Milestone 70's critique: 0.0% → 0.3% once read "+1933112.6%".
+    expect(changeLabel(place({ change: 19331.126, difference: 0.003 }), share)).toBe("+0.30 pts");
+    expect(changeLabel(place({ change: 38041.673, difference: 0.0000001 }), share)).toBe("less than 0.01 pts");
+    expect(changeLabel(place({ change: -0.01, difference: -0.05 }), rate)).toBe("-0.05 pts");
+    expect(revisedValue(0.003, share)).toBe("0.30%");
+    expect(summaryLine(group({ ...share, figures: 4, places: 4, rose: 4, median_difference: 0.012 }))).toContain("typically by 1.20 pts");
   });
 });

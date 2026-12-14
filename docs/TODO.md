@@ -29,14 +29,38 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 69 merged, deploying Friday
+## Now — Milestone 70: Pennsylvania visual stories
 
-Milestone 69 (national sources in Pennsylvania) merged on 2026-12-13
-([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and reaches the
-live site with Friday 2026-12-18's refresh; ROADMAP marks it done after that deploy. The
-next milestone is the owner's pick; Milestone 65 (county briefings) is the one planned.
+On `milestone/m70-pennsylvania-stories` (owner, 2026-12-13). Milestone 69 merged on
+2026-12-13 ([#402](https://github.com/jasonli-git/housing-intelligence/pull/402)) and
+reaches the live site with Friday 2026-12-18's refresh; ROADMAP marks it done after.
+
+- [x] Story data for either state: `web/lib/storyData.ts` takes a state, New Jersey the
+  default.
+- [x] Addresses: a Pennsylvania version at `/stories/<slug>/pennsylvania`; a story only
+  Pennsylvania has at `/stories/<slug>`; New Jersey's unchanged.
+- [x] The stories library: an "Only in Pennsylvania" section holding the Sheetz–Wawa line
+  and the four Pennsylvania versions; each version links to the other from its page.
+- [x] Sheetz counted from Overture and OpenStreetMap, as Wawa is; then *The Sheetz and Wawa
+  line*.
+- [x] Ports: *Living higher*, *Where you can see the stars*, *What quiet costs*, *The
+  hottest counties*.
+- [x] `/freshness` and `/changes` for both states, with an Impeccable critique before and
+  after (ARCHITECTURE #578): 23 → 29/40 and 19 → 24/40.
+- [x] Docs, a decision superseding #566's "story figures stay New Jersey's" (#577), tests,
+  PR.
 
 ## Open
+
+- **`/freshness` and `/changes`: the critique's remaining findings** (Milestone 70; owner
+  chose two-state + P1s only, 2026-12-13). Snapshots in `.impeccable/critique/` (local, git-ignored). Largest
+  first: 10px table heads (`data-horizon.css:42`, most detector hits on both pages);
+  "Current" on 2023 data, to read "Latest edition"; Zillow's rows read "not tracked"
+  though downloaded monthly; a state filter, jump list and URL-kept filters on
+  `/changes`; seven `/changes` tables still too wide on a phone (ratios with margins);
+  source names linked to the publishers' datasets; topic grouping; what Pennsylvania
+  lacks, said on `/freshness`; withdrawn values shown as "—"; same-name towns
+  ("Clinton, Hunterdon County" twice); one name per page; columns aligned across tables.
 
 - **Domain move, step 3: still wanted?** (from Milestone 64). Measured 2026-12-04 on a
   full build: 37,766 files (was about 71,700) and 5.6 GB, 62,234 under the 100,000-file

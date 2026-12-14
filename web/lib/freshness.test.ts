@@ -10,6 +10,7 @@ import {
   sortForDisplay,
   STATUS_COPY,
   builtAgo,
+  coversState,
   stillUnderWay,
   throughLabel,
 } from "@/lib/freshness";
@@ -20,6 +21,7 @@ function source(fields: Partial<SourceFreshness>): SourceFreshness {
     name: "X",
     publisher: "P",
     cadence: "annual",
+    coverage: "nj_pa",
     status: "current",
     period_observed_start: null,
     period_observed_end: null,
@@ -189,5 +191,15 @@ describe("STATUS_COPY", () => {
     for (const status of ["current", "pending", "unreachable"] as const) {
       expect(STATUS_COPY[status].means).toMatch(/^When this page was built/);
     }
+  });
+});
+
+describe("coversState", () => {
+  it("serves a state its own and both states' sources, and national figures", () => {
+    expect(coversState("nj_pa", "PA")).toBe(true);
+    expect(coversState("national", "PA")).toBe(true);
+    expect(coversState("pa", "PA")).toBe(true);
+    expect(coversState("nj", "PA")).toBe(false);
+    expect(coversState("pa", "NJ")).toBe(false);
   });
 });

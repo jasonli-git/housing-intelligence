@@ -2509,6 +2509,21 @@ metrics:
     changed: false
     shown: false
 
+  osm_sheetz_count:
+    label: Sheetz stores, mapped
+    unit: count
+    frequency: annual
+    direction: neutral
+    description: >-
+      Places mapped as Sheetz in OpenStreetMap, within the region, a branch mapped twice counted once. Volunteer-mapped,
+      so a floor. © OpenStreetMap contributors, ODbL; the count is offered under the
+      same licence.
+    source_id: osm_nj
+    record_type: administrative
+    ranked: false
+    changed: false
+    shown: false
+
   osm_quickchek_count:
     label: QuickChek stores, mapped
     unit: count
@@ -2639,6 +2654,22 @@ metrics:
     description: >-
       Places Overture Places lists under the Wawa brand, within the region
       (Milestone 60): permanently closed places left out, places of one kind within 150
+      metres counted once, and a place listed only by All the Places left out, so a floor. Overture Maps Foundation; data from Meta, Microsoft,
+      Foursquare and others.
+    source_id: overture_places
+    record_type: administrative
+    ranked: false
+    changed: false
+    shown: false
+
+  overture_sheetz_count:
+    label: Sheetz stores, listed
+    unit: count
+    frequency: annual
+    direction: neutral
+    description: >-
+      Places Overture Places lists under the Sheetz brand, within the region
+      (Milestone 70): permanently closed places left out, places of one kind within 150
       metres counted once, and a place listed only by All the Places left out, so a floor. Overture Maps Foundation; data from Meta, Microsoft,
       Foursquare and others.
     source_id: overture_places

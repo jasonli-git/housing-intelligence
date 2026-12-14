@@ -7,7 +7,7 @@ sources stood when last reviewed.
 Decisions about how the stories are built are in [ARCHITECTURE.md](ARCHITECTURE.md);
 open work is in [TODO.md](TODO.md), and ideas here are not decided.
 
-## All stories (43)
+## All stories (48)
 
 | Story | Where it appears | Share image | Status | Reviewed |
 |---|---|---|---|---|
@@ -54,6 +54,11 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The pizza–bagel line](../web/app/stories/the-pizza-bagel-line/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
 | [Hometown famous](../web/app/stories/hometown-famous/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
 | [Where New Jersey lives](../web/app/stories/where-new-jersey-lives/page.tsx) | The feel of a place | yes | live | 2026-11-27 |
+| [The Sheetz–Wawa line](../web/app/stories/the-sheetz-wawa-line/page.tsx) | editor's pick, Only in Pennsylvania | yes | not yet reviewed | — |
+| [Living higher in Pennsylvania](../web/app/stories/living-higher-pennsylvania/page.tsx) | Only in Pennsylvania | yes | not yet reviewed | — |
+| [Where you can see the stars in Pennsylvania](../web/app/stories/where-you-can-see-the-stars-pennsylvania/page.tsx) | Only in Pennsylvania | yes | not yet reviewed | — |
+| [What quiet costs in Pennsylvania](../web/app/stories/what-quiet-costs-pennsylvania/page.tsx) | Only in Pennsylvania | yes | not yet reviewed | — |
+| [The hottest counties in Pennsylvania](../web/app/stories/the-hottest-counties-pennsylvania/page.tsx) | Only in Pennsylvania | yes | not yet reviewed | — |
 
 ## Posting order
 

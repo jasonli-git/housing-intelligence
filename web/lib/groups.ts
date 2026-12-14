@@ -330,6 +330,7 @@ export const GROUPS: readonly Group[] = [
     metrics: [
       "osm_wawa_count",
       "osm_quickchek_count",
+      "osm_sheetz_count",
       "osm_starbucks_count",
       "osm_dunkin_count",
       "osm_trader_joes_count",
@@ -347,6 +348,7 @@ export const GROUPS: readonly Group[] = [
       "osm_pizza_count",
       "overture_wawa_count",
       "overture_quickchek_count",
+      "overture_sheetz_count",
       "overture_starbucks_count",
       "overture_dunkin_count",
       "overture_trader_joes_count",

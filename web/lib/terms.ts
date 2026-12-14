@@ -778,6 +778,10 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
     what: "How many Wawa locations are mapped in OpenStreetMap here, a store mapped twice counted once. © OpenStreetMap contributors, ODbL.",
     why: "Read only by the visual stories, for what a town’s shops say about it. Volunteer-mapped, so a floor.",
   },
+  osm_sheetz_count: {
+    what: "How many Sheetz locations are mapped in OpenStreetMap here, a store mapped twice counted once. © OpenStreetMap contributors, ODbL.",
+    why: "Read only by the visual stories, for what a town’s shops say about it. Volunteer-mapped, so a floor.",
+  },
   osm_quickchek_count: {
     what: "How many QuickChek locations are mapped in OpenStreetMap here, a store mapped twice counted once. © OpenStreetMap contributors, ODbL.",
     why: "Read only by the visual stories, for what a town’s shops say about it. Volunteer-mapped, so a floor.",
@@ -844,6 +848,10 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
   },
   overture_wawa_count: {
     what: "How many Wawa locations Overture Maps Places lists here, closed places left out and a place listed twice counted once. Overture Maps Foundation, from Meta, Microsoft, Foursquare and others.",
+    why: "Read only by the visual stories. A store only All the Places lists is left out, so the count is a floor.",
+  },
+  overture_sheetz_count: {
+    what: "How many Sheetz locations Overture Maps Places lists here, closed places left out and a place listed twice counted once. Overture Maps Foundation, from Meta, Microsoft, Foursquare and others.",
     why: "Read only by the visual stories. A store only All the Places lists is left out, so the count is a floor.",
   },
   overture_quickchek_count: {

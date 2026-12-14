@@ -8,11 +8,15 @@ import { COLLECTIONS, EDITOR_PICKS, LIBRARY_STORIES, FEATURED_HEADLINE, FEATURED
 // New Jersey's outline from the site's own states layer, simplified, for "Only in New Jersey".
 const NJ_SHAPE = "M7.8 19.2L6.7 20.7L5.9 22.3L3.9 24L1.7 19.7L0 17.8L.3 16.7L0 16.1L.8 14.8L1.6 14.1L3 13.8L3.1 13.1L6 11.3L4.2 9L3.6 8.8L3.5 7.6L2.6 7.3L2.6 5.7L3.2 5.3L3.6 4.6L3.1 3.4L4.2 2.5L5.5 .3L6.2 0L11.9 3.4L10.8 6.6L9.8 6.7L9.3 7.9L9.5 8.2L11.3 7.8L11.9 8.2L11.9 9.8L10.9 15L9.1 18.3L8.5 19Z";
 
-/** A rail's title; the Jersey collection's names the state in the state's blue, with its shape. */
+// Pennsylvania's, drawn the same way, for "Only in Pennsylvania" (Milestone 70).
+const PA_SHAPE = "M31.9 23L30.7 24L0 24L0 1.6L4.9 0L4.9 4.4L33.5 4.5L34 5.6L35.2 6L35.2 7.8L35.8 8.9L37.7 9.9L34.9 13.1L35.4 14.2L34.4 15.7L35.3 18L37.5 20.3L34.9 21.9L34.8 22.6L33 23.3Z";
+const SHAPES: Record<string, { d: string; width: number }> = { "New Jersey": { d: NJ_SHAPE, width: 11.9 }, Pennsylvania: { d: PA_SHAPE, width: 37.7 } };
+
+/** A rail's title; a state's own collection names the state in the state's colour, with its shape. */
 function RailTitle({ title }: { title: string }) {
-  const [before, state] = title.split(/(New Jersey)$/);
+  const [before, state] = title.split(/(New Jersey|Pennsylvania)$/);
   if (!state) return <>{title}</>;
-  return <>{before}<span className="library-state">{state}</span><svg className="library-state-shape" viewBox="0 0 11.9 24" aria-hidden="true"><path d={NJ_SHAPE} /></svg></>;
+  return <>{before}<span className="library-state">{state}</span><svg className="library-state-shape" viewBox={`0 0 ${SHAPES[state].width} 24`} aria-hidden="true"><path d={SHAPES[state].d} /></svg></>;
 }
 
 function StoryRail({ id, title, stories, viewAll }: {

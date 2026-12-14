@@ -41,8 +41,17 @@ raw as (
 labelled as (
     select fips, id, point,
            case
-               when brand = 'Wawa' then 'wawa'
+               -- A brand match is the chain's own listing when it carries the chain's name
+               -- or a street address: Pittsburgh's Coco Wawa Hot Chicken is tagged with
+               -- Wawa's brand (Milestone 70).
+               when brand = 'Wawa' and (name ilike 'wawa%' or regexp_matches(name, '^[0-9]')) then 'wawa'
                when brand = 'QuickChek' then 'quickchek'
+               -- Sheetz, for Pennsylvania's Sheetz–Wawa line (Milestone 70): its brand, or
+               -- an unbranded fuel or convenience listing named for it. Its car washes,
+               -- offices and the ATMs inside its stores are not stores.
+               when brand = 'Sheetz'
+                 or (brand is null and name ilike 'sheetz%' and name not ilike '%office%'
+                     and category in ('convenience_store', 'gas_station', 'fueling_station')) then 'sheetz'
                when brand = 'Starbucks' then 'starbucks'
                when brand = 'Dunkin''' then 'dunkin'
                when brand = 'Trader Joe''s' then 'trader_joes'
@@ -111,7 +120,7 @@ regions as (
     union all select fips, 'state' from landed
 ),
 kinds as (
-    select * from (values ('wawa'), ('quickchek'), ('starbucks'), ('dunkin'),
+    select * from (values ('wawa'), ('quickchek'), ('sheetz'), ('starbucks'), ('dunkin'),
                           ('trader_joes'), ('whole_foods'), ('diner'), ('bagel'),
                           ('pizza'), ('kings'), ('wegmans'), ('playa_bowls'),
                           ('mcdonalds'), ('dollar_store'), ('tennis'), ('yoga'), ('golf'),

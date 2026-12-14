@@ -12,7 +12,7 @@
  * UTC calendar days read out of the strings.
  */
 
-import type { FreshnessStatus, SourceFreshness } from "@/lib/api";
+import type { FreshnessStatus, SourceCoverage, SourceFreshness } from "@/lib/api";
 import { monthLabel } from "@/lib/periods";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -192,4 +192,17 @@ export function builtAgo(generatedAt: string, now: Date): string {
   if (days === 0) return "today";
   if (days === 1) return "yesterday";
   return `${days} days ago`;
+}
+
+/** Whose places a source covers, in words (Milestone 70). */
+export const COVERAGE_LABEL: Record<SourceCoverage, string> = {
+  nj_pa: "New Jersey and Pennsylvania",
+  nj: "New Jersey only",
+  pa: "Pennsylvania only",
+  national: "National figures only",
+};
+
+/** Whether a source serves a reader looking at one state: national figures serve both. */
+export function coversState(coverage: SourceCoverage, state: "NJ" | "PA"): boolean {
+  return coverage !== (state === "NJ" ? "pa" : "nj");
 }

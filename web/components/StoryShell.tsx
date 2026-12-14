@@ -9,7 +9,7 @@ import { FollowLine } from "@/components/SocialIcons";
 import { StoryShortcuts } from "@/components/StoryShortcuts";
 import { ThemedShot } from "@/components/ThemedShot";
 import { COLLECTIONS, storySlug } from "@/lib/storyLibrary";
-import { STORIES } from "@/lib/stories";
+import { otherVersion, storyState, STORIES } from "@/lib/stories";
 import { STORY_TOOLS } from "@/lib/storyTools";
 
 const JERSEY = new Set<string>(COLLECTIONS.find((c) => c.id === "jersey")!.stories);
@@ -27,16 +27,20 @@ export function StoryShell({ title, lede, takeaway, note, children, focus }: { t
   /** The story's answer in one sentence, built from the same figures as the chart. */
   takeaway?: ReactNode; note: ReactNode; children: ReactNode; focus?: ReactNode }) {
   const { story, next } = storyAndNext(title);
+  // The state the story is told for, and the same story told for the other (Milestone 70).
+  const state = story ? storyState(story.href) : "NJ";
+  const other = story ? otherVersion(story.href) : null;
   return (
     <>
       <Masthead />
-      <main id="main-content" tabIndex={-1} className="shell horizon-page stories-page" data-region-level="stories" data-story={story ? storySlug(story) : undefined}>
+      <main id="main-content" tabIndex={-1} className="shell horizon-page stories-page" data-region-level="stories" data-story={story ? storySlug(story) : undefined} data-story-state={state}>
         <header className="page-head">
           {story && JERSEY.has(storySlug(story)) && <GardenStateArtwork header />}
           <div>
             <Crumbs trail={[{ href: "/", label: "Home" }, { href: "/stories", label: "Visual stories" }]} here={title} />
             <Kind kind="story" />
             <h1 className="page-title">{title}</h1>
+            {other && <p className="story-other print-hide"><Link href={other.href}>{other.state === "PA" ? "Also told for Pennsylvania" : "The New Jersey version"} →</Link></p>}
             {/* With a takeaway, the intro and the takeaway share a row; without one, the intro stands alone. */}
             {takeaway ? <div className="story-open">
               {!focus && <p className="story-lede">{lede}</p>}
@@ -46,7 +50,7 @@ export function StoryShell({ title, lede, takeaway, note, children, focus }: { t
         </header>
         <StoryShortcuts />
         {focus}
-        {focus && <><h2 className="story-h" id="story-statewide">Across New Jersey</h2><p className="story-lede">{lede}</p></>}
+        {focus && <><h2 className="story-h" id="story-statewide">Across {state === "PA" ? "Pennsylvania" : "New Jersey"}</h2><p className="story-lede">{lede}</p></>}
         <div data-story-shot>{children}</div>
         {/* From every town at once to the reader's own: the tool behind the chart (#492). */}
         {story && STORY_TOOLS[storySlug(story)] && <p className="story-link story-tool print-hide"><Link href={STORY_TOOLS[storySlug(story)].href}><span>Tool</span> {STORY_TOOLS[storySlug(story)].label} →</Link></p>}

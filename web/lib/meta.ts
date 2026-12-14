@@ -46,7 +46,8 @@ export const NO_SHARE_CARD = new Set(["health-in-context", "sites-and-cleanup", 
  * takeaway and chart, drawn at deploy by `scripts/story-share.mjs` beside the artifacts.
  */
 function storyShareImage(path: string, title: string) {
-  const slug = path.match(/^\/stories\/([a-z0-9-]+)$/)?.[1];
+  // A Pennsylvania version's card is named like its other files: `living-higher-pennsylvania`.
+  const slug = path.match(/^\/stories\/([a-z0-9-]+)(\/pennsylvania)?$/)?.slice(1).filter(Boolean).join("").replace("/", "-");
   return slug && !NO_SHARE_CARD.has(slug) ? [{ url: `${artifactUrl}/screenshots/share/${slug}.jpg`, width: 1200, height: 630, alt: title.replace(/ — Housing$/, "") }] : null;
 }
 
