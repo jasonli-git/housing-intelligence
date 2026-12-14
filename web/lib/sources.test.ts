@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { byInstitution, isRestricted, licenceLine, shortPublisher } from "@/lib/sources";
+import { byInstitution, indexName, isRestricted, licenceLine, publisherSlug, shortPublisher, TERMS, termsClass } from "@/lib/sources";
 
 const PD = "Public domain (U.S. Government work)";
 const NC = "Free for non-commercial use with attribution";
@@ -78,5 +78,25 @@ describe("licenceLine", () => {
 
   it("is absent when nothing is restricted", () => {
     expect(licenceLine([])).toBeNull();
+  });
+});
+
+describe("the /sources terms and index (Milestone 71)", () => {
+  it("takes a source's class, or reads one from its licence wording", () => {
+    expect(termsClass({ license: "x", licence_class: "display_only" })).toBe("display_only");
+    expect(termsClass({ license: "Free for non-commercial use with attribution" })).toBe("non_commercial");
+    expect(termsClass({ license: "CC BY 4.0", licence_class: null })).toBe("attribution");
+  });
+
+  it("names the classes least restrictive first, and only the last two limit use", () => {
+    expect(TERMS.map((t) => t.cls)).toEqual(["public_domain", "public_record", "attribution", "non_commercial", "display_only"]);
+    expect(TERMS.filter((t) => t.limits).map((t) => t.cls)).toEqual(["non_commercial", "display_only"]);
+  });
+
+  it("shortens a publisher for the index and makes it an address", () => {
+    expect(indexName("Overture Maps Foundation (Meta, Microsoft, Foursquare, BrightQuery and others)")).toBe("Overture Maps Foundation");
+    expect(indexName("New Jersey Geological Survey (Bulletin 67, 1969); scan by the New Jersey State Library")).toBe("New Jersey Geological Survey");
+    expect(indexName("U.S. Census Bureau")).toBe("Census Bureau");
+    expect(publisherSlug("U.S. Department of Energy / National Renewable Energy Laboratory")).toBe("u-s-department-of-energy-national-renewable-energy-laboratory");
   });
 });

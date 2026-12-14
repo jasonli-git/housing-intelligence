@@ -205,7 +205,7 @@ sources:
 
   nj_affordable:
     name: Affordable housing calculations and municipal status reports
-    publisher: NJ Department of Community Affairs
+    publisher: New Jersey Department of Community Affairs
     license: Open public record
     licence_class: public_record
     commercial: {ads: allowed, paid: allowed, note: State information may be copied and distributed.}
@@ -1211,7 +1211,7 @@ sources:
 
   fema_nfip_claims:
     name: NFIP Redacted Claims (v3)
-    publisher: Federal Emergency Management Agency (OpenFEMA)
+    publisher: Federal Emergency Management Agency
     license: OpenFEMA Terms and Conditions
     licence_class: attribution
     commercial:

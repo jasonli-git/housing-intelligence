@@ -203,3 +203,46 @@
   .explainer dl { grid-template-columns: 1fr; gap: .1rem; }
   .explainer dd { margin-bottom: .5rem; }
 }
+
+/* /sources: every publisher a cell in a hairline grid, its sources as marks shaped by their
+   terms. Monochrome: solid, half-tone, outline, hatched and dashed, each named in the key. */
+.termsMark { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; transition: opacity .15s; }
+.page [data-terms="public_domain"] { background: var(--text-primary); }
+.page [data-terms="public_record"] { background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
+.page [data-terms="attribution"] { box-shadow: inset 0 0 0 1.5px var(--text-primary); }
+.page [data-terms="non_commercial"] { box-shadow: inset 0 0 0 1.5px var(--text-primary); background: repeating-linear-gradient(135deg, var(--text-primary) 0 1.5px, transparent 1.5px 3.5px); }
+.page [data-terms="display_only"] { outline: 1.5px dashed var(--text-primary); outline-offset: -1.5px; }
+.legendCount { color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.termsIndex { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1px; margin: 1.1rem 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); list-style: none; }
+.termsIndex li { background: var(--surface-card); transition: opacity .15s; }
+.termsIndex li[data-off] { opacity: .35; }
+.termsIndex a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: .5rem .75rem; height: 100%; min-height: 44px; padding: .7rem .85rem; color: var(--text-primary); text-decoration: none; }
+.termsIndex a:hover { background: color-mix(in srgb, var(--text-primary) 5%, var(--surface-card)); }
+.termsIndex a:hover .indexName { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.termsIndex a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.indexName { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.indexCount { grid-row: 1; grid-column: 2; color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.indexMarks { display: flex; flex-wrap: wrap; gap: 3px; grid-row: 2; grid-column: 1 / -1; }
+.indexMarks [data-off] { opacity: .15; }
+.indexResult { min-height: 1.5em; margin: .6rem 0 0; color: var(--text-secondary); font-size: 13px; }
+.indexResult:focus { outline: none; }
+
+/* /sources' list: a publisher a section, a source a row: its name, its terms, its notice. */
+.publisher { margin-top: 2.75rem; padding-top: 1rem; border-top: 1px solid var(--border); scroll-margin-top: 5rem; }
+.publisher h2 { margin: 0; font: 600 1.25rem/1.25 var(--font-text); letter-spacing: -.01em; }
+.publisherLicence { margin: .25rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.sourceList { display: grid; gap: 1.1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.sourceName { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin: 0; font-weight: 600; }
+.sourceName a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.sourceName a:hover { text-decoration-color: currentColor; }
+.termsTag { display: inline-flex; align-items: center; gap: .4rem; color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+.sourceMeta { margin: .2rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.sourceMeta a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.sourceMeta a:hover { color: var(--text-primary); }
+.notice { max-width: 72ch; margin: .55rem 0 0; padding: .1rem 0 .1rem .9rem; border-left: 2px solid var(--border); color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
+.notice a { color: var(--text-primary); overflow-wrap: anywhere; text-decoration-color: var(--border); text-underline-offset: 3px; }
+@media (max-width: 40rem) {
+  .termsIndex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .termsIndex a { padding: .6rem .7rem; }
+  .indexName { font-size: 13px; }
+}

@@ -1,18 +1,29 @@
-import layout from "@/components/ExplorationResearch.module.css";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Fragment } from "react";
 
-import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
+import {
+  CohortBuilt,
+  CohortHead,
+  CohortPage,
+  cohortTitle,
+} from "@/components/SourcesCohort";
+import styles from "@/components/SourcesCohort.module.css";
+import { TermsIndex, TermsMark } from "@/components/TermsIndex";
 import { api } from "@/lib/api";
-import { publicSources } from "@/lib/publicSources";
 import { dayLabel } from "@/lib/freshness";
 import { pageMetadata } from "@/lib/meta";
-import { byInstitution, isRestricted } from "@/lib/sources";
-import "./sources-page.css";
+import { publicSources } from "@/lib/publicSources";
+import {
+  byInstitution,
+  indexName,
+  publisherSlug,
+  TERMS,
+  termsClass,
+} from "@/lib/sources";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Sources and notices — Housing",
+  title: `${cohortTitle("sources")} — Housing`,
   description:
     "Every source behind the site's figures: who publishes it, the terms it sets, and the notice each requires.",
   path: "/sources",
@@ -32,74 +43,172 @@ function linked(notice: string) {
 }
 
 /**
- * Every source's terms and required notice, in full (2026-10-19, ARCHITECTURE #386). The
- * footer keeps on every page only what must be there — Zillow's citation, which its terms
- * require on each page showing its data, and the Census and FRED API notices, which their
- * terms ask for "prominently" — and links here for the rest. NJDEP's notice also sits on
- * the exhibits drawn from its data. Rendered from `GET /sources`, as the footer is.
+ * The notices every one of a publisher's sources carries, said once under its name, as its
+ * shared licence is (Zillow's three indexes ask for the same line); null when they differ.
+ */
+function sharedNotices(sources: { notices?: string[] }[]): string[] | null {
+  const first = sources[0]?.notices ?? [];
+  if (sources.length < 2 || first.length === 0) return null;
+  return sources.every((s) => (s.notices ?? []).join("\n") === first.join("\n"))
+    ? first
+    : null;
+}
+
+/**
+ * Every source's terms and required notice, in full (2026-10-19, ARCHITECTURE #386;
+ * rebuilt in Milestone 71 as one page of the set about the data). The footer keeps on
+ * every page only what must be there and links here for the rest. It opens on the
+ * publishers as an index, each source a mark shaped by its terms; the list below gives
+ * each source's terms, the day we read them, and its notice. How current each is belongs
+ * to /freshness, linked from every source rather than repeated. Rendered from
+ * `GET /sources`, as the footer is.
  */
 export default async function SourcesPage() {
-  const sources = (await api.sources()) ?? [];
-  const external = publicSources(sources);
-  const institutions = byInstitution(external);
+  const external = publicSources((await api.sources()) ?? []);
+  const institutions = byInstitution(external).sort((a, b) =>
+    indexName(a.publisher).localeCompare(indexName(b.publisher), "en"),
+  );
+  const builtAt = new Date().toISOString();
 
   return (
     <>
       <Masthead />
-      <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history legal-page sources-page" data-terms="off">
-        <header className="page-head">
-          <div>
-            <Crumbs trail={[{ href: "/", label: "Home" }]} here="Sources and notices" />
-            <h1 className="page-title">Sources and notices</h1>
-            <p className="meta"><Link href="/data">Explore how the data is built <span aria-hidden="true">→</span></Link></p>
-            <p className="meta">
-              Every figure on this site comes from one of these {external.length} sources. Each is listed with
-              the terms it sets and, where it asks for one, its notice in full. How current each is
-              is on the <Link href="/freshness">freshness page</Link>; what the site&rsquo;s own terms say
-              is in the <Link href="/terms">terms of use</Link>.
-            </p>
-          </div>
-        </header>
+      <main id="main-content" tabIndex={-1} className="shell">
+        <CohortPage>
+          <CohortHead
+            current="sources"
+            lead={
+              <>
+                Every figure on this site comes from one of these{" "}
+                {external.length} sources, from {institutions.length}{" "}
+                publishers. Each is listed with the terms it sets and, where it
+                asks for one, its notice in full.
+              </>
+            }
+          />
 
-        <nav className={layout.publisherIndex} aria-label="Publishers"><h2>Find a publisher</h2>{institutions.map((institution,index) => <a key={institution.publisher} href={`#publisher-${index}`}>{institution.publisher}</a>)}</nav>
-        {institutions.map((institution,index) => (
-          <section id={`publisher-${index}`} tabIndex={-1} className="section source-institution" key={institution.publisher} aria-label={institution.publisher}>
-            <h2>{institution.publisher}</h2>
-            {institution.license && <p className="meta">{institution.license}</p>}
-            <ul className="source-list">
-              {institution.sources.map((source) => (
-                <li key={source.source_id}>
-                  <p className="source-name">
-                    <a href={source.homepage} rel="noreferrer noopener" target="_blank">
-                      {source.name} <span aria-hidden="true">↗</span>
-                    </a>
-                    {isRestricted(source) && <span className="nc-tag">Non-commercial</span>}
-                  </p>
-                  <p className="source-meta">
-                    {[
-                      source.cadence,
-                      source.originators?.length ? `series owned by ${source.originators.join(" and ")}` : null,
-                      !institution.license ? source.license : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                  {source.terms_url && (
-                    <p className="source-meta">
-                      <a href={source.terms_url} rel="noreferrer noopener" target="_blank">Terms</a>
-                      {source.terms_checked && <> · read {dayLabel(source.terms_checked)}</>}
-                    </p>
-                  )}
-                  {source.notices?.map((notice) => (
-                    <blockquote className="source-notice" key={notice}>
-                      {linked(notice)}
-                    </blockquote>
-                  ))}
-                </li>
+          <TermsIndex
+            terms={TERMS}
+            publishers={institutions.map((institution) => ({
+              slug: publisherSlug(institution.publisher),
+              name: indexName(institution.publisher),
+              sources: institution.sources.map((source) => ({
+                id: source.source_id,
+                terms: termsClass(source),
+              })),
+            }))}
+          />
+
+          <details className={styles.explainer}>
+            <summary>What the terms mean</summary>
+            <dl>
+              {TERMS.map(({ cls, label, means }) => (
+                <div key={cls} style={{ display: "contents" }}>
+                  <dt>{label}</dt>
+                  <dd>{means}</dd>
+                </div>
               ))}
-            </ul>
-          </section>
-        ))}
+              <dt>Read</dt>
+              <dd>The day we last read the publisher&rsquo;s terms in full.</dd>
+            </dl>
+          </details>
+
+          {institutions.map((institution) => {
+            const shared = sharedNotices(institution.sources);
+            return (
+              <section
+                key={institution.publisher}
+                id={publisherSlug(institution.publisher)}
+                tabIndex={-1}
+                className={styles.publisher}
+                data-publisher=""
+                aria-label={institution.publisher}
+              >
+                <h2>{institution.publisher}</h2>
+                {institution.license && (
+                  <p className={styles.publisherLicence}>
+                    {institution.license}
+                  </p>
+                )}
+                {shared?.map((notice) => (
+                  <blockquote className={styles.notice} key={notice}>
+                    {linked(notice)}
+                  </blockquote>
+                ))}
+                <ul className={styles.sourceList}>
+                  {institution.sources.map((source) => {
+                    const terms = termsClass(source);
+                    return (
+                      <li
+                        key={source.source_id}
+                        id={`source-${source.source_id}`}
+                        data-source-terms={terms}
+                      >
+                        <p className={styles.sourceName}>
+                          <a
+                            href={source.homepage}
+                            rel="noreferrer noopener"
+                            target="_blank"
+                          >
+                            {source.name} <span aria-hidden="true">↗</span>
+                          </a>
+                          <span className={styles.termsTag}>
+                            <TermsMark terms={terms} />
+                            {TERMS.find((t) => t.cls === terms)!.label}
+                          </span>
+                        </p>
+                        <p className={styles.sourceMeta}>
+                          {[
+                            source.cadence
+                              ? source.cadence[0].toUpperCase() +
+                                source.cadence.slice(1)
+                              : null,
+                            source.originators?.length
+                              ? `series owned by ${source.originators.join(" and ")}`
+                              : null,
+                            !institution.license ? source.license : null,
+                            source.terms_url ? (
+                              <>
+                                <a
+                                  href={source.terms_url}
+                                  rel="noreferrer noopener"
+                                  target="_blank"
+                                >
+                                  Terms
+                                </a>
+                                {source.terms_checked && (
+                                  <> read {dayLabel(source.terms_checked)}</>
+                                )}
+                              </>
+                            ) : null,
+                            <a href={`/freshness#source-${source.source_id}`}>
+                              How current
+                            </a>,
+                          ]
+                            .filter(Boolean)
+                            .map((part, i) => (
+                              <Fragment key={i}>
+                                {i > 0 && " · "}
+                                {part}
+                              </Fragment>
+                            ))}
+                        </p>
+                        {!shared &&
+                          source.notices?.map((notice) => (
+                            <blockquote className={styles.notice} key={notice}>
+                              {linked(notice)}
+                            </blockquote>
+                          ))}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+
+          <CohortBuilt at={builtAt} />
+        </CohortPage>
       </main>
     </>
   );
