@@ -14,10 +14,11 @@ export const ON_PLACE_PAGES: ReadonlySet<string> = new Set(["who-feels-housing-c
 export const LIBRARY_STORIES = STORIES.filter((story) => !ON_PLACE_PAGES.has(storySlug(story)));
 export const COLLECTIONS = [
   { id: "jersey", title: "Only in New Jersey", description: "The state’s unmistakable character.", stories: ["the-wawa-line", "boroughitis", "the-pizza-bagel-line", "diner-capital", "whats-in-a-name", "the-starbucks-index", "court-circle-lane", "hometown-famous"] },
+  // Milestone 70: Pennsylvania's own story first, then stories told with its figures;
+  // right under New Jersey's own (owner, 2026-12-13).
+  { id: "pennsylvania", title: "Only in Pennsylvania", description: "Its own divides, and its own figures.", stories: ["the-sheetz-wawa-line", "living-higher-pennsylvania", "where-you-can-see-the-stars-pennsylvania", "what-quiet-costs-pennsylvania", "the-hottest-counties-pennsylvania"] },
   { id: "money", title: "What your money buys", description: "Beyond the asking price.", stories: ["pricier-towns", "the-long-commute-premium"] },
   { id: "place", title: "The feel of a place", description: "Trees, streets, space and quiet.", stories: ["the-leafy-premium", "what-quiet-costs", "where-you-can-see-the-stars", "pavement-or-lawn", "living-higher", "how-big-the-houses-are", "when-the-town-was-built", "the-flood-claims-calendar", "where-new-jersey-lives"] },
-  // Milestone 70: Pennsylvania's own story first, then stories told with its figures.
-  { id: "pennsylvania", title: "Only in Pennsylvania", description: "Its own divides, and its own figures.", stories: ["the-sheetz-wawa-line", "living-higher-pennsylvania", "where-you-can-see-the-stars-pennsylvania", "what-quiet-costs-pennsylvania", "the-hottest-counties-pennsylvania"] },
 ] as const;
 
 export type CollectionId = (typeof COLLECTIONS)[number]["id"];
