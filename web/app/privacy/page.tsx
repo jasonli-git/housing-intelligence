@@ -5,7 +5,7 @@ import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
 import { SectionJump } from "@/components/SectionJump";
 import { dayLabel } from "@/lib/freshness";
-import { CONTACT_EMAIL, OPERATOR, POLICIES_UPDATED, PRIVACY_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, OPERATOR, PRIVACY_EMAIL, PRIVACY_UPDATED } from "@/lib/site";
 import { pageMetadata } from "@/lib/meta";
 
 export const metadata: Metadata = pageMetadata({
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <div>
             <Crumbs trail={[{ href: "/", label: "Home" }]} here="Privacy policy" />
             <h1 className="page-title">Privacy policy</h1>
-            <p className="meta">Last updated {dayLabel(POLICIES_UPDATED)}. See also the <Link href="/terms">terms of use</Link>.</p>
+            <p className="meta">Last updated {dayLabel(PRIVACY_UPDATED)}. See also the <Link href="/terms">terms of use</Link>.</p>
             <nav className="page-section-nav" aria-label="Page sections"><SectionJump /></nav>
           </div>
         </header>
@@ -42,23 +42,29 @@ export default function PrivacyPage() {
         <section className="section" aria-labelledby="privacy-short">
           <h2 id="privacy-short">In short</h2>
           <p>
-            This site, run by {OPERATOR}, has no accounts, cookies, analytics, advertising or
-            third-party trackers. It does not collect anything about you to keep.
+            This site, run by {OPERATOR}, covers housing in New Jersey and Pennsylvania. It has
+            no accounts, cookies, analytics, advertising or third-party trackers, and collects
+            nothing while you browse. What is held is only what you send: an email, and for a
+            removal, the address on the removal list.
           </p>
         </section>
 
         <section className="section" aria-labelledby="privacy-browser">
           <h2 id="privacy-browser">What stays in your browser</h2>
           <p>
-            Two things are saved in your own browser&rsquo;s storage so they carry from page to
-            page, and only when you set them. They are never sent to this site or anyone else.
-            Nothing about how you browse, such as which sections you open, is kept:
+            These are saved in your own browser&rsquo;s storage so they carry from page to page,
+            and only once you choose them. They are never sent to this site or anyone else.
+            Nothing else about how you browse is kept:
           </p>
           <ul>
             <li>the light or dark theme you picked, if you picked one;</li>
             <li>
               your household&rsquo;s size, income, rent and savings, and the mortgage assumptions you
-              set, if you type them into the affordability tools.
+              set, if you type them into the affordability tools;
+            </li>
+            <li>
+              which of the housing map&rsquo;s panels you put away, if you put one away or bring
+              one back.
             </li>
           </ul>
           <p>
@@ -83,7 +89,8 @@ export default function PrivacyPage() {
           <p>
             The property tax lookup matches the address you type inside your browser. To do it,
             the page downloads a street index file named for the street&rsquo;s first two letters
-            and the file of the town it finds; the full address you type is never sent.
+            and the file of the town it finds. The host sees those two letters and the town; the
+            rest of the address you type never leaves your browser.
           </p>
         </section>
 
@@ -119,9 +126,10 @@ export default function PrivacyPage() {
         <section className="section" aria-labelledby="privacy-rest">
           <h2 id="privacy-rest">Children, changes and contact</h2>
           <p>
-            The site is not directed at children and collects nothing from anyone. This policy may
+            The site is not directed at children and collects nothing while anyone browses. This policy may
             change; the date at the top says when it last did. To ask what is held about you,
-            which can only be an email you sent, or to have it deleted, write to{" "}
+            which can only be an email you sent or an address on the removal list, or to have it
+            deleted, write to{" "}
             <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
           </p>
         </section>

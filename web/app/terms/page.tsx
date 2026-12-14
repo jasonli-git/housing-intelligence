@@ -5,7 +5,7 @@ import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
 import { SectionJump } from "@/components/SectionJump";
 import { dayLabel } from "@/lib/freshness";
-import { CONTACT_EMAIL, FRED_TERMS_URL, OPERATOR, POLICIES_UPDATED, PRIVACY_EMAIL, REPO_URL } from "@/lib/site";
+import { CONTACT_EMAIL, FRED_TERMS_URL, OPERATOR, PRIVACY_EMAIL, REPO_URL, TERMS_UPDATED } from "@/lib/site";
 import { pageMetadata } from "@/lib/meta";
 
 export const metadata: Metadata = pageMetadata({
@@ -32,7 +32,7 @@ export default function TermsPage() {
           <div>
             <Crumbs trail={[{ href: "/", label: "Home" }]} here="Terms of use" />
             <h1 className="page-title">Terms of use</h1>
-            <p className="meta">Last updated {dayLabel(POLICIES_UPDATED)}. See also the <Link href="/privacy">privacy policy</Link>.</p>
+            <p className="meta">Last updated {dayLabel(TERMS_UPDATED)}. See also the <Link href="/privacy">privacy policy</Link>.</p>
             <nav className="page-section-nav" aria-label="Page sections"><SectionJump /></nav>
           </div>
         </header>
@@ -40,7 +40,8 @@ export default function TermsPage() {
         <section className="section" aria-labelledby="terms-who">
           <h2 id="terms-who">Who runs this site</h2>
           <p>
-            Housing Intelligence is run by {OPERATOR}, an independent developer. It is free to use,
+            Housing Intelligence, which covers housing in New Jersey and Pennsylvania, is run by{" "}
+            {OPERATOR}, an independent developer. It is free to use,
             needs no account, and carries no advertising, sponsorship or paid tier: it is not run
             for commercial purposes. By using it you agree to these terms.
           </p>
@@ -87,8 +88,9 @@ export default function TermsPage() {
         <section className="section" aria-labelledby="terms-data">
           <h2 id="terms-data">The data belongs to its publishers</h2>
           <p>
-            Every figure comes from a public source named in the footer of each page, under that
-            publisher&rsquo;s own terms. Some sources allow non-commercial use only, Zillow among
+            Every figure comes from a public source, listed with its terms on the{" "}
+            <Link href="/sources">sources page</Link> and named in the footer of each page, under
+            that publisher&rsquo;s own terms. Some sources allow non-commercial use only, Zillow among
             them, and some figures are shown here but left out of downloads because their terms
             allow display only. This site cannot grant rights to data it was not given: reusing
             a figure means following its publisher&rsquo;s terms.
@@ -107,7 +109,9 @@ export default function TermsPage() {
         <section className="section" aria-labelledby="terms-tax">
           <h2 id="terms-tax">The property tax lookup</h2>
           <p>
-            The lookup shows public tax-assessment records by address, with no owner names. Do not
+            The lookup shows New Jersey&rsquo;s public tax-assessment records by address, with no
+            owner names. Pennsylvania addresses are not in it: Pennsylvania publishes no statewide
+            assessment records. Do not
             use it to find, contact or harass anyone. Under New Jersey&rsquo;s Daniel&rsquo;s Law, a
             covered person can have their home address removed: email{" "}
             <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a> with the address and town.
@@ -117,7 +121,8 @@ export default function TermsPage() {
         <section className="section" aria-labelledby="terms-photos">
           <h2 id="terms-photos">Photographs</h2>
           <p>
-            The photographs on the New Jersey and county pages are not the site&rsquo;s. Each is
+            The photographs on New Jersey&rsquo;s state page and its county pages are not the
+            site&rsquo;s. Each is
             from Wikimedia Commons and belongs to its photographer, under the licence named in its
             credit, which links the original and the licence. The site has cropped and resized
             them; nothing else about them is changed. These terms do not cover them, and reusing

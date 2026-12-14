@@ -570,6 +570,16 @@ are not yet recorded here.
 
 ### Fixed
 
+- **The privacy page now says everything the site stores, and the policy pages name both
+  states** (2026-12-14, from an Impeccable critique of `/terms` and `/privacy`). The housing
+  map saved which of its panels were open on a reader's first visit, though the page said
+  only two things were kept, and only when set; it now saves them only once the reader puts
+  a panel away or brings one back, and the page lists it. "Collects nothing" now says what
+  is held: an email, and an address on the removal list. Each page has its own date, and a
+  test fails when a page's words change without it (`lib/policies.test.ts`); another fails
+  when code writes to the browser's storage and the privacy page does not say so. Both
+  pages name New Jersey and Pennsylvania, the tax lookup says it is New Jersey's, and the
+  terms link `/sources`.
 - **The weekly refresh no longer keeps a Wikidata answer cut short** (2026-11-29). On
   2026-11-27 the people-born-here query ran into Wikidata's 60-second limit; the service
   appended its error after 5,230 bytes of trace, past the 4,096-byte end the check read,
