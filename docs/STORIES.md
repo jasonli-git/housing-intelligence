@@ -7,7 +7,7 @@ sources stood when last reviewed.
 Decisions about how the stories are built are in [ARCHITECTURE.md](ARCHITECTURE.md);
 open work is in [TODO.md](TODO.md), and ideas here are not decided.
 
-## All stories (48)
+## All stories (47)
 
 | Story | Where it appears | Share image | Status | Reviewed |
 |---|---|---|---|---|
@@ -43,7 +43,6 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [What quiet costs](../web/app/stories/what-quiet-costs/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
-| [How data gets rewritten](../web/app/stories/how-data-gets-rewritten/page.tsx) | place pages | yes | not yet reviewed | — |
 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | editor's pick, Only in New Jersey | yes | live | 2026-12-06 |
 | [The flood claims calendar](../web/app/stories/the-flood-claims-calendar/page.tsx) | editor's pick, The feel of a place | yes | live | 2026-11-06 |
 | [How long homes sit](../web/app/stories/how-long-homes-sit/page.tsx) | place pages | yes | not yet reviewed | — |

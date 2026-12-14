@@ -7,10 +7,9 @@ export const storySlug = (story: Story) => slugOf(story.href);
 export const slugOf = (href: string) => href.replace(/^\/stories\//, "").replace("/", "-");
 /**
  * Stories that no longer lead the library: a place page tells most for each town (the
- * infographic pages), and How data gets rewritten sits with the site's trust pages. Their
- * pages stay published; the library keeps the statewide patterns.
+ * infographic pages). Their pages stay published; the library keeps the statewide patterns.
  */
-export const ON_PLACE_PAGES: ReadonlySet<string> = new Set(["who-feels-housing-costs", "the-mortgage-market", "is-new-jersey-building", "price-ladder", "the-true-monthly-cost", "what-the-housing-is", "who-moves-in", "your-towns-time-machine", "what-a-house-buys-in-land", "sites-and-cleanup", "where-internet-reaches", "water-you-can-check", "when-the-power-goes-out", "health-in-context", "same-house-different-tax-bill", "where-the-workday-goes", "where-students-go", "the-winter-empty-shore", "income-and-home-value", "how-long-homes-sit", "the-hottest-counties", "is-today-unusual", "priciest-and-cheapest", "how-data-gets-rewritten"]);
+export const ON_PLACE_PAGES: ReadonlySet<string> = new Set(["who-feels-housing-costs", "the-mortgage-market", "is-new-jersey-building", "price-ladder", "the-true-monthly-cost", "what-the-housing-is", "who-moves-in", "your-towns-time-machine", "what-a-house-buys-in-land", "sites-and-cleanup", "where-internet-reaches", "water-you-can-check", "when-the-power-goes-out", "health-in-context", "same-house-different-tax-bill", "where-the-workday-goes", "where-students-go", "the-winter-empty-shore", "income-and-home-value", "how-long-homes-sit", "the-hottest-counties", "is-today-unusual", "priciest-and-cheapest"]);
 export const LIBRARY_STORIES = STORIES.filter((story) => !ON_PLACE_PAGES.has(storySlug(story)));
 export const COLLECTIONS = [
   { id: "jersey", title: "Only in New Jersey", description: "The state’s unmistakable character.", stories: ["the-wawa-line", "boroughitis", "the-pizza-bagel-line", "diner-capital", "whats-in-a-name", "the-starbucks-index", "court-circle-lane", "hometown-famous"] },
@@ -65,7 +64,6 @@ export const STORY_PREVIEWS: Record<string, string> = {
   "living-higher": "How high homes sit above sea level, and what they cost.",
   "what-quiet-costs": "Transport noise around homes, and the price of quieter towns.",
   "where-you-can-see-the-stars": "Dark skies over homes, and what they cost.",
-  "how-data-gets-rewritten": "When publishers revise their figures, and by how much.",
   "boroughitis": "The incorporation history behind New Jersey’s 564 towns.",
   "the-flood-claims-calendar": "Insured flood claims since 1978, day by day.",
   "how-long-homes-sit": "How long listings wait for a buyer, by county and month.",

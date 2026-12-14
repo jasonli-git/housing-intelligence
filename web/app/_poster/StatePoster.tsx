@@ -23,6 +23,7 @@ import { pageMetadata } from "@/lib/meta";
 import { GardenStateArtwork } from "@/components/GardenStateArtwork";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { StoryCover } from "@/components/StoryCard";
+import { StoryHandoffs } from "@/components/StoryHandoff";
 import { StoryScroller } from "@/components/StoryScroller";
 import { api } from "@/lib/api";
 import { displayName } from "@/lib/names";
@@ -31,7 +32,7 @@ import { makePlaceStoryRecord, PLACE_STORIES, placeStoryHref, summarizePlaceStor
 import { stampPlaceStory } from "@/lib/placeStoryData";
 import type { CoveredState } from "@/lib/states";
 import { STORIES } from "@/lib/stories";
-import { COLLECTIONS } from "@/lib/storyLibrary";
+import { COLLECTIONS, storyPreview } from "@/lib/storyLibrary";
 import { projector, ringsOf, shapes } from "@/lib/storyMap";
 
 /** A state page's metadata. */
@@ -144,11 +145,13 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
     fiber && fiberStory && { value: fiber, label: "Of homes and businesses can get fiber internet", fine: `${fiberStory.source}, ${fiberStory.period.slice(0, 4)}` },
   ].flatMap((item) => (item ? [item] : []));
   const jersey = (COLLECTIONS.find((c) => c.id === page.collection)?.stories ?? []).flatMap((slug) => STORIES.filter((s) => s.href === `/stories/${slug}`));
+  const handoffText = (topic: PlaceStoryTopic, fallback: string) => { const found = STORIES.find((entry) => entry.href === `/stories/${PLACE_STORIES[topic].slug}`); return { title: found?.title ?? PLACE_STORIES[topic].title, line: found ? storyPreview(found) : fallback }; };
   // Each chapter asks for its stories by name; anything not named falls to daily life.
   const tileFor = (topics: PlaceStoryTopic[]) => stories.filter(({ topic }) => topics.includes(topic)).map(({ topic, summary }) => <section key={topic} className={`${styles.panel} ${styles[TOPIC_PANEL[topic] ?? "living"]}`}>
     <h2>{summary.headline}</h2>
     <StoryBars rows={summary.rows} />
-    <p className={state.note}>{summary.source}, {summary.period} · <Link href={placeStoryHref(topic, regionId)} prefetch={false}>Full story</Link></p>
+    <p className={state.note}>{summary.source}, {summary.period}</p>
+    <StoryHandoffs items={[{ href: placeStoryHref(topic, regionId), ...handoffText(topic, summary.headline) }]} />
   </section>);
   const LIVING = stories.map(({ topic }) => topic).filter((topic) => !["lending", "pressure", "building", "migration"].includes(topic));
   const links = [{ id: "counties", label: "Counties compared" }, ...(sale || tax ? [{ id: "cost", label: "Cost to buy, own & rent" }] : []), { id: "afford", label: "Cost burden & mortgages" }, ...(tileFor(["building", "migration"]).length ? [{ id: "supply", label: "New homes built" }] : []), { id: "living", label: "Living here" }, ...(jersey.length ? [{ id: "visual", label: "Stories" }] : [])];

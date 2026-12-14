@@ -19,6 +19,8 @@ import { PlaceDownload, hasDownloadableFigures, placeFileHref } from "@/componen
 import { GardenStateArtwork } from "@/components/GardenStateArtwork";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ThemedShot } from "@/components/ThemedShot";
+import { StoryHandoffs } from "@/components/StoryHandoff";
+import { StoryLink } from "@/components/StoryLink";
 import { StoryScroller } from "@/components/StoryScroller";
 import { similarGroups } from "@/lib/similar";
 import { reportPageProblemUrl } from "@/lib/reportProblem";
@@ -570,10 +572,7 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
   const priceNote = salesFigure && estimateFigure ? <p className={acts.note}>Recorded sales count only the homes that changed hands. Zillow’s figure estimates a typical single-family home, sold or not, so the two differ.</p> : null;
 
   // Each act closes by handing on: a tool for the question, then the stories behind its figures.
-  const tales = (topics: PlaceStoryTopic[]) => { const items = deepStories.filter((item) => topics.includes(item.topic)); return items.length > 0 && <ul className={acts.tales}>{items.map((item) => <li key={item.topic}><Link href={item.href} prefetch={false}>
-    <ThemedShot name={`stories/${item.slug}`} width={1440} height={900} className={acts.thumb} />
-    <span><strong>{STORIES.find((entry) => entry.href === `/stories/${item.slug}`)?.title ?? item.title}</strong><small>In {name}: {item.headline}</small></span>
-  </Link></li>)}</ul>; };
+  const tales = (topics: PlaceStoryTopic[]) => <StoryHandoffs items={deepStories.filter((item) => topics.includes(item.topic)).map((item) => ({ href: item.href, title: STORIES.find((entry) => entry.href === `/stories/${item.slug}`)?.title ?? item.title, line: `In ${name}: ${item.headline}` }))} />;
   const said = (items: { value: string; label: string; note?: string }[]) => <dl className={`${acts.rows} ${acts.said}`}>{items.map((item) => <div key={item.label}><dt>{item.label}{item.note && <small>{item.note}</small>}</dt><dd>{item.value}</dd></div>)}</dl>;
   const compareHref = `/compare${placesQuery([regionId, ...(similar?.matches.slice(0, 3).map((m) => m.region_id) ?? [])])}`;
   const taxStanding = taxBill ? standing("modiv_median_tax_bill").text : null;
@@ -1152,7 +1151,8 @@ export async function PlacePoster({ regionId }: { regionId: number }) {
           <text x={UP} y={UH - 6}>{persistence.first_year}</text>
           <text x={UW - UP} y={UH - 6} textAnchor="end">{persistence.last_year}</text>
         </svg>
-        <p className={styles.caption}>{persistence.vs_median_low !== null && persistence.vs_median_high !== null ? `Likely between ${againstUsual(persistence.vs_median_low)} and ${againstUsual(persistence.vs_median_high)}. ` : ""}The line is the usual level, the middle of {persistence.years} years{persistence.peak_year ? `; the peak was ${persistence.peak_year}` : ""}. County figures through {persistence.last_year}, not this town. FHFA and Census SAIPE. · <Link href="/stories/is-today-unusual">Full story</Link></p>
+        <p className={styles.caption}>{persistence.vs_median_low !== null && persistence.vs_median_high !== null ? `Likely between ${againstUsual(persistence.vs_median_low)} and ${againstUsual(persistence.vs_median_high)}. ` : ""}The line is the usual level, the middle of {persistence.years} years{persistence.peak_year ? `; the peak was ${persistence.peak_year}` : ""}. County figures through {persistence.last_year}, not this town. FHFA and Census SAIPE.</p>
+        <StoryLink href="/stories/is-today-unusual" />
       </section>}
 
         {movers.length > 1 && <div className={styles.contextItem}><h2>Moving in and out of {migration!.county_name} County</h2>

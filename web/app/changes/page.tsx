@@ -6,7 +6,6 @@ import { Glossed } from "@/components/Glossed";
 import { Masthead } from "@/components/Masthead";
 import { CohortBuilt, CohortHead, CohortPage, cohortTitle } from "@/components/SourcesCohort";
 import styles from "@/components/SourcesCohort.module.css";
-import { StoryLink } from "@/components/StoryLink";
 import { Term } from "@/components/Term";
 import { api, type RevisionBatch, type RevisionGroup } from "@/lib/api";
 import { PLATFORM_SOURCE_ID } from "@/lib/publicSources";
@@ -141,7 +140,6 @@ export default async function ChangesPage() {
               the most recent {report.batches.length} are shown.
             </p>
           )}
-          <StoryLink href="/stories/how-data-gets-rewritten" />
           <CohortBuilt at={report.generated_at} />
         </CohortPage>
       </main>
