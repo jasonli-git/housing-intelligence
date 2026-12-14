@@ -87,6 +87,8 @@ const towns: CountyTowns = {
   priceLabel: "Zillow’s typical home value",
   price: { low: { id: 395000, name: "Braddock", value: 52_000 }, high: { id: 395917, name: "Edgeworth", value: 1_058_000 }, with: 48, values: [52_000, 200_000, 1_058_000] },
   tax: null,
+  ids: new Set([395000, 395917]),
+  spread: {},
 };
 
 describe("a county's briefing (Milestone 65)", () => {
@@ -134,6 +136,22 @@ describe("a county's briefing (Milestone 65)", () => {
     const tax = (percentile: number, rank: number) => slidesFor(county([level("modiv_median_tax_bill", 9_000, percentile, { of: 21, rank })], "NJ"), {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "tax")!.headline;
     expect(tax(95, 2)).toBe("Taxes here are the 2nd highest of 21 NJ counties");
     expect(tax(5, 20)).toBe("Taxes here are lower than in 95% of NJ counties");
+  });
+
+  it("draws its towns beneath the county's own line, on the slide's measure", () => {
+    const spread = { zhvi_sfr: { metric: "zhvi_sfr", of: 677, values: new Map([[1, 100_000], [2, 300_000]]), pcts: [10, 70] } };
+    const withSpread = { ...towns, spread: { ...spread, price: spread.zhvi_sfr } };
+    const slide = slidesFor(allegheny, {}, { builtAt, scope: PA, towns: withSpread }).find((s) => s.key === "price")!;
+    const { container } = render(<>{slide.body}</>);
+    expect([...container.querySelectorAll(".bf-strip-towns i")].map((i) => (i as HTMLElement).style.left)).toEqual(["10%", "70%"]);
+    expect(container.textContent).toContain("Its 2 towns with a figure, among PA’s 677");
+  });
+
+  it("says why a flood share is missing where FEMA's map falls short", () => {
+    const capeMay = county([level("fema_mapped_homes_share", 0.846, 50, { unit: "ratio", of: 21 })], "NJ");
+    const flood = slidesFor(capeMay, {}, { builtAt, scope: NJ_COUNTY }).find((s) => s.key === "flood")!;
+    expect(flood.headline).toBe("FEMA’s flood map covers only 85% of homes here");
+    expect(flood.why).toMatch(/at least 95%/);
   });
 
   it("does not say a top county beats 100% of counties", () => {

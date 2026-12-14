@@ -72,15 +72,27 @@ export const njMedians = () => stateMedians("municipality", "NJ");
 export type TownEnd = { id: number; name: string; value: number };
 /** A county's towns on one measure: the lowest and highest, and how many have a figure. */
 export type TownRange = { low: TownEnd; high: TownEnd; with: number; values: number[] };
-/** What the "Its towns" slide shows: the county's towns on price and on tax. */
-export type CountyTowns = { count: number; price: TownRange | null; priceLabel: string; tax: TownRange | null };
+/** A county's towns on one measure: each town's value, and where each sits among the
+ *  state's `of` towns, by size (0 the smallest, 100 the largest). */
+export type TownSpread = { metric: string; of: number; values: Map<number, number>; pcts: number[] };
+/** A county's towns: "Its towns" (price and tax), the title map, and every figure slide's
+ *  line of towns, keyed by the slide's metric (`price` is the price measure's). */
+export type CountyTowns = { count: number; ids: Set<number>; price: TownRange | null; priceLabel: string; tax: TownRange | null; spread: Record<string, TownSpread> };
 
-/** The state's places as a line, this place as a dot, the median place as a tick. */
-function Strip({ level, low, high, middle }: { level?: PacketLevel; low: string; high: string; middle: string }) {
+/** The state's places as a line, this place as a dot, the median place as a tick. A
+ *  county's adds a second line beneath (Milestone 65): its own towns, each a small dot where
+ *  it sits among the state's towns, so a reader sees both where the county stands and how
+ *  far apart its towns are. */
+function Strip({ level, low, high, middle, towns, state }: { level?: PacketLevel; low: string; high: string; middle: string; towns?: TownSpread; state?: string }) {
   if (!level || level.percentile == null) return null;
+  const mine = towns && towns.metric === level.metric_id ? towns : undefined;
   return <div className="bf-strip" aria-hidden="true">
     <span className="bf-strip-track"><b style={{ left: "50%" }} /><i style={{ left: `${sizePct(level)}%` }} /></span>
     <span className="bf-strip-ends"><small>{low}</small><small>{middle}</small><small>{high}</small></span>
+    {mine && <>
+      <span className="bf-strip-track bf-strip-towns">{mine.pcts.map((p, n) => <i key={n} style={{ left: `${p}%` }} />)}</span>
+      <span className="bf-strip-caption"><small>Its {mine.values.size} towns with a figure, among {state}’s {mine.of.toLocaleString("en-US")}</small></span>
+    </>}
   </div>;
 }
 
@@ -123,6 +135,8 @@ export function slidesFor(data: GuideData, nj: Medians, { art, builtAt, scope = 
   const sale = lv("sr1a_median_sale_price"), zhvi = lv("zhvi_sfr");
   const price = sale ?? zhvi;
   const tax = lv("modiv_median_tax_bill"), turnover = lv("sr1a_turnover_per_1000"), sales = lv("sr1a_sales_count");
+  // FEMA's zones are published only where its digital map covers 95% of homes (#301).
+  const mapped = lv("fema_mapped_homes_share"), unmapped = mapped && mapped.value < 0.95 ? mapped : undefined;
   const flood = lv("fema_flood_homes_share"), built = lv("modiv_median_year_built") ?? lv("acs_median_year_built");
   const income = lv("acs_median_hh_income");
   const { state, stateName, noun, nouns } = scope;
@@ -154,23 +168,25 @@ export function slidesFor(data: GuideData, nj: Medians, { art, builtAt, scope = 
       headline: price ? `Homes here cost ${say(price, "more than", "less than")}` : "No home price is published here",
       figure: price ? { value: usd(price.value), label: sale ? "median recorded sale price" : "Zillow’s typical home value", versus: versus(nj[price.metric_id as keyof Medians], usd) } : undefined,
       why: "Price is the plainest measure of demand for a place and of who can live there.",
-      body: <><Strip level={price} low="Least expensive" high="Most expensive" middle={middle} />{sale && zhvi && <p className="bf-note">Zillow’s estimate for the typical home is {usd(zhvi.value)}. Sales count only homes that changed hands.</p>}</> },
+      body: <><Strip level={price} low="Least expensive" high="Most expensive" middle={middle} towns={towns?.spread.price} state={state} />{sale && zhvi && <p className="bf-note">Zillow’s estimate for the typical home is {usd(zhvi.value)}. Sales count only homes that changed hands.</p>}</> },
     ...(theTowns ? [theTowns] : []),
     { key: "tax", notes: noteOf(check("tax")), section: "Cost", kicker: "Property taxes", standing: stand(tax), source: sourceOf(tax), flagged: Boolean(check("tax")?.flag),
       headline: tax ? (highest(tax) <= 50 && highest(tax) <= (tax.of ?? 0) / 4 ? `Taxes here are the ${ordinal(highest(tax))} highest of ${tax.of} ${state} ${nouns}` : `Taxes here are ${say(tax, "higher than", "lower than")}`) : state === "PA" ? "Pennsylvania’s tax bills are not published here" : "No tax bill is published here",
       figure: tax ? { value: usd(tax.value), label: "typical tax bill a year", versus: versus(nj.modiv_median_tax_bill, usd) } : undefined,
       why: state === "PA" ? "Pennsylvania has no statewide file of tax bills like New Jersey’s; this site reads New Jersey’s alone." : "New Jersey’s tax bills are set by each town’s and school district’s budget, so they differ widely between neighbours.",
-      body: <><Strip level={tax} low="Lowest bills" high="Highest bills" middle={middle} />{check("tax")?.flag && <p className="bf-flag">{check("tax")!.flag}</p>}</> },
+      body: <><Strip level={tax} low="Lowest bills" high="Highest bills" middle={middle} towns={towns?.spread.modiv_median_tax_bill} state={state} />{check("tax")?.flag && <p className="bf-flag">{check("tax")!.flag}</p>}</> },
     { key: "flood", notes: noteOf(check("flood")), section: "Risk", kicker: "Flood risk", standing: stand(flood), source: sourceOf(flood), flagged: Boolean(check("flood")?.flag),
-      headline: flood ? `The share of homes in a flood zone is ${say(flood, "higher than", "lower than")}` : "Flood zones are not published here",
+      headline: flood ? `The share of homes in a flood zone is ${say(flood, "higher than", "lower than")}` : unmapped ? `FEMA’s flood map covers only ${pct(unmapped.value)} of homes here` : "Flood zones are not published here",
       figure: flood ? { value: pct(flood.value), label: "of homes in FEMA’s high-risk flood zone", versus: versus(nj.fema_flood_homes_share, pct) } : undefined,
-      why: "Homes in FEMA’s high-risk zone usually need flood insurance to get a mortgage, and the cost follows the home.",
-      body: <Strip level={flood} low="Fewest in a zone" high="Most in a zone" middle={middle} /> },
+      why: !flood && unmapped
+        ? "The share of homes in a flood zone is published only where FEMA’s digital map covers at least 95% of them; below that it would undercount. Check the flood map for a particular address."
+        : "Homes in FEMA’s high-risk zone usually need flood insurance to get a mortgage, and the cost follows the home.",
+      body: <Strip level={flood} low="Fewest in a zone" high="Most in a zone" middle={middle} towns={towns?.spread.fema_flood_homes_share} state={state} /> },
     { key: "homes", notes: <>{noteOf(check("age"))}{noteOf(check("turnover"))}</>, section: "Homes", kicker: "The homes and the market", standing: stand(built), source: sourceOf(built),
       headline: built ? `Homes here are ${say(built, "newer than", "older than")}` : "Home ages are not published here",
       figure: built ? { value: String(Math.round(built.value)), label: "year the typical home was built", versus: versus(nj[built.metric_id as keyof Medians], (n) => String(Math.round(n))) } : undefined,
       why: turnover ? "The age of the homes records when a place grew; how often they sell shows how much comes onto the market." : "The age of the homes records when a place grew.",
-      body: <><Strip level={built} low="Oldest" high="Newest" middle={middle} />{turnover && <p className="bf-note">{Math.round(turnover.value)} of every 1,000 homes sell each year: {say(turnover, "more often than", "less often than")}.{sales ? ` ${Math.round(sales.value)} sold in the latest year.` : ""}</p>}</> },
+      body: <><Strip level={built} low="Oldest" high="Newest" middle={middle} towns={built ? towns?.spread[built.metric_id] : undefined} state={state} />{turnover && <p className="bf-note">{Math.round(turnover.value)} of every 1,000 homes sell each year: {say(turnover, "more often than", "less often than")}.{sales ? ` ${Math.round(sales.value)} sold in the latest year.` : ""}</p>}</> },
     { key: "sources", notes: <ul>{data.sources.map((x) => <li key={x.source_id}>{x.name} — {x.publisher}. {x.license}.</li>)}</ul>, section: "Sources", kicker: "Sources", plain: true,
       headline: "Where every figure came from",
       body: <><p className="bf-note">{income ? `For scale: the median household here earns ${usd(income.value)} a year. ` : ""}All figures and dates are on <Link href={fullPath(id)}>{name}’s full page</Link>. Computed by fixed rules from public data; not written by AI.</p>

@@ -45,6 +45,9 @@ done after.
 - [x] Fixed rules only, no AI readings: the decision replacing #511's "reusing their
   published readings" (ARCHITECTURE #579).
 - [x] `/guide` searches counties too.
+- [x] A county's own feel (owner, 2026-12-13): a title map of its towns shaded by price,
+  its towns beneath each figure, and an accent for each kind of briefing; the flood slide
+  says when FEMA's map covers under 95% of homes.
 - [x] Docs, tests, PR.
 
 ## Open
