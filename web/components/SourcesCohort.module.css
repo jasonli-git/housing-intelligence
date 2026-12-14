@@ -264,3 +264,32 @@
   .coverage { grid-template-columns: 1fr; padding: .9rem; }
   .coverageMap text { font-size: 20px; }
 }
+
+/* The policies (/terms, /privacy): reading text beside a list of its sections, which
+   stays in view on a wide screen and leads the page on a narrow one. */
+.policy { display: grid; grid-template-columns: 13rem minmax(0, 68ch); gap: 3rem; align-items: start; margin-top: 2.5rem; }
+.policyToc { position: sticky; top: 5.5rem; font-size: 14px; }
+.policyToc p { margin: 0 0 .6rem; color: var(--text-secondary); font-size: 13px; }
+.policyToc ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); }
+.policyToc a { display: block; padding: .3rem 0 .3rem .9rem; color: var(--text-secondary); line-height: 1.35; text-decoration: none; }
+.policyToc a:hover { color: var(--text-primary); }
+.policyToc a[aria-current] { margin-left: -1px; padding-left: calc(.9rem - 1px); border-left: 2px solid var(--text-primary); color: var(--text-primary); }
+.policyToc a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.policyText { line-height: 1.7; }
+.policySection { scroll-margin-top: 5.5rem; }
+.policySection + .policySection { margin-top: 2.75rem; }
+.policySection h2 { margin: 0 0 .6rem; font: 600 1.35rem/1.3 var(--font-text); letter-spacing: -.01em; }
+.policySection p, .policySection ul { margin: 0 0 1rem; color: var(--text-secondary); }
+.policySection ul { padding-left: 1.2rem; }
+.policySection li + li { margin-top: .55rem; }
+.policySection strong { color: var(--text-primary); }
+.policySection :is(p, li) { overflow-wrap: anywhere; }
+.policySection a:not(.anchor) { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.policySection a:not(.anchor):hover { text-decoration-color: currentColor; }
+.anchor { margin-left: .5rem; color: var(--text-secondary); font-weight: 400; text-decoration: none; opacity: 0; transition: opacity .15s; }
+.policySection h2:hover .anchor { opacity: 1; }
+@media (hover: none) { .anchor { opacity: .5; } }
+@media (max-width: 64rem) {
+  .policy { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .policyToc { position: static; }
+}

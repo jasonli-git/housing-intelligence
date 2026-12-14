@@ -20,11 +20,12 @@ export const PRIVACY_EMAIL = "privacy@jasonli.app";
  * When each policy page's text last changed, which the page prints, and a fingerprint of
  * that text (`policyFingerprint` in `policies.test.ts`). The test fails when a page's words
  * change and this does not, so the date cannot go stale again (critique 2026-12-14: both
- * pages said 2026-10-10 after each had changed).
+ * pages said 2026-10-10 after each had changed). Re-taken, dates kept, when Milestone 71
+ * restyled both pages with their words unchanged.
  */
 export const POLICY_TEXT = {
-  terms: { updated: "2026-12-14", fingerprint: "0f8a8b920351e6a7" },
-  privacy: { updated: "2026-12-14", fingerprint: "e0fd277fba498e1f" },
+  terms: { updated: "2026-12-14", fingerprint: "f93adf7b4a4b5e07" },
+  privacy: { updated: "2026-12-14", fingerprint: "5361073b34839fd5" },
 } as const;
 export const TERMS_UPDATED = POLICY_TEXT.terms.updated;
 export const PRIVACY_UPDATED = POLICY_TEXT.privacy.updated;

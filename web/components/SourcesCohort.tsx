@@ -24,21 +24,28 @@ export function cohortTitle(key: CohortKey): string {
   return COHORT.find((page) => page.key === key)!.title;
 }
 
+/** A set's bar: every page of it by its short name, the one open marked. */
+export function CohortBar({ pages, current, label }: { pages: readonly { href: string; key: string; label: string }[]; current: string; label: string }) {
+  return (
+    <nav className={styles.bar} aria-label={label}>
+      <ul>
+        {pages.map((page) => (
+          <li key={page.key}>
+            <Link href={page.href} aria-current={page.key === current ? "page" : undefined}>
+              {page.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The bar, the heading and the lead sentence every page in the set opens with. */
 export function CohortHead({ current, lead, children }: { current: CohortKey; lead: ReactNode; children?: ReactNode }) {
   return (
     <header className={styles.head}>
-      <nav className={styles.bar} aria-label="About the data">
-        <ul>
-          {COHORT.map((page) => (
-            <li key={page.key}>
-              <Link href={page.href} aria-current={page.key === current ? "page" : undefined}>
-                {page.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <CohortBar pages={COHORT} current={current} label="About the data" />
       <h1 className={styles.title}>{cohortTitle(current)}</h1>
       <p className={styles.lead}>{lead}</p>
       {children}
