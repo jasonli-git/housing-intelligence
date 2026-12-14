@@ -110,9 +110,7 @@ export function SourceFilter({
               Show all
             </button>
           </>
-        ) : (
-          <>{sources.length} sources.</>
-        )}
+        ) : null /* the total stands above the filters; this line speaks only once filtered */}
       </p>
     </div>
   );

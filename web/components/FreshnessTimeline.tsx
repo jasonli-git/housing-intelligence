@@ -42,7 +42,7 @@ export function Mark({ status, x = 0, y = 0 }: { status: ShownStatus; x?: number
 /** The legend's own small drawing of a mark. */
 export function MarkKey({ status }: { status: ShownStatus }) {
   return (
-    <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true" className={styles.key}>
+    <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true" className={styles.key} data-status={status}>
       <Mark status={status} />
     </svg>
   );

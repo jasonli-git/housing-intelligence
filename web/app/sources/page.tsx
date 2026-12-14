@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Crumbs } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
 import { api } from "@/lib/api";
+import { publicSources } from "@/lib/publicSources";
 import { dayLabel } from "@/lib/freshness";
 import { pageMetadata } from "@/lib/meta";
 import { byInstitution, isRestricted } from "@/lib/sources";
@@ -39,7 +40,7 @@ function linked(notice: string) {
  */
 export default async function SourcesPage() {
   const sources = (await api.sources()) ?? [];
-  const external = sources.filter((s) => s.source_id !== "hip_derived");
+  const external = publicSources(sources);
   const institutions = byInstitution(external);
 
   return (

@@ -78,7 +78,10 @@ export default async function FreshnessPage() {
                 tax records and recorded sales, so Pennsylvania&rsquo;s pages carry fewer figures.
               </>
             }
-          />
+          >
+            {/* The same count the home page leads with, so the two never disagree. */}
+            <p className={styles.total}><b>{report.sources.length}</b> public sources</p>
+          </CohortHead>
 
           <SourceFilter
             sources={report.sources.map((s) => ({ status: shownStatus(s), coverage: s.coverage }))}

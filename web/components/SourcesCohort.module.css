@@ -12,6 +12,8 @@
 .bar a[aria-current="page"] { border-bottom-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
 .title { margin: 2.25rem 0 .75rem; max-width: 20ch; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 var(--font-text); letter-spacing: -.025em; text-wrap: balance; }
 .lead { max-width: 64ch; margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+.total { margin: 1.5rem 0 0; color: var(--text-secondary); font-size: 15px; }
+.total b { display: block; color: var(--text-primary); font: 600 clamp(2.4rem, 5vw, 3rem)/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .lead a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
 
 .section { margin-top: 3.5rem; }
@@ -26,10 +28,20 @@
 .filterRow button:hover { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
 .filterRow button[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
 .count { color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
-.result { margin: .25rem 0 0; color: var(--text-secondary); font-size: 13px; }
+.result { min-height: 1.5em; margin: .25rem 0 0; color: var(--text-secondary); font-size: 13px; }
 .result:focus { outline: none; }
 .reset { padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (pointer: coarse) { .filterRow button { min-height: 44px; } }
+
+/* Status colours: each status's hue, set where its data-status is (a row, a mark, a key)
+   and used only by the mark and its label, never the whole row. */
+.page [data-status="current"] { --tone: var(--status-current); }
+.page [data-status="pending"] { --tone: var(--status-pending); }
+.page [data-status="unreachable"] { --tone: var(--status-unreachable); }
+.page [data-status="by_hand"] { --tone: var(--status-by-hand); }
+.page [data-status="not_tracked"] { --tone: var(--status-unchecked); }
+.key, .timeline [data-mark], .status { color: var(--tone, var(--text-primary)); }
+.status :is(button, span, a) { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 
 /* The timeline. Marks are ink; the axis and the built rule are quieter. */
 .timeline { margin: 1.5rem 0 0; padding: 1.25rem 1.25rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
@@ -41,11 +53,11 @@
 .baseline { stroke: var(--text-secondary); stroke-width: 1; }
 .today line { stroke: var(--text-primary); stroke-width: 1; stroke-dasharray: 3 3; }
 .today text { fill: var(--text-primary); font: 12px var(--font-mono); }
-.solid { fill: var(--text-primary); }
-.hollow { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.5; }
-.stroke { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; }
+.solid { fill: currentColor; }
+.hollow { fill: var(--surface-card); stroke: currentColor; stroke-width: 1.5; }
+.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .timeline a { cursor: pointer; }
-.timeline a:hover :is(circle, rect, path) { stroke: var(--text-primary); stroke-width: 3; }
+.timeline a:hover :is(circle, rect, path) { stroke: currentColor; stroke-width: 3; }
 .timeline [data-off] { opacity: .12; }
 .caption { margin: .75rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
 .key { flex: none; overflow: visible; }

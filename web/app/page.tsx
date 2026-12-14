@@ -16,6 +16,7 @@ import { HomeStories } from "@/components/HomeStories";
 import { ChangeArrow } from "@/components/ChangeArrow";
 import { budgetHref } from "@/lib/homeBudget";
 import { api, artifactUrl, censusRegionSeries, nationalMortgageRate, nationalScoreSeries } from "@/lib/api";
+import { publicSources } from "@/lib/publicSources";
 import { easternDate, featurable, featuredOn } from "@/lib/featuredStory";
 import { resolvePlace } from "@/lib/placeRoutes";
 import { regionPanel } from "@/lib/regionFigures";
@@ -98,7 +99,7 @@ function Spark({ tile }: { tile: ScoreTile }) {
 export default async function HousingLandingPage() {
   const rate = await nationalMortgageRate();
   const series = await nationalScoreSeries(rate?.metric_id);
-  const sources = (await api.sources())?.length ?? 0;
+  const sources = publicSources((await api.sources()) ?? []).length;
   // The newest posted story as of the build; the browser moves on to a newer one (#541).
   const posts = featurable();
   const fallback = LIBRARY_STORIES.at(-1)!;

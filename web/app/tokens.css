@@ -190,6 +190,14 @@
      (measured 2026-09-17). */
   --notice: #a86f00;
   --notice-text: #775000;
+  /* How current a source is (/freshness, Milestone 71): a hue per status on its mark and
+     label; the mark's shape carries the same, so nothing rests on colour alone. Each is
+     text weight on the page and on a card: 4.6:1 or more (measured 2026-12-14). */
+  --status-current: #087f50;
+  --status-pending: #9a5a00;
+  --status-unreachable: #b3372f;
+  --status-by-hand: #2259ad;
+  --status-unchecked: var(--text-secondary);
   /* Money gone in the cost to own (Milestone 23): interest and tax as two warm greys, set
      apart from --good, which marks the principal a buyer keeps. */
   --gone-1: #6f685d;
@@ -299,6 +307,10 @@
     --down: #94b9ef;
     --notice: #d9a13b;
     --notice-text: #f0c36a;
+    --status-current: #54c57a;
+    --status-pending: #f0c36a;
+    --status-unreachable: #ff8a70;
+    --status-by-hand: #94b9ef;
     --gone-1: #b3aa9a;
     --gone-2: #6f695f;
     --paper: #1c1c1e;
@@ -344,6 +356,10 @@
   --down: #94b9ef;
   --notice: #d9a13b;
   --notice-text: #f0c36a;
+  --status-current: #54c57a;
+  --status-pending: #f0c36a;
+  --status-unreachable: #ff8a70;
+  --status-by-hand: #94b9ef;
   --gone-1: #b3aa9a;
   --gone-2: #6f695f;
   --paper: #1c1c1e;
