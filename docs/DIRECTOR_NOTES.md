@@ -1451,3 +1451,30 @@ wants them left hidden for now. A national reading would also touch PRODUCT.md's
 question of whether the home page leads with search, stories or a market summary.
 
 Do not implement yet.
+
+## State briefings
+
+**Status:** Exploratory (owner, 2026-12-13). Perhaps after Milestone 65, scoped together
+with "One national AI reading on the home page, with a switch".
+
+Consider a briefing for each state (New Jersey and Pennsylvania), like the town and county
+briefings.
+
+- **What a state is set against:** open.
+  - **The US median:** simple, but it gives one comparison, not a standing.
+  - **All 50 states:** gives "higher than in X% of states", as towns and counties have.
+    This would need state-level figures for every state, not just the two covered today.
+    Zillow and Census likely publish these cheaply. Not checked.
+- **"Its counties" slide:** possibly, the same idea as a county's "Its towns". It would
+  show the state's cheapest and dearest counties, each linked to its briefing, with the
+  counties shaded on the title map.
+- **Where it lives:** open. It could become the state page's address, with the current
+  page one switch away, as with towns and counties. Or it could sit beside the state page.
+- **Overlap:** a national reading and state briefings both raise what the site says above
+  the county level, and which national figures it needs. Deciding them together may avoid
+  loading measures twice.
+
+**Context:** Milestone 65 (merged 2026-12-13) gave every county in both states a briefing,
+set against its state's median county. States are the one level left without one.
+
+Do not implement yet.
