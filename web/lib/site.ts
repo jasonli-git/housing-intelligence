@@ -16,8 +16,18 @@ export const CONTACT_EMAIL = "housing@jasonli.app";
  */
 export const PRIVACY_EMAIL = "privacy@jasonli.app";
 
-/** The date the terms and privacy pages were last changed; each prints it. */
-export const POLICIES_UPDATED = "2026-10-10";
+/**
+ * When each policy page's text last changed, which the page prints, and a fingerprint of
+ * that text (`policyFingerprint` in `policies.test.ts`). The test fails when a page's words
+ * change and this does not, so the date cannot go stale again (critique 2026-12-14: both
+ * pages said 2026-10-10 after each had changed).
+ */
+export const POLICY_TEXT = {
+  terms: { updated: "2026-12-14", fingerprint: "0f8a8b920351e6a7" },
+  privacy: { updated: "2026-12-14", fingerprint: "e0fd277fba498e1f" },
+} as const;
+export const TERMS_UPDATED = POLICY_TEXT.terms.updated;
+export const PRIVACY_UPDATED = POLICY_TEXT.privacy.updated;
 
 /**
  * The site's social accounts (Director Notes, *Social media lineup*). Plain links only:

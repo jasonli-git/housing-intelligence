@@ -151,10 +151,13 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   const [panels,setPanels]=useState({controls:true,results:true});
   const [mapOnly,setMapOnly]=useState(false);
   const [panelsRead,setPanelsRead]=useState(false);
-  // An address that opens the budget explorer opens it alone (critique 2026-12-03): the
-  // layers and the ranked list are put away for this visit, a chip each, and the reader's
-  // own saved choice of panels is left as it was.
-  const keepStored=useRef(false);
+  // Saved only once the reader puts a panel away or brings one back (privacy page, 2026-12-14):
+  // a visit that changes nothing stores nothing. An address that opens the budget explorer
+  // opens it alone (critique 2026-12-03), the layers and the ranked list put away for this
+  // visit, and the reader's own saved choice is left as it was until they change it.
+  const chosen=useRef(false);
+  const choosePanels=(next:(p:typeof panels)=>typeof panels)=>{chosen.current=true;setPanels(next);};
+  const chooseMapOnly=(next:boolean)=>{chosen.current=true;setMapOnly(next);};
   useEffect(()=>{
     let stored:{controls?:unknown;results?:unknown;mapOnly?:unknown}|null=null;
     try{stored=JSON.parse(window.localStorage.getItem(PANELS_KEY)??"null");}catch{stored=null;}
@@ -163,12 +166,11 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
       setMapOnly(stored.mapOnly===true);
     }else if(window.matchMedia("(max-width: 900px)").matches)setPanels(p=>({...p,controls:false}));
     const q=new URLSearchParams(window.location.search);
-    if(q.get("budget")==="1"||q.has("income")||q.has("price-max")){setPanels({controls:false,results:false});setMapOnly(false);keepStored.current=true;}
+    if(q.get("budget")==="1"||q.has("income")||q.has("price-max")){setPanels({controls:false,results:false});setMapOnly(false);}
     setPanelsRead(true);
   },[]);
   useEffect(()=>{
-    if(!panelsRead)return;
-    if(keepStored.current){keepStored.current=false;return;}
+    if(!panelsRead||!chosen.current)return;
     try{window.localStorage.setItem(PANELS_KEY,JSON.stringify({...panels,mapOnly}));}catch{/* private window: the choice lasts this visit */}
   },[panels,mapOnly,panelsRead]);
   const controls=useRef<HTMLDivElement>(null);
@@ -470,13 +472,13 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
   return <section className="housing-atlas" aria-label="Housing map and comparison" data-level={level} data-mobile-view={expanded ? "list" : "map"} data-controls={panels.controls?"open":"away"} data-results={panels.results?"open":"away"} data-map-only={mapOnly} data-moving={camera!==targetCamera} data-zoomed={viewport.scale>1.6} style={{"--atlas-panel-width":`${panelWidth}px`,"--atlas-sheet-height":`${sheetHeight}px`} as CSSProperties}>
     {/* On a phone the measure takes the bar's middle, in place of the page's name, and
         opens the controls: the strip of chips under the bar is gone (owner, 2026-11-09). */}
-    {bar&&<div className="atlas-bar-slot">{bar}<button type="button" className="atlas-bar-measure" aria-expanded={panels.controls} onClick={()=>setPanels(p=>({...p,controls:!p.controls}))}><span>{FRIENDLY[measure.metric_id]??measure.label}</span><small>{nj?levelInfo!.label:"United States"}</small><span aria-hidden="true">⌄</span></button></div>}
+    {bar&&<div className="atlas-bar-slot">{bar}<button type="button" className="atlas-bar-measure" aria-expanded={panels.controls} onClick={()=>choosePanels(p=>({...p,controls:!p.controls}))}><span>{FRIENDLY[measure.metric_id]??measure.label}</span><small>{nj?levelInfo!.label:"United States"}</small><span aria-hidden="true">⌄</span></button></div>}
     <div className="atlas-chips" role="group" aria-label="Put-away panels">
-      {!panels.controls&&<button type="button" ref={chipRef} className="atlas-chip atlas-controls-chip" data-named-by-suggestion={suggested.some(s=>s.pressed)} onClick={()=>setPanels(p=>({...p,controls:true}))} aria-label={`Show map controls: ${nj?levelInfo!.label:"United States"}, ${FRIENDLY[measure.metric_id]??measure.label}`}><span>{nj?levelInfo!.label:"United States"}</span><b>{FRIENDLY[measure.metric_id]??measure.label}</b><span aria-hidden="true">⌄</span></button>}
-      {!panels.results&&<button type="button" className="atlas-chip atlas-results-chip" onClick={()=>setPanels(p=>({...p,results:true}))}>{choice?<><b>{choice.county.name}</b><span>{format(choice.value)}</span></>:<b>Ranking</b>}<span aria-hidden="true">›</span></button>}
+      {!panels.controls&&<button type="button" ref={chipRef} className="atlas-chip atlas-controls-chip" data-named-by-suggestion={suggested.some(s=>s.pressed)} onClick={()=>choosePanels(p=>({...p,controls:true}))} aria-label={`Show map controls: ${nj?levelInfo!.label:"United States"}, ${FRIENDLY[measure.metric_id]??measure.label}`}><span>{nj?levelInfo!.label:"United States"}</span><b>{FRIENDLY[measure.metric_id]??measure.label}</b><span aria-hidden="true">⌄</span></button>}
+      {!panels.results&&<button type="button" className="atlas-chip atlas-results-chip" onClick={()=>choosePanels(p=>({...p,results:true}))}>{choice?<><b>{choice.county.name}</b><span>{format(choice.value)}</span></>:<b>Ranking</b>}<span aria-hidden="true">›</span></button>}
     </div>
     <div className="atlas-controls" ref={controls}>
-      <button type="button" className="atlas-card-hide" aria-label="Put away the map controls" title="Put away" onClick={()=>{setMoreMeasures(false);setPanels(p=>({...p,controls:false}));}}><span aria-hidden="true">–</span></button>
+      <button type="button" className="atlas-card-hide" aria-label="Put away the map controls" title="Put away" onClick={()=>{setMoreMeasures(false);choosePanels(p=>({...p,controls:false}));}}><span aria-hidden="true">–</span></button>
       {/* The card, simplified (owner, 2026-11-09): the measure is its title, the suggested
           measures are the picker with the whole catalogue one chip further, and time,
           the way out to the United States and sharing wait in a quiet footer. */}
@@ -525,7 +527,7 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
           <g className="atlas-cities" aria-hidden="true">{cities.map(c=><text key={c.name} x={Math.round(box.x+camera.x+c.xy[0]*camera.zoom)} y={Math.round(box.y+camera.y+c.xy[1]*camera.zoom)} data-beyond={c.beyond||undefined}><tspan className="atlas-city-dot" dy="0">•</tspan> {c.name}</text>)}</g>
         </svg>
         {!(nj?levelGeometry??[]:stateGeometry).length&&<p className="atlas-map-status" role="status">{failed?"Map unavailable. Published figures remain in the table.":"Drawing the atlas…"}</p>}
-        <div className="atlas-map-buttons" role="group" aria-label="Map controls">{nj&&!panels.controls&&<button type="button" className="atlas-layers-button" aria-label={`Layers: ${FRIENDLY[measure.metric_id]??measure.label}`} title="Layers" onClick={()=>setPanels(p=>({...p,controls:true}))}><AtlasPreview metric={metric}/><span>Layers</span></button>}<button type="button" aria-label="Zoom in" onClick={()=>zoom(1.25)}>+</button><button type="button" aria-label="Zoom out" onClick={()=>zoom(.8)}>−</button><button type="button" onClick={()=>gestures.animateTo(centred())}>Reset</button><button type="button" className="atlas-map-only" aria-pressed={mapOnly} onClick={()=>setMapOnly(!mapOnly)} title={mapOnly?"Show the panels":"Map only: put every panel away"}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{mapOnly?<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>:<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>}</svg><span>{mapOnly?"Panels":"Map only"}</span></button></div>
+        <div className="atlas-map-buttons" role="group" aria-label="Map controls">{nj&&!panels.controls&&<button type="button" className="atlas-layers-button" aria-label={`Layers: ${FRIENDLY[measure.metric_id]??measure.label}`} title="Layers" onClick={()=>choosePanels(p=>({...p,controls:true}))}><AtlasPreview metric={metric}/><span>Layers</span></button>}<button type="button" aria-label="Zoom in" onClick={()=>zoom(1.25)}>+</button><button type="button" aria-label="Zoom out" onClick={()=>zoom(.8)}>−</button><button type="button" onClick={()=>gestures.animateTo(centred())}>Reset</button><button type="button" className="atlas-map-only" aria-pressed={mapOnly} onClick={()=>chooseMapOnly(!mapOnly)} title={mapOnly?"Show the panels":"Map only: put every panel away"}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{mapOnly?<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>:<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>}</svg><span>{mapOnly?"Panels":"Map only"}</span></button></div>
         <div className="atlas-legend"><span>{format(values.length?Math.min(...values):null)}</span><div role="img" aria-label="Color scale for published area figures">{legendColors.map(color=><i key={color} style={{background:color}}/>)}</div><span>{format(values.length?Math.max(...values):null)}</span><small>{values.length===1?"Only one published area; no cross-area comparison yet":shading}</small>{byFifths&&breaks.length>0&&<small>Each shade is a fifth of {levelInfo!.plural}: {breaks.map(b=>format(b)).join(" · ")}</small>}<small><i className="atlas-missing-key"/>{nj?measureStatus||(values.length<destinations.length?`No figure: ${destinations.length-values.length} of ${destinations.length} ${levelInfo!.plural}${mode==="latest"&&measure.leftOut&&Object.keys(measure.leftOut).length?`, ${Object.keys(measure.leftOut).length} of them older or too uncertain to map`:""}`:`Every ${levelInfo!.noun} has a figure`):"Outline only: no figures yet"} · higher is not necessarily better</small></div>
         <small className="atlas-map-credit">Boundaries: Census TIGER/Line · world silhouette: Natural Earth · area figures, not individual homes</small>
       </div>
@@ -539,7 +541,7 @@ export function HousingAtlas({bar,entriesByState,artifactUrl,countiesByState,sta
             the colour scale beside it in place of the floating legend; it pulls up for
             the list. Hidden on wider screens. */}
         <button type="button" className="atlas-peek" aria-expanded={expanded} aria-controls="atlas-table" onClick={()=>setExpanded(!expanded)}><span className="atlas-peek-text">{choice?<><b>{choice.county.name}</b><span>{format(choice.value)}</span>{rankLine&&<small>{rankLine}</small>}</>:<><b>{nj?`All ${levelInfo!.plural}, ranked`:"All states, ranked"}</b><small>Tap a {nj?levelInfo!.noun:"state"}, or pull up for the list</small></>}</span><span className="atlas-peek-scale" aria-hidden="true"><small>{format(values.length?Math.min(...values):null)}</small><i style={{background:`linear-gradient(90deg, ${legendColors.join(", ")})`}}/><small>{format(values.length?Math.max(...values):null)}</small></span></button>
-        <div className="atlas-results-head"><h2>{nj?`All ${levelInfo!.plural}, ranked`:"All states, ranked"}</h2><button className="atlas-sheet-toggle" type="button" aria-expanded={expanded} aria-controls="atlas-table" onClick={()=>setExpanded(!expanded)}>{expanded?"Less":"Full list"}</button><button type="button" className="atlas-card-hide" aria-label="Put away the ranking" title="Put away" onClick={()=>{setExpanded(false);setPanels(p=>({...p,results:false}));}}><span aria-hidden="true">–</span></button></div>
+        <div className="atlas-results-head"><h2>{nj?`All ${levelInfo!.plural}, ranked`:"All states, ranked"}</h2><button className="atlas-sheet-toggle" type="button" aria-expanded={expanded} aria-controls="atlas-table" onClick={()=>setExpanded(!expanded)}>{expanded?"Less":"Full list"}</button><button type="button" className="atlas-card-hide" aria-label="Put away the ranking" title="Put away" onClick={()=>{setExpanded(false);choosePanels(p=>({...p,results:false}));}}><span aria-hidden="true">–</span></button></div>
         {choice&&<button className="atlas-clear-selection" type="button" onClick={()=>setSelected(null)}>Clear selection ×</button>}
 
         {nj&&picks.length>0&&<div className="atlas-comparison" aria-label="Places chosen to compare"><header><b>To compare · {picks.length} of {MAX_PLACES}</b><button type="button" aria-label="Clear the comparison" onClick={()=>setPicks([])}>×</button></header><ul className="atlas-compare-chips">{pickedPlaces.map(p=><li key={p.id}><button type="button" onClick={()=>select(p.id)}>{p.name}</button><button type="button" aria-label={`Remove ${p.name}`} onClick={()=>togglePick(p.id)}>×</button></li>)}</ul><Link className="atlas-compare-go" href={compareHref(picks)}>{picks.length===1?"Open it on the compare page →":`Compare ${picks.length} places on every measure →`}</Link><small>Counties, towns and ZIP codes can be compared together.</small></div>}
