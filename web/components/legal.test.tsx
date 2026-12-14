@@ -36,11 +36,12 @@ describe("the privacy policy (#357)", () => {
     expect(words).toContain(PRIVACY_EMAIL);
   });
 
-  it("keeps nothing about how a reader browses", () => {
-    expect(words).toContain("Nothing about how you browse, such as which sections you open, is kept");
+  it("keeps nothing about how a reader browses beyond what it lists", () => {
+    expect(words).toContain("only once you choose them");
+    expect(words).toContain("Nothing else about how you browse is kept");
   });
 
   it("says the typed address never leaves the browser", () => {
-    expect(words).toContain("the full address you type is never sent");
+    expect(words).toContain("the rest of the address you type never leaves your browser");
   });
 });
