@@ -25,9 +25,9 @@
 .summary { margin: 2.25rem 0 0; }
 .figure { margin: 0 0 .9rem; color: var(--text-secondary); font-size: 1.05rem; }
 .figure b { margin-right: .3rem; color: var(--text-primary); font: 600 clamp(2.2rem, 4.5vw, 2.8rem)/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.bar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 3px; }
-.bar span { min-width: 4px; background: var(--tone); transition: opacity .15s; }
-.bar [data-off] { opacity: .18; }
+.statusBar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 3px; }
+.statusBar span { min-width: 4px; background: var(--tone); transition: opacity .15s; }
+.statusBar [data-off] { opacity: .18; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .6rem 0 0; }
 .legend button { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; padding: 0 .1rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font: 14px var(--font-text); cursor: pointer; }
 .legend button:hover { color: var(--text-primary); }
@@ -48,6 +48,62 @@
 .splitNote { margin: 0; color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 .result { margin: 0 0 0 auto; color: var(--text-secondary); font-size: 13px; }
 @media (pointer: coarse) { .switch button { min-height: 44px; } }
+
+
+/* /changes: the ledger of refresh days. A column per refresh, oldest left: solid is what it
+   corrected, hollow what filled in; log heights against gridlines a hundredfold apart. */
+.figureNote { margin: -.4rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.figureNote a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.days { margin: 1.25rem 0 0; padding: 1rem 1.25rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.daysScroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; }
+.daysScroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.dayPlot { position: relative; flex: 1 0 auto; padding-left: 2.5rem; }
+.dayGrid { position: absolute; top: 1.3rem; bottom: 2.4rem; left: 0; right: 0; pointer-events: none; }
+.dayGrid span { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); color: var(--text-secondary); font: 11px/1 var(--font-mono); transform: translateY(-50%); }
+.dayCols { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dayCol { flex: 1 0 2.6rem; }
+.dayCol a { display: grid; grid-template-rows: 1.3rem 9rem 2.4rem; justify-items: center; border-radius: 6px; color: var(--text-secondary); text-decoration: none; }
+.dayCol a:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); color: var(--text-primary); }
+.dayCount { align-self: end; padding-bottom: .15rem; font: 11px var(--font-mono); font-variant-numeric: tabular-nums; }
+.dayBars { position: relative; display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center; border-bottom: 1px solid var(--text-secondary); }
+.daySolid, .dayHollow { width: 9px; }
+.daySolid { background: var(--text-primary); }
+.dayHollow { box-sizing: border-box; border: 1.5px solid var(--text-secondary); border-bottom: 0; }
+.dayDate { padding-top: .3rem; font: 11px/1.25 var(--font-mono); text-align: center; white-space: nowrap; }
+.dayDate span { display: block; color: var(--text-muted); }
+.days .caption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.dayKey { display: inline-flex; align-items: center; gap: .35rem; }
+.dayKey .daySolid, .dayKey .dayHollow { display: inline-block; height: 10px; }
+.dayKey .dayHollow { border-bottom: 1.5px solid var(--text-secondary); }
+
+/* A refresh day and its measures. */
+.changeDay h2 span { margin-left: .6rem; color: var(--text-secondary); font: 14px var(--font-mono); letter-spacing: 0; }
+.changeGroup { margin: 1.75rem 0 0; }
+.changeGroup h3 { margin: 0 0 .3rem; font: 600 1.05rem/1.3 var(--font-text); }
+.groupNote { max-width: 70ch; margin: 0 0 .3rem; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.groupNote b { color: var(--text-primary); font-weight: 600; }
+.groupSummary { max-width: 70ch; margin: 0 0 .6rem; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.fold { margin: 1.75rem 0 0; }
+.fold > summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-primary); font-size: 14px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.foldBody { margin: .25rem 0 0; padding-left: 1.1rem; border-left: 2px solid var(--border); }
+.foldBody .changeGroup:first-child { margin-top: .75rem; }
+
+/* Every change table on one grid, so Was, Now and Change line up down the page (CH17). */
+.changes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.colPlace { width: 40%; }
+.colPeriod { width: 15%; }
+.colValue { width: 16%; }
+.colChange { width: 13%; }
+.changes th, .changes td { padding: .55rem .6rem; border-top: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.4; overflow-wrap: anywhere; }
+.changes thead th { padding-top: .4rem; padding-bottom: .4rem; border-top: 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); font: 600 12px/1.3 var(--font-text); }
+.changes tbody th { padding-left: 0; font-weight: 500; }
+.changes thead th:first-child { padding-left: 0; }
+.changes tbody th a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+.changes .num { text-align: right; }
+.changes .num:last-child { padding-right: 0; }
+.changes :global(.fresh-sub) { display: block; margin-top: .1rem; color: var(--text-secondary); font-size: 12px; font-weight: 400; }
+.narrow { display: none !important; }
+.quiet { color: var(--text-secondary); font-style: italic; }
 
 /* Status colours: each status's hue, set where its data-status is (a row, a mark, a key)
    and used only by the mark and its label, never the whole row. */
@@ -115,6 +171,16 @@
 
 /* Phones: each source a block of labelled lines rather than a table to scroll. */
 @media (max-width: 40rem) {
+  .changeDay h2 span { display: block; margin: .3rem 0 0; }
+  .changes .period, .changes col.colPeriod { display: none; }
+  .colPlace { width: 40%; }
+  .colValue { width: 22%; }
+  .colChange { width: 16%; }
+  .changes .wide { display: none; }
+  .narrow { display: block !important; }
+  .changes { font-size: 13px; }
+  .days { padding: .75rem .5rem .5rem; }
+  .foldBody { padding-left: .75rem; }
   .bar ul { gap: 0 1.1rem; }
   .scroll { overflow: visible; border: 0; border-radius: 0; }
   .ledger, .ledger tbody, .ledger tr, .ledger td, .ledger tbody th { display: block; }

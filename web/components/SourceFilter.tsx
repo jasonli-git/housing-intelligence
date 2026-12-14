@@ -107,7 +107,7 @@ export function StatusSummary({
       <p className={styles.figure}>
         <b>{count("current")}</b> of {inState.length} sources{place} are on their latest edition
       </p>
-      <div className={styles.bar} aria-hidden="true">
+      <div className={styles.statusBar} aria-hidden="true">
         {statuses.map(({ status }) =>
           count(status) > 0 ? (
             <span

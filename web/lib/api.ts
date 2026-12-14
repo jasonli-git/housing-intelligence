@@ -765,7 +765,8 @@ export const api = {
   catalog: () => tryGet<Catalog>(`/catalog`),
   /** How current each source is (Milestone 27). */
   freshness: () => tryGet<FreshnessReport>(`/freshness`),
-  revisions: () => tryGet<RevisionReport>(`/revisions`),
+  // Every refresh the API keeps (up to a year of Fridays), not its default dozen (critique CH7).
+  revisions: () => tryGet<RevisionReport>(`/revisions?batches=52`),
   /** The place's shown figures that changed after first publication (#410). */
   regionRevisions: (id: number) => tryGet<RegionRevisions>(`/regions/${id}/revisions`),
   /**
@@ -1047,6 +1048,8 @@ export type FreshnessReport = {
 export type RevisedPlace = {
   region_id: number;
   name: string;
+  /** TIGER's legal name, "Clinton town": tells apart a county's same-named places (M71). */
+  name_lsad?: string | null;
   level: string | null;
   /** The containing county, for a municipality. */
   county: string | null;

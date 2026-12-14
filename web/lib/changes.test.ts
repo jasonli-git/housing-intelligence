@@ -6,6 +6,8 @@ import {
   otherPeriods,
   periodSpan,
   placeName,
+  placeNames,
+  revisedPeriod,
   revisedValue,
   sizeLabel,
   summaryLine,
@@ -151,7 +153,7 @@ describe("revisedValue and changeLabel", () => {
 
   it("gives the change relative to the earlier value", () => {
     const usd = group({});
-    expect(changeLabel(place({ change: -0.4597 }), usd)).toBe("-46.0%");
+    expect(changeLabel(place({ change: -0.4597 }), usd)).toBe("−46.0%");
     expect(changeLabel(place({ change: 0.0649 }), usd)).toBe("+6.5%");
     expect(changeLabel(place({ change: 13.5 }), usd)).toBe("+1,350.0%");
     expect(changeLabel(place({ change: null }), usd)).toBe("—");
@@ -163,8 +165,33 @@ describe("revisedValue and changeLabel", () => {
     // Shamokin, Milestone 70's critique: 0.0% → 0.3% once read "+1933112.6%".
     expect(changeLabel(place({ change: 19331.126, difference: 0.003 }), share)).toBe("+0.30 pts");
     expect(changeLabel(place({ change: 38041.673, difference: 0.0000001 }), share)).toBe("less than 0.01 pts");
-    expect(changeLabel(place({ change: -0.01, difference: -0.05 }), rate)).toBe("-0.05 pts");
+    expect(changeLabel(place({ change: -0.01, difference: -0.05 }), rate)).toBe("−0.05 pts");
     expect(revisedValue(0.003, share)).toBe("0.30%");
     expect(summaryLine(group({ ...share, figures: 4, places: 4, rose: 4, median_difference: 0.012 }))).toContain("typically by 1.20 pts");
+  });
+});
+
+describe("placeNames (Milestone 71)", () => {
+  it("adds the legal type only where two rows would read the same (critique CH9)", () => {
+    const base = { level: "municipality", county: "Hunterdon", state: "NJ" as const };
+    const names = placeNames([
+      place({ ...base, region_id: 1, name: "Clinton", name_lsad: "Clinton town" }),
+      place({ ...base, region_id: 2, name: "Clinton", name_lsad: "Clinton township" }),
+      place({ ...base, region_id: 3, name: "Lebanon", name_lsad: "Lebanon borough" }),
+    ]);
+    expect(names).toEqual([
+      "Clinton town, Hunterdon County, NJ",
+      "Clinton township, Hunterdon County, NJ",
+      "Lebanon, Hunterdon County, NJ",
+    ]);
+  });
+  it("names a census division as one (critique CH22)", () => {
+    expect(placeName(place({ name: "Mountain", level: "census_division", county: null, state: null }))).toBe("Mountain division");
+  });
+});
+
+describe("revisedPeriod", () => {
+  it("gives an annual figure its year, even from a start date (critique CH16)", () => {
+    expect(revisedPeriod(place({ period_end: "2020-01-01" }), { frequency: "annual", metric_id: "x" })).toBe("2020");
   });
 });

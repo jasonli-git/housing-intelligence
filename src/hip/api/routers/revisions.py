@@ -54,6 +54,9 @@ class RevisedPlace(BaseModel):
 
     region_id: int
     name: str
+    # TIGER's legal name, "Clinton town" or "Clinton township": what tells apart two
+    # places a county shares a name between (Milestone 71, critique CH9).
+    name_lsad: str | None = None
     level: str | None = None
     # The containing county, for a municipality: "Margate City" alone is not enough to
     # find it.
@@ -228,10 +231,15 @@ ranked AS (
 SELECT k.revised_on, k.metric_id, k.under_way, k.region_id,
        k.period_start, k.period_end, k.old_value, k.new_value,
        k.old_margin, k.new_margin, k.change, k.difference, k.periods,
-       g.name, g.level, c.name AS county,
+       g.name, g.name_lsad, g.level, c.name AS county,
        CASE WHEN g.state_code IN ('NJ', 'PA') THEN g.state_code END AS state,
-       -- The same test the static build uses to decide which region pages exist.
-       (g.level IS NOT NULL AND g.level <> 'state' AND EXISTS (
+       -- The same test the static build uses to decide which region pages exist. A
+       -- covered state has its own page (Milestone 71); the nation and its census regions
+       -- and divisions have none, so they are named, not linked.
+       (g.level IS NOT NULL
+        AND g.level::text NOT IN ('nation', 'census_region', 'census_division')
+        AND (g.level::text <> 'state' OR g.state_code IN ('NJ', 'PA'))
+        AND EXISTS (
            SELECT 1 FROM fact_metric_observation f WHERE f.region_id = k.region_id
        )) AS has_page
 FROM ranked k
@@ -280,6 +288,7 @@ def revision_report(
                 name=row["name"]
                 if row["name"] is not None
                 else f"region {row['region_id']}",
+                name_lsad=row["name_lsad"],
                 level=row["level"],
                 county=row["county"],
                 state=row["state"],
