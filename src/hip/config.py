@@ -356,6 +356,11 @@ class Source(BaseModel):
     # which the freshness page once printed as "Covers up to Dec 2026, a period still
     # under way" beside a 1969 book (Milestone 70); the page says "Snapshot" instead.
     snapshot: bool = False
+    # Downloaded by hand: the adapter reads files the owner places in `data/manual/`
+    # (its `manual` ClassVar), so no automated check can say whether a newer edition
+    # exists. The freshness page says so rather than "not tracked" (Milestone 71). Kept
+    # equal to the adapter's flag by `tests/test_config.py`.
+    manual: bool = False
     adapter: str
     api_key_env: str | None = None
     notes: str | None = None

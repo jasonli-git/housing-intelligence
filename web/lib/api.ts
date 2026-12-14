@@ -994,6 +994,10 @@ export type SourceFreshness = {
   coverage: SourceCoverage;
   /** A picture taken when downloaded, not figures for a period (Milestone 70). */
   snapshot?: boolean;
+  /** Downloaded by hand: no automated check can see a newer edition (Milestone 71). */
+  manual?: boolean;
+  /** Where the publisher's dataset is, for a reader (Milestone 71). */
+  homepage?: string | null;
   status: FreshnessStatus;
   /** The newest period actually loaded, not merely discovered. ISO dates. */
   period_observed_start: string | null;

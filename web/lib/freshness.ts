@@ -17,11 +17,27 @@ import { monthLabel } from "@/lib/periods";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/**
+ * What the page shows for a source's status. The warehouse's four, plus one it cannot
+ * know: a source downloaded by hand (config `manual`) has no automated check, which is a
+ * different fact from an edition pinned on purpose, so it reads as its own (Milestone 71,
+ * critique FR7: Zillow's monthly files read "not tracked").
+ */
+export type ShownStatus = FreshnessStatus | "by_hand";
+
+export function shownStatus(source: Pick<SourceFreshness, "status" | "manual">): ShownStatus {
+  return source.manual && source.status === "not_tracked" ? "by_hand" : source.status;
+}
+
 /** Plain wording for each status: a short label, and what it means for a reader. */
-export const STATUS_COPY: Record<FreshnessStatus, { label: string; means: string }> = {
+export const STATUS_COPY: Record<ShownStatus, { label: string; means: string }> = {
   current: {
-    label: "Current",
-    means: "When this page was built, the last check had found nothing newer released.",
+    // "Latest edition", not "Current" (critique FR6): a 2023 survey can be the newest
+    // there is, and "current" read as recent.
+    label: "Latest edition",
+    means:
+      "When this page was built, the last check had found nothing newer released. The " +
+      "newest edition can still describe a year or more ago.",
   },
   pending: {
     label: "Newer release waiting",
@@ -36,29 +52,35 @@ export const STATUS_COPY: Record<FreshnessStatus, { label: string; means: string
       "When this page was built, the last check could not reach the publisher, so these " +
       "are the figures from the last time it could.",
   },
+  by_hand: {
+    label: "Downloaded by hand",
+    means:
+      "The publisher does not let scripts fetch these files, so they are downloaded by " +
+      "hand and there is no recorded check for newer editions. “We downloaded” says when.",
+  },
   not_tracked: {
-    // Deliberately pinned editions and manual imports. A source that serves one
-    // file at a fixed address records each check since #350 and reads "Current".
-    label: "Newer editions not tracked",
+    // Deliberately pinned editions. A source that serves one file at a fixed address
+    // records each check since #350 and reads "Latest edition".
+    label: "Not checked for newer",
     means:
       "The site has no recorded check for newer editions: the source is pinned to an " +
-      "edition on purpose, or its files are imported by hand. This status is not a " +
-      "currentness guarantee.",
+      "edition on purpose. This status is not a currentness guarantee.",
   },
 };
 
 // Problems first, so a reader scanning for trouble finds it at the top.
-const ORDER: Record<FreshnessStatus, number> = {
+const ORDER: Record<ShownStatus, number> = {
   unreachable: 0,
   pending: 1,
   current: 2,
-  not_tracked: 3,
+  by_hand: 3,
+  not_tracked: 4,
 };
 
 /** Sources in the order the page shows them: by status, then by name. */
 export function sortForDisplay(sources: SourceFreshness[]): SourceFreshness[] {
   return [...sources].sort(
-    (a, b) => ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name),
+    (a, b) => ORDER[shownStatus(a)] - ORDER[shownStatus(b)] || a.name.localeCompare(b.name),
   );
 }
 

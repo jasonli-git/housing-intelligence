@@ -1,0 +1,100 @@
+/* The pages about the data, as one set (Milestone 71): /data's world. A flat ground, hairline
+   grids, sans 600 headings at /data's sizes, monochrome; mono only for dates and figures.
+   Colours are the site's tokens. */
+
+.page { max-width: 1040px; margin: 0 auto; padding-bottom: 3rem; font-size: 15px; }
+
+/* The bar: four pages, one name each, the current one marked by weight and an underline. */
+.head { padding: 1.25rem 0 0; }
+.bar ul { display: flex; gap: 0 1.5rem; overflow-x: auto; scrollbar-width: none; white-space: nowrap; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border); }
+.bar a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-secondary); font-size: 14px; text-decoration: none; }
+.bar a:hover { color: var(--text-primary); }
+.bar a[aria-current="page"] { border-bottom-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
+.title { margin: 2.25rem 0 .75rem; max-width: 20ch; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 var(--font-text); letter-spacing: -.025em; text-wrap: balance; }
+.lead { max-width: 64ch; margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+.lead a { color: inherit; text-decoration-color: var(--border); text-underline-offset: 3px; }
+
+.section { margin-top: 3.5rem; }
+.section h2 { margin: 0 0 1rem; font: 600 1.5rem/1.2 var(--font-text); letter-spacing: -.015em; }
+.built { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-secondary); font: 13px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Filters: two rows of plain buttons; pressed is a filled hairline box. */
+.filters { display: grid; gap: .5rem; margin: 2rem 0 0; }
+.filterRow { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.filterName { min-width: 4.5rem; color: var(--text-secondary); font-size: 13px; }
+.filterRow button { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: 0 .75rem; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-primary); font: 14px var(--font-text); cursor: pointer; }
+.filterRow button:hover { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.filterRow button[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+.count { color: var(--text-secondary); font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.result { margin: .25rem 0 0; color: var(--text-secondary); font-size: 13px; }
+.result:focus { outline: none; }
+.reset { padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (pointer: coarse) { .filterRow button { min-height: 44px; } }
+
+/* The timeline. Marks are ink; the axis and the built rule are quieter. */
+.timeline { margin: 1.5rem 0 0; padding: 1.25rem 1.25rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-card); }
+.timelineScroll { display: flex; flex-direction: row-reverse; }
+.timelineScroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.timeline svg { display: block; flex: 1 0 100%; width: 100%; height: auto; overflow: visible; }
+.axis line { stroke: var(--border); stroke-width: 1; }
+.axis text { fill: var(--text-secondary); font: 12px var(--font-mono); }
+.baseline { stroke: var(--text-secondary); stroke-width: 1; }
+.today line { stroke: var(--text-primary); stroke-width: 1; stroke-dasharray: 3 3; }
+.today text { fill: var(--text-primary); font: 12px var(--font-mono); }
+.solid { fill: var(--text-primary); }
+.hollow { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.5; }
+.stroke { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; }
+.timeline a { cursor: pointer; }
+.timeline a:hover :is(circle, rect, path) { stroke: var(--text-primary); stroke-width: 3; }
+.timeline [data-off] { opacity: .12; }
+.caption { margin: .75rem 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.key { flex: none; overflow: visible; }
+.key .hollow { fill: transparent; }
+
+/* How to read the dates: a quiet fold, a definition list inside. */
+.explainer { margin: 1rem 0 0; color: var(--text-secondary); font-size: 14px; }
+.explainer summary { display: inline-flex; min-height: 36px; align-items: center; color: var(--text-primary); cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.explainer dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; max-width: 70ch; margin: .5rem 0 0; }
+.explainer dt { color: var(--text-primary); font-weight: 600; }
+.explainer dd { margin: 0; line-height: 1.5; }
+
+/* The ledger: one table, so every column lines up (critique FR8); group rows inside. */
+.scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ledger { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ledger thead th { position: sticky; top: 0; padding: .7rem .9rem; border-bottom: 1px solid var(--border); background: var(--surface-card); color: var(--text-secondary); font: 600 12px/1.3 var(--font-text); text-align: left; white-space: nowrap; }
+.ledger td, .ledger tbody th { padding: .75rem .9rem; border-top: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.45; }
+.ledger tbody th { min-width: 15rem; font-weight: 500; }
+.ledger tbody th a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.ledger tbody th a:hover { text-decoration-color: currentColor; }
+.ledger td:nth-child(n+2) { white-space: nowrap; }
+.ledger :global(.fresh-sub) { display: block; margin-top: .15rem; color: var(--text-secondary); font-size: 13px; font-weight: 400; white-space: normal; }
+.ledger :global(.fresh-sub) a { color: inherit; }
+.ledger .group th { padding: 1.4rem .9rem .5rem; border-top: 1px solid var(--border); background: transparent; font: 600 15px/1.3 var(--font-text); }
+.ledger thead + tbody .group th { border-top: 0; padding-top: .9rem; }
+.ledger .group span { margin-left: .5rem; color: var(--text-secondary); font: 13px var(--font-mono); }
+.ledger [hidden] { display: none !important; }
+.ledger tr:target { background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+.status { display: inline-flex; align-items: baseline; gap: .45rem; }
+.status .key { align-self: center; }
+
+/* Phones: each source a block of labelled lines rather than a table to scroll. */
+@media (max-width: 40rem) {
+  .bar ul { gap: 0 1.1rem; }
+  .scroll { overflow: visible; border: 0; border-radius: 0; }
+  .ledger, .ledger tbody, .ledger tr, .ledger td, .ledger tbody th { display: block; }
+  .ledger thead { display: none; }
+  .ledger tbody tr:not(.group) { padding: .85rem 0; border-top: 1px solid var(--border); }
+  .ledger td, .ledger tbody th { padding: .1rem 0; border: 0; white-space: normal; }
+  .ledger td:nth-child(n+2) { white-space: normal; }
+  .ledger tbody th { min-width: 0; margin-bottom: .35rem; }
+  .ledger td { position: relative; padding-left: 9rem; }
+  .ledger td::before { content: attr(data-label); position: absolute; left: 0; top: .1rem; width: 8.5rem; color: var(--text-secondary); font-size: 13px; }
+  .ledger .group th { padding: 1.75rem 0 .25rem; }
+  .timeline { padding: .75rem .5rem .5rem; }
+  .timelineScroll { overflow-x: auto; padding: 0 .5rem .5rem; scrollbar-width: thin; }
+  .timeline svg { flex-basis: 720px; min-width: 720px; }
+  .axis text, .today text { font-size: 16px; }
+  .explainer dl { grid-template-columns: 1fr; gap: .1rem; }
+  .explainer dd { margin-bottom: .5rem; }
+}
