@@ -27,9 +27,11 @@ export function DataCoverage({ maps, towns }: { maps: { NJ: FeatureCollection; P
 
   const sorted = towns.map((t) => t.values).sort((a, b) => a - b);
   const at = (f: number) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * f))];
-  const bands = [at(0.25), at(0.5), at(0.75), sorted.at(-1)!];
+  // Quartile tops, a tie kept once, so no band is empty and no key reads backwards.
+  const bands = [...new Set([at(0.25), at(0.5), at(0.75), sorted.at(-1)!])];
   const band = (v: number) => Math.max(0, bands.findIndex((b) => v <= b));
   const drawn = bands.map(() => [] as string[]);
+  const shade = (i: number) => 0.15 + (i * 0.75) / Math.max(1, bands.length - 1);
   features.forEach((f, i) => drawn[band(held.get(Number(f.properties.region_id)) ?? 0)].push(paths[i]));
 
   const tracked = towns.filter((t) => t.zillow), untracked = towns.filter((t) => !t.zillow);
@@ -46,7 +48,7 @@ export function DataCoverage({ maps, towns }: { maps: { NJ: FeatureCollection; P
         role="img"
         aria-label={`Map of ${n(towns.length)} towns in New Jersey and Pennsylvania, shaded by how many values the site holds for each, from ${n(sorted[0])} to ${n(sorted.at(-1)!)}.`}
       >
-        {drawn.map((d, i) => <path key={i} d={d.join("")} fillOpacity={0.15 + i * 0.25} />)}
+        {drawn.map((d, i) => <path key={i} d={d.join("")} fillOpacity={shade(i)} />)}
         {per.map((s) => <text key={s.code} x={s.label[0]} y={s.label[1]} textAnchor={s.anchor}>{s.name}</text>)}
       </svg>
       <figcaption className={styles.coverageSide}>
@@ -62,7 +64,7 @@ export function DataCoverage({ maps, towns }: { maps: { NJ: FeatureCollection; P
         <ul className={styles.coverageKey}>
           {bands.map((b, i) => (
             <li key={i}>
-              <i style={{ opacity: 0.15 + i * 0.25 }} />
+              <i style={{ opacity: shade(i) }} />
               {i === 0 ? `${n(sorted[0])}–${n(b)}` : `${n(bands[i - 1] + 1)}–${n(b)}`} values
             </li>
           ))}

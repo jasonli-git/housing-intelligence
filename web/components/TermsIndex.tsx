@@ -116,7 +116,20 @@ export function TermsIndex({
         <ul className={styles.termsIndex} data-index="">
           {publishers.map((p) => (
             <li key={p.slug}>
-              <a href={`#${p.slug}`}>
+              <a
+                href={`#${p.slug}`}
+                onClick={(event) => {
+                  // A publisher the filter has hidden: show everything, then go to it.
+                  if (!event.currentTarget.closest("[data-off]")) return;
+                  event.preventDefault();
+                  setChosen(null);
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() => {
+                      window.location.hash = p.slug;
+                    }),
+                  );
+                }}
+              >
                 <span className={styles.indexName}>{p.name}</span>
                 <span className={styles.indexMarks}>
                   {p.sources.map((s) => (
