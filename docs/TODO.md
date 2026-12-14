@@ -29,34 +29,28 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 71: The sources pages as one cohort
+## Now — Milestone 71: The sources pages as one cohort (in review)
 
-On `milestone/m71-sources-cohort` (owner, 2026-12-14). Milestones 65, 69 and 70 merged on
-2026-12-13 and reach the live site with Friday 2026-12-18's refresh; ROADMAP marks them
-done after. State briefings and the national reading follow as 72 and 73 (scoped
-2026-12-14, not yet in ROADMAP).
+On `milestone/m71-sources-cohort`, PR open; merges on the owner's approval. Milestones 65,
+69 and 70 merged on 2026-12-13 and reach the live site with Friday 2026-12-18's refresh;
+ROADMAP marks them done after. State briefings and the national reading follow as 72 and
+73 (scoped 2026-12-14, not yet in ROADMAP).
 
-`/sources`, `/data`, `/freshness` and `/changes` share `/data`'s minimal shell, each with
-a lead visual of its own, in monochrome (owner, 2026-12-14). Each page owns one job:
-`/data` links out rather than repeating the per-source dates and the publishers.
+Built: the shared shell and bar; `/freshness`, `/changes`, `/sources`, `/data`, then
+`/terms` and `/privacy` as the prose variant; the critique's content findings; the story
+hand-off card. What it decided is ARCHITECTURE #580–#586; what shipped is in CHANGELOG.
 
-- [ ] Brief confirmed (Impeccable shape).
-- [ ] The shared shell and a cohort bar naming all four pages, one name each.
-- [ ] `/freshness` rebuilt in it, with a timeline of how recent each source is; owner
-  reviews locally before the other three.
-- [ ] `/changes`, with a ledger of refresh days.
-- [ ] `/sources`, with a publisher index.
-- [ ] `/data`: the cohort bar, two-state copy and map, links out in place of its dates and
-  publishers.
-- [ ] The critique's content findings carried over: "Latest edition" for "Current" (FR6),
-  Zillow's rows (FR7), source names linked (FR18), what Pennsylvania lacks (FR19), filters
-  kept in the address (FR10, CH6), withdrawn values (CH8), same-name towns (CH9), state
-  and nation rows (CH12), annual labels (CH16), divisions named (CH22). Snapshots in
-  `.impeccable/critique/` (local, git-ignored).
-- [ ] After-critique of all four; docs, tests, PR.
+- [ ] After the merge and the next deploy, check the README's new screenshots exist (they
+  are captured on deploy).
 
 ## Open
 
+- **Policy findings left from the 2026-12-14 critique** (ARCHITECTURE #586), each needing
+  the owner's word since they change the policies' text and date or the whole site: a
+  shorter footer on `/terms` and `/privacy`; a button on `/privacy` to clear what this
+  browser saved; the FRED notice said twice on `/terms` (T4); "written summaries" against
+  the label "Automated data summary" (T5); page titles "— Housing" against the name
+  "Housing Intelligence" (C7).
 - **Domain move, step 3: still wanted?** (from Milestone 64). Measured 2026-12-04 on a
   full build: 37,766 files (was about 71,700) and 5.6 GB, 62,234 under the 100,000-file
   cap; the capacity check projects 75,080 with a second copy of both states. The cap no
