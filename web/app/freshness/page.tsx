@@ -75,8 +75,7 @@ export default async function FreshnessPage() {
             lead={
               <>
                 Every source behind the site, for New Jersey and Pennsylvania: how recent its data
-                is, and when we last checked for newer. More of them are New Jersey&rsquo;s own, such
-                as its tax records and recorded sales, so Pennsylvania&rsquo;s pages carry fewer figures.
+                is, and when we last checked for newer.
               </>
             }
           >
