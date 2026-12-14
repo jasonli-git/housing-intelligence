@@ -983,11 +983,17 @@ export type SourceEntry = {
 /** One source's freshness (Milestone 27, `GET /freshness`). */
 export type FreshnessStatus = "current" | "pending" | "unreachable" | "not_tracked";
 
+export type SourceCoverage = "nj_pa" | "nj" | "pa" | "national";
+
 export type SourceFreshness = {
   source_id: string;
   name: string;
   publisher: string;
   cadence: string;
+  /** Whose places it covers (Milestone 70). */
+  coverage: SourceCoverage;
+  /** A picture taken when downloaded, not figures for a period (Milestone 70). */
+  snapshot?: boolean;
   status: FreshnessStatus;
   /** The newest period actually loaded, not merely discovered. ISO dates. */
   period_observed_start: string | null;
@@ -1040,6 +1046,8 @@ export type RevisedPlace = {
   level: string | null;
   /** The containing county, for a municipality. */
   county: string | null;
+  /** Its state's postal code (Milestone 70); none for the nation. */
+  state?: "NJ" | "PA" | null;
   /** Whether the site has a page for this place to link to. */
   has_page: boolean;
   period_start: string;
@@ -1052,6 +1060,8 @@ export type RevisedPlace = {
   new_margin?: number | null;
   /** (new − old) / |old|, a fraction; null when either side is missing or old is zero. */
   change: number | null;
+  /** new − old in the metric's unit: points, for a share or rate (Milestone 70). */
+  difference?: number | null;
   /** How many of this place's periods moved in this group. */
   periods: number;
 };
@@ -1087,6 +1097,10 @@ export type RevisionGroup = {
   fell: number;
   /** The median |change| across the group's figures, a fraction. */
   median_change: number | null;
+  /** The median |new − old|, in the metric's unit. */
+  median_difference?: number | null;
+  /** Its source is a snapshot replaced by a newer one, not a period filling in. */
+  snapshot?: boolean;
   largest: RevisedPlace[];
 };
 

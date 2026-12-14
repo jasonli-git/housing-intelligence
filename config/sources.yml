@@ -22,6 +22,7 @@ sources:
       - "Source: NJ Board of Public Utilities, August 13, 2025 order, Docket EO25070453, Tables 1–3. Actual JCP&L performance for 2022–2024. Not a complete annual-report catalogue or today's outage status."
     url: https://www.nj.gov/bpu/about/divisions/reliability/
     cadence: irregular
+    coverage: nj
     adapter: hip.sources.nj_bpu:BpuReliabilityAdapter
     fallback: Retain the verified order; locate or request public annual reports for all four utilities before extending this reader. No guessed document IDs or confidential filings.
     notes: CAIDI is minutes per customer interruption, not SAIDI minutes per customer per year. Event exclusions are not specified in the imported table; do not infer an EIA method or calculate SAIDI from rounded values.
@@ -42,6 +43,7 @@ sources:
       - "Source: annual system performance reports of Atlantic City Electric, JCP&L, PSE&G and Rockland Electric to the NJ Board of Public Utilities, 2024 and 2025, released under OPRA request C263585. Company-wide actual CAIDI and SAIFI, not today's outage status or a town's own record."
     url: https://www.nj.gov/bpu/about/divisions/reliability/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_bpu:BpuAnnualReportsAdapter
     fallback: >-
       Keep the last reports. Each spring, request the new year's four reports from BPU's
@@ -74,6 +76,7 @@ sources:
       - "Energy context derived from DOE/NREL Low Income Energy Affordability Data (2024 release, 2018–2022 ACS calibrated to 2022 EIA). Dataset: https://doi.org/10.25984/2504170. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. County means and ratios aggregated here."
     url: https://data.openei.org/submissions/6219
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.infrastructure:EnergyBurdenAdapter
     fallback: Keep the verified 2022 bulk file labelled historical; inspect the DOE download catalogue for a successor before changing the reader.
     notes: County context only, never a municipal estimate or household bill. Field-specific reporting weights are preserved. Not added to monthly cost cards or rankings.
@@ -91,6 +94,7 @@ sources:
       - "Source: U.S. Energy Information Administration, Form EIA-861, 2024 final data (publisher update: December 3, 2025). Residential bundled prices calculated here from revenue and sales; outage measures retain the utility's reporting basis."
     url: https://www.eia.gov/electricity/data/eia861/
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.infrastructure:EiaAdapter
     fallback: Keep the dated final release; do not substitute early-release unvalidated data silently.
     notes: Residential bundled sales are distinct from delivery-only and energy-only sales. Reliability includes the reporting method and major-event-day basis. Neither is one home's bill or outage forecast.
@@ -106,6 +110,7 @@ sources:
     terms_note: Public agency data; no separate restriction on the offered bulk occurrence files. No EPA endorsement is implied.
     url: https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.infrastructure:UcmrAdapter
     fallback: Keep the final August 2026 release and its actual sample dates; link the EPA Data Finder if the ZIP is unavailable.
     notes: The 2023–2025 cycle includes 2026 follow-up samples. Below reporting limit is not zero. A single sample above a reference limit is not a regulatory violation or today's tap-water result. Coverage excludes many small systems and private wells.
@@ -129,6 +134,7 @@ sources:
     url: https://mapsdep.nj.gov/arcgis/rest/services/Features/Utilities/MapServer
     homepage: https://www.arcgis.com/home/item.html?id=d23845cc51454ee59affd226cff3fcd5
     cadence: irregular
+    coverage: nj
     adapter: hip.sources.infrastructure:UtilityAreasAdapter
     fallback: Keep the last map labelled approximate; consult BPU or the provider for one address.
 
@@ -149,6 +155,7 @@ sources:
     url: https://services1.arcgis.com/QWdNfRs7lkPq4g4Q/arcgis/rest/services/Public_Community_Water_Purveyor_Service_Line_Inventory_for_New_Jersey/FeatureServer/37
     homepage: https://dep.nj.gov/lead/map/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.infrastructure:LeadLinesAdapter
     fallback: Keep the dated system inventory and direct readers to their water supplier for an individual line.
     notes: Lead, galvanized, lead connectors and unknown material are separate counts; these are not lead concentrations or a diagnosis of one property's pipe.
@@ -171,6 +178,8 @@ sources:
     url: https://www.nj.gov/dep/opra/opraform.html
     homepage: https://dep.nj.gov/lead/map/
     cadence: annual
+    coverage: nj
+    snapshot: true
     adapter: hip.sources.infrastructure:LeadLinesOpraAdapter
     fallback: >-
       Keep the last response. Each year, request the newest submissions from NJDEP's Office
@@ -206,6 +215,7 @@ sources:
       listing is read only to discover the newest offered municipal reporting workbook.
     url: https://www.nj.gov/dca/dlps/hss/MuniStatusReporting.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_affordable:NjAffordableAdapter
     fallback: Keep the last report and its date; a missing submission is not zero.
     notes: >-
@@ -231,6 +241,7 @@ sources:
       is used. Only property/program fields land, never owner or agent personal details.
     url: https://www.hud.gov/hud-partners/multifamily-assist-section8-database
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.hud_assistance:HudAssistedAdapter
     fallback: Retain the last dated snapshot, never claim present vacancies or eligibility.
     notes: >-
@@ -255,6 +266,7 @@ sources:
       contacts. The release page is probed for coverage; the ZIP bot-check is not bypassed.
     url: https://www.huduser.gov/portal/datasets/lihtc/property.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.hud_assistance:HudLihtcAdapter
     fallback: >-
       Keep the last dated inventory. Download LIHTCPUB.ZIP from the official page,
@@ -281,6 +293,7 @@ sources:
       The platform's own figures, each carrying the most restrictive licence of the metrics it is computed from (ARCHITECTURE #269).
     url: https://github.com/jasonli-git/housing-intelligence
     cadence: irregular
+    coverage: nj_pa
     adapter: none
     fallback: >-
       Not fetched: computed from the sources below, so it falls back with them.
@@ -304,6 +317,7 @@ sources:
     terms_checked: 2026-09-30
     url: https://www2.census.gov/geo/tiger
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.tiger:TigerAdapter
     fallback: >-
       Census TIGERweb and the cartographic boundary files carry the same geography.
@@ -362,6 +376,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.zillow:ZhviAdapter
     fallback: >-
       No free equivalent. The cost card already falls back to the SR1A transaction
@@ -400,6 +415,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.zillow:ZhviBottomAdapter
     fallback: >-
       No free equivalent; SR1A's lower-quartile sale price (sr1a_price_lower_quartile)
@@ -446,6 +462,7 @@ sources:
         Data Provided by Zillow Group.
     url: https://www.zillow.com/research/data/
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.zillow:ZoriAdapter
     fallback: >-
       No free equivalent for asking rents. ACS gross rent and HUD Fair Market Rents
@@ -473,6 +490,7 @@ sources:
     url: https://api.census.gov/data
     homepage: https://www.census.gov/programs-surveys/acs
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.census_acs:AcsAdapter
     fallback: >-
       The ACS Summary File at www2.census.gov/programs-surveys/acs/summary_file carries
@@ -510,6 +528,7 @@ sources:
     url: https://www2.census.gov/programs-surveys/popest/datasets
     homepage: https://www.census.gov/programs-surveys/popest.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.census_pep:PepAdapter
     fallback: >-
       FRED republishes county resident population (e.g. NJATLA2POP). Municipal estimates
@@ -535,6 +554,7 @@ sources:
     terms_checked: 2026-09-30
     url: https://www.census.gov/construction/bps/
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.census_permits:PermitsAdapter
     fallback: >-
       NJ DCA publishes housing units authorized by permit per municipality (DCA Data
@@ -580,6 +600,7 @@ sources:
       - "This product uses FHFA data but is neither endorsed nor certified by FHFA."
     url: https://www.fhfa.gov/data/hpi
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.fhfa:HpiAdapter
     notes: Master file updates monthly; national figures are monthly and state figures remain quarterly.
     fallback: >-
@@ -606,6 +627,7 @@ sources:
       - "This product uses FHFA data but is neither endorsed nor certified by FHFA."
     url: https://www.fhfa.gov/data/hpi/datasets?tab=additional-data
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.fhfa:HpiCountyAdapter
     fallback: >-
       FRED republishes each county's series (ATNHPIUS<fips>A, e.g. ATNHPIUS34003A for
@@ -634,6 +656,7 @@ sources:
     url: https://api.census.gov/data/timeseries/poverty/saipe
     homepage: https://www.census.gov/programs-surveys/saipe.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.census_saipe:SaipeAdapter
     fallback: >-
       SAIPE's yearly state-and-county files at
@@ -700,6 +723,7 @@ sources:
     url: https://api.stlouisfed.org/fred
     homepage: https://fred.stlouisfed.org/
     cadence: monthly
+    coverage: national
     adapter: hip.sources.fred:FredAdapter
     fallback: >-
       Freddie Mac publishes the PMMS history directly (freddiemac.com/pmms,
@@ -736,6 +760,7 @@ sources:
     url: https://api.bls.gov/publicAPI/v2
     homepage: https://www.bls.gov/lau/
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.bls:BlsAdapter
     fallback: >-
       FRED republishes county unemployment rates (e.g. NJATLA2URN).
@@ -765,6 +790,7 @@ sources:
     url: https://www.huduser.gov/hudapi/public
     homepage: https://www.huduser.gov/portal/datasets/usps_crosswalk.html
     cadence: quarterly
+    coverage: nj_pa
     adapter: hip.sources.hud:HudAdapter
     fallback: >-
       HUD User publishes the crosswalk and income limits as file downloads
@@ -801,6 +827,7 @@ sources:
     url: https://www.huduser.gov/hudapi/public/fmr
     homepage: https://www.huduser.gov/portal/datasets/fmr.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.hud:HudFmrAdapter
     fallback: >-
       HUD User publishes Fair Market Rents as file downloads
@@ -835,6 +862,7 @@ sources:
     url: https://www.huduser.gov/hudapi/public/chas
     homepage: https://www.huduser.gov/portal/datasets/cp.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.hud:HudChasAdapter
     fallback: >-
       HUD User publishes CHAS as bulk downloads (huduser.gov/portal/datasets/cp.html).
@@ -863,6 +891,7 @@ sources:
       Government work.
     url: https://www.huduser.gov/portal/datasets/cp.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.hud:HudChasBulkAdapter
     fallback: >-
       Downloaded by hand: HUD's page answers scripts with an empty 202. For each new
@@ -892,6 +921,7 @@ sources:
       The SOI migration page states no terms; a U.S. Government work.
     url: https://www.irs.gov/statistics/soi-tax-stats-migration-data
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.irs_migration:MigrationAdapter
     fallback: >-
       No second publisher. Keep the last pair, labelled historical, and ask IRS SOI.
@@ -916,6 +946,7 @@ sources:
       The dataset's licence field requests acknowledgment of NJOGIS on derived products, provided as is.
     url: https://njogis-newjersey.opendata.arcgis.com/datasets/102a9bf3c6da4ca3b9b31f831a1e9f72
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_modiv:ModivAdapter
     fallback: >-
       NJOGIS publishes the same composite as a statewide download (NJGIN Open Data,
@@ -955,6 +986,7 @@ sources:
       New Jersey's legal statement: anyone may view, copy or distribute State information without obligation, unless marked otherwise; the SR1A page marks nothing.
     url: https://www.nj.gov/treasury/taxation/lpt/statdata.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_sr1a:Sr1aAdapter
     fallback: >-
       No second publisher. Keep the last archive, labelled historical, and ask the
@@ -984,6 +1016,7 @@ sources:
       As nj_sr1a: the same statement, and nothing marked on the page.
     url: https://www.nj.gov/treasury/taxation/lpt/statdata.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_tax_rates:NjTaxRatesAdapter
     fallback: >-
       The Division of Taxation's statistics page carries each year's rates; otherwise
@@ -1011,6 +1044,7 @@ sources:
       unless the material says otherwise, and neither the page nor the 2024 list does.
     url: https://www.nj.gov/treasury/taxation/lpt/reval.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_revaluations:NjRevaluationsAdapter
     fallback: >-
       The Division of Taxation's revaluation page links each year's list; otherwise keep
@@ -1040,6 +1074,7 @@ sources:
       of Community Affairs, which the site credits.
     url: https://www.nj.gov/dca/codes/reporter/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_construction:NjConstructionAdapter
     fallback: >-
       DCA's Development Trend Viewer (Development_Trend_Viewer.xlsb) carries permits and
@@ -1067,6 +1102,7 @@ sources:
       unless the material says otherwise, and the 2026 table does not.
     url: https://www.nj.gov/treasury/taxation/lpt/statdata.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_equalized:NjEqualizedAdapter
     fallback: >-
       The Division of Taxation's statistics page links each year's table; its URL has
@@ -1090,6 +1126,7 @@ sources:
       Not fetched (the MOD-IV composite carries parcel geometry), so its terms were not read; read them before it is ever loaded.
     url: https://njogis-newjersey.opendata.arcgis.com/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.nj_modiv:ParcelGeometryAdapter
     fallback: >-
       Not fetched: the MOD-IV composite carries parcel geometry already.
@@ -1116,6 +1153,8 @@ sources:
     url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
     homepage: https://www.fema.gov/flood-maps/national-flood-hazard-layer
     cadence: irregular
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.fema:NfhlAdapter
     fallback: >-
       FEMA's Map Service Center offers the same layer as a statewide download
@@ -1152,6 +1191,8 @@ sources:
     url: https://services1.arcgis.com/QWdNfRs7lkPq4g4Q/arcgis/rest/services/Tidal_Climate_Adjusted_Flood_Elevation_CAFE_SLR_4ft/FeatureServer/23
     homepage: https://gisdata-njdep.opendata.arcgis.com/datasets/njdep::tidal-climate-adjusted-flood-elevation-cafe-slr-4ft-for-new-jersey
     cadence: irregular
+    coverage: nj
+    snapshot: true
     adapter: hip.sources.njdep:CafeAdapter
     fallback: >-
       NJDEP's open data portal and NJOGIS carry the same layer; Rutgers' NJADAPT maps
@@ -1186,6 +1227,7 @@ sources:
     url: https://www.fema.gov/api/open/v3/NfipClaims
     homepage: https://www.fema.gov/openfema-data-page/nfip-redacted-claims-v3
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.fema:NfipClaimsAdapter
     fallback: >-
       OpenFEMA's full-file downloads (CSV, Parquet) of the same dataset.
@@ -1220,6 +1262,8 @@ sources:
     url: https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_NJEMS/MapServer/0
     homepage: https://experience.arcgis.com/experience/f26272f8a41c4aeea77ac6f9b3c80ebb
     cadence: weekly
+    coverage: nj
+    snapshot: true
     adapter: hip.sources.njdep:KcslAdapter
     fallback: >-
       NJDEP's Data Miner publishes the same list as a report; the open data portal
@@ -1253,6 +1297,8 @@ sources:
     url: https://mapsdep.nj.gov/arcgis/rest/services/Features/Utilities/MapServer/13
     homepage: https://dep.nj.gov/watersupply/drinking-water-consumers/your-utility-its-water/
     cadence: annual
+    coverage: nj
+    snapshot: true
     adapter: hip.sources.njdep:WaterAreasAdapter
     fallback: >-
       EPA's Community Water System Service Area Boundaries carry New Jersey's areas.
@@ -1281,6 +1327,7 @@ sources:
     url: https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0
     homepage: https://www.epa.gov/ground-water-and-drinking-water/public-water-system-service-areas
     cadence: annual
+    coverage: pa
     adapter: hip.sources.epa_water:EpaWaterAreasAdapter
     fallback: >-
       A state's own service-area map, where it publishes one, as New Jersey's does.
@@ -1310,6 +1357,8 @@ sources:
     url: https://data.epa.gov/efservice/VIOLATION
     homepage: https://www.epa.gov/enviro/sdwis-overview
     cadence: quarterly
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.epa_sdwis:SdwisAdapter
     fallback: >-
       ECHO's SDWA download (the whole file), or NJDEP's Drinking Water Watch.
@@ -1332,6 +1381,7 @@ sources:
     terms_checked: 2026-10-02
     url: https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.census_blocks:BlocksAdapter
     fallback: >-
       The 2020 redistricting file (PL 94-171) carries the same counts by block.
@@ -1355,6 +1405,7 @@ sources:
     url: https://www2.census.gov/geo/docs/maps-data/data/rel2020/t10t20/
     homepage: https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.html
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.census_blocks:BlockRelationshipAdapter
     fallback: >-
       The block group relationship file (rel2020/blkgrp) relates the same geography by
@@ -1383,6 +1434,7 @@ sources:
     url: https://www.nj.gov/education/spr/download/
     homepage: https://www.nj.gov/education/schoolperformance/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.community:SchoolPerformanceAdapter
     fallback: District reports on NJDOE's School Performance Reports site.
     notes: School year is not release year; selected All Students figures, not a school rating.
@@ -1402,6 +1454,7 @@ sources:
     terms_checked: 2026-10-09
     url: https://nces.ed.gov/ccd/files.asp
     cadence: annual
+    coverage: nj
     adapter: hip.sources.community:DistrictDirectoryAdapter
     fallback: >-
       Keep the last directory. A new school year's file is added to CCD_LEA in
@@ -1435,6 +1488,7 @@ sources:
     url: https://www.nj.gov/njgin/edata/dataproducts/
     homepage: https://www.arcgis.com/home/item.html?id=26a2a9f9cf0a472d865b367f88833336
     cadence: annual
+    coverage: nj
     adapter: hip.sources.community:SchoolBoundariesAdapter
     fallback: Confirm district responsibility directly; never infer a school assignment.
     notes: Three overlapping grade-level district types remain distinct; home-weighted approximate associations.
@@ -1457,6 +1511,7 @@ sources:
     url: https://nj.gov/njsp/ucr/uniform-crime-reports.shtml
     homepage: https://nj.gov/njsp/ucr/uniform-crime-reports.shtml
     cadence: annual
+    coverage: nj
     adapter: hip.sources.community:CrimeAdapter
     fallback: NJSP's newer reporting route requires separate completeness and schema review.
     notes: Reviewed 2023 workbook, published April 2025. Agencies grouped by county, not municipal crime rates.
@@ -1483,6 +1538,7 @@ sources:
     url: https://www.cdc.gov/places/tools/data-portal.html
     homepage: https://www.cdc.gov/places/
     cadence: annual
+    coverage: nj
     adapter: hip.sources.community:PlacesAdapter
     fallback: CDC PLACES interactive portal.
     notes: County and tract filtered to NJ; ZIP-area download bounded to 07/08 postal prefixes and matched to existing ZCTAs.
@@ -1512,6 +1568,7 @@ sources:
     url: https://broadbandmap.fcc.gov/data-download
     homepage: https://broadbandmap.fcc.gov/
     cadence: semiannual
+    coverage: nj_pa
     adapter: hip.sources.fcc:BroadbandSummaryAdapter
     fallback: Official FCC address checker; download and import a newer summary when available.
     notes: >-
@@ -1520,7 +1577,7 @@ sources:
       Census places are not municipality boundaries. No claim of automatic Friday refresh.
 
   fcc_bdc_locations:
-    name: FCC Broadband Data Collection — New Jersey location files, counted by block
+    name: FCC Broadband Data Collection — state location files, counted by block
     publisher: Federal Communications Commission
     license: Public domain (U.S. Government work)
     licence_class: public_domain
@@ -1548,6 +1605,7 @@ sources:
     url: https://broadbandmap.fcc.gov/data-download/nationwide-data
     homepage: https://broadbandmap.fcc.gov/
     cadence: semiannual
+    coverage: nj_pa
     adapter: hip.sources.fcc:BroadbandLocationsAdapter
     fallback: Official FCC address checker.
     notes: >-
@@ -1580,6 +1638,7 @@ sources:
     url: https://lehd.ces.census.gov/data/lodes/LODES8/
     homepage: https://lehd.ces.census.gov/data/
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.census_lodes:LodesAdapter
     fallback: >-
       OnTheMap (onthemap.ces.census.gov) and the LED Extraction Tool serve the same
@@ -1609,6 +1668,8 @@ sources:
     url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Transit_Map_Stops/FeatureServer/0
     homepage: https://www.bts.gov/national-transit-map
     cadence: annual
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.bts_ntm:TransitStopsAdapter
     fallback: >-
       The agencies' own GTFS feeds; NJ TRANSIT's needs a developer account and its
@@ -1643,6 +1704,7 @@ sources:
     url: https://ffiec.cfpb.gov/v2/data-browser-api/view/csv
     homepage: https://ffiec.cfpb.gov/data-browser/
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.hmda:HmdaAdapter
     fallback: >-
       The FFIEC's national snapshot files carry the same records for every state.
@@ -1670,6 +1732,7 @@ sources:
     url: https://apps.hud.gov/pub/chums/
     homepage: https://entp.hud.gov/idapp/html/hicostlook.cfm
     cadence: annual
+    coverage: nj
     adapter: hip.sources.hud_limits:HudFhaLimitsAdapter
     fallback: >-
       HUD's FHA Mortgage Limits lookup lists the same limits by county.
@@ -1704,6 +1767,8 @@ sources:
     url: https://download.geofabrik.de/north-america/us.html
     homepage: https://www.openstreetmap.org/
     cadence: monthly
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.osm:OsmAdapter
     fallback: >-
       Any other OpenStreetMap extract of each state (BBBike, or the Overpass API for the
@@ -1739,6 +1804,8 @@ sources:
     url: https://stac.overturemaps.org/catalog.json
     homepage: https://overturemaps.org/
     cadence: monthly
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.overture:OvertureAdapter
     fallback: >-
       OpenStreetMap's New Jersey extract (osm_nj), which the stories read before
@@ -1763,6 +1830,7 @@ sources:
     url: https://www2.census.gov/geo/tiger/
     homepage: https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.tiger:TigerRoadsAdapter
     fallback: >-
       OpenStreetMap's road names for each state, from the extracts already read.
@@ -1791,6 +1859,7 @@ sources:
     url: https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer
     homepage: https://www.mrlc.gov/data
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.imagery:TreeCanopyAdapter
     fallback: >-
       The national GeoTIFF for the same year from mrlc.gov, cut to each state.
@@ -1813,6 +1882,8 @@ sources:
     url: https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
     homepage: https://www.usgs.gov/3d-elevation-program
     cadence: irregular
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.imagery:ElevationAdapter
     fallback: >-
       The National Map's 1/3 arc-second DEM tiles covering each state.
@@ -1842,6 +1913,7 @@ sources:
       newer and needs none of the mosaic repair BTS asks of 2016-2020's.
     url: https://www.bts.gov/geospatial/national-transportation-noise-map
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.manual_rasters:NoiseAdapter
     fallback: >-
       The 2020 noise layers on the same page; or the University of Washington's
@@ -1873,6 +1945,7 @@ sources:
     url: https://eogdata.mines.edu/nighttime_light/annual/v22/
     homepage: https://eogdata.mines.edu/products/vnl/
     cadence: annual
+    coverage: nj_pa
     adapter: hip.sources.manual_rasters:NightLightsAdapter
     fallback: >-
       NASA's Black Marble annual product (VNP46A4), from the same satellite, through
@@ -1905,6 +1978,8 @@ sources:
     url: https://query.wikidata.org/sparql
     homepage: https://www.wikidata.org/
     cadence: monthly
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.wikidata:WikidataAdapter
     fallback: >-
       Wikidata's weekly JSON dumps (dumps.wikimedia.org/wikidatawiki/entities), the same
@@ -1939,6 +2014,8 @@ sources:
     url: https://dspace.njstatelib.org/handle/10929/21587
     homepage: https://dspace.njstatelib.org/handle/10929/21587
     cadence: irregular
+    coverage: nj
+    snapshot: true
     adapter: hip.sources.nj_civil_boundaries:NjCivilBoundariesAdapter
     fallback: >-
       The New Jersey Geological Survey's own copy, Bulletin 67 on its old-publications
@@ -1966,6 +2043,7 @@ sources:
     url: https://noaa-nclimgrid-daily-pds.s3.amazonaws.com/EpiNOAA/v1-0-0/csv/cty/
     homepage: https://www.ncei.noaa.gov/products/land-based-station/nclimgrid-daily
     cadence: monthly
+    coverage: nj_pa
     adapter: hip.sources.nclimgrid:NClimGridAdapter
     fallback: >-
       NCEI's THREDDS server for the gridded files, averaged over counties here; or the
@@ -1989,6 +2067,7 @@ sources:
     url: https://www.mrlc.gov/geoserver/mrlc_download/wcs
     homepage: https://www.mrlc.gov/
     cadence: irregular
+    coverage: nj_pa
     adapter: hip.sources.nlcd:ImperviousAdapter
     fallback: >-
       The Annual NLCD collection (doi.org/10.5066/P94UXNTS) as national GeoTIFFs, cut to
@@ -2020,6 +2099,8 @@ sources:
     url: https://github.com/microsoft/USBuildingFootprints
     homepage: https://github.com/microsoft/USBuildingFootprints
     cadence: irregular
+    coverage: nj_pa
+    snapshot: true
     adapter: hip.sources.buildings:FootprintsAdapter
     fallback: >-
       OpenStreetMap's building outlines (osm_nj), fewer in rural towns; or a county's

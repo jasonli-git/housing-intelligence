@@ -80,6 +80,7 @@ def _source(**fields: Any) -> Source:
         "license": "l",
         "url": "https://x",
         "cadence": "annual",
+        "coverage": "nj_pa",
         "adapter": "none",
         "fallback": "f",
         "licence_class": "public_domain",

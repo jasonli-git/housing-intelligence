@@ -8,17 +8,40 @@
  */
 
 import type { RevisedPlace, RevisionGroup } from "@/lib/api";
-import { formatChange, formatMetric } from "@/lib/format";
+import { formatMetric, SHARE_METRICS } from "@/lib/format";
 import { marginLabel } from "@/lib/uncertainty";
 import { displayName } from "@/lib/names";
 import { periodLabel } from "@/lib/periods";
 
 const count = (n: number) => n.toLocaleString("en-US");
 
-/** "Margate City, Atlantic County", "ZIP 08402", "Hudson County". */
+/**
+ * "Margate City, Atlantic County, NJ", "ZIP 15448, PA", "Somerset County, PA". The state
+ * since Milestone 70: both states have a Somerset County, and a bare ZIP names neither.
+ * A state's own row is its name alone.
+ */
 export function placeName(place: RevisedPlace): string {
   const name = place.level ? displayName({ name: place.name, level: place.level }) : place.name;
-  return place.county ? `${name}, ${place.county} County` : name;
+  const within = place.county ? `${name}, ${place.county} County` : name;
+  return place.state && place.level !== "state" ? `${within}, ${place.state}` : within;
+}
+
+/**
+ * Whether a metric's revisions are told in percentage points: a rate or a share, whose
+ * change relative to a figure near zero is meaningless — 0.0% → 0.3% once read
+ * "+1933112.6%" (Milestone 70).
+ */
+export function inPoints(group: Pick<RevisionGroup, "unit" | "metric_id">): boolean {
+  return group.unit === "percent" || (group.unit === "ratio" && SHARE_METRICS.has(group.metric_id));
+}
+
+/**
+ * A difference as points, to the hundredth like the values beside it: "0.30 pts",
+ * "0.01 pts"; "less than 0.01 pts" below that. Ratio shares are fractions.
+ */
+function pointsLabel(difference: number, group: Pick<RevisionGroup, "unit">): string {
+  const points = Math.abs(group.unit === "ratio" ? difference * 100 : difference);
+  return points < 0.005 ? "less than 0.01 pts" : `${points.toFixed(2)} pts`;
 }
 
 /** The revised periods, as the site labels them elsewhere: "Jan 2000 – Jul 2026", "2019". */
@@ -43,10 +66,13 @@ export function otherPeriods(place: RevisedPlace, frequency: string | null): str
   return `and ${count(others)} other ${others === 1 ? one : many}`;
 }
 
-/** A relative change as a reader says it: "1.1%", or "less than 0.1%". */
+const percent = (n: number) =>
+  n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** A relative change as a reader says it: "1.1%", "1,350.0%", or "less than 0.1%". */
 export function sizeLabel(fraction: number): string {
   const pct = Math.abs(fraction) * 100;
-  return pct < 0.1 ? "less than 0.1%" : `${pct.toFixed(1)}%`;
+  return pct < 0.1 ? "less than 0.1%" : `${percent(pct)}%`;
 }
 
 function direction(group: RevisionGroup): string {
@@ -70,9 +96,11 @@ export function summaryLine(group: RevisionGroup): string {
   const figures = group.figures === 1 ? "1 figure" : `${count(group.figures)} figures`;
   const places = group.places === 1 ? "1 place" : `${count(group.places)} places`;
   const typical =
-    group.figures > 1 && group.median_change !== null
-      ? `, typically by ${sizeLabel(group.median_change)}`
-      : "";
+    group.figures <= 1
+      ? ""
+      : inPoints(group)
+        ? group.median_difference != null ? `, typically by ${pointsLabel(group.median_difference, group)}` : ""
+        : group.median_change !== null ? `, typically by ${sizeLabel(group.median_change)}` : "";
   return `${figures} across ${places}, ${periodSpan(group)}: ${direction(group)}${typical}.`;
 }
 
@@ -87,7 +115,13 @@ export function revisedValue(
   margin: number | null = null,
 ): string {
   if (value === null) return "—";
-  const shown = group.unit === "percent" ? `${value.toFixed(2)}%` : formatMetric(value, group.unit, group.metric_id);
+  // Shares to two decimals too, so a revised value never reads the same before and after.
+  const shown =
+    group.unit === "percent"
+      ? `${value.toFixed(2)}%`
+      : inPoints(group)
+        ? `${(value * 100).toFixed(2)}%`
+        : formatMetric(value, group.unit, group.metric_id);
   // A survey figure's margin beside it, as everywhere else on the site (#350). A
   // revision recorded before 2026-10-08 kept no margin; the page says so once.
   if (margin === null) return shown;
@@ -95,7 +129,18 @@ export function revisedValue(
   return label ? `${shown} ${label}` : shown;
 }
 
-/** The change relative to the earlier value: "+6.5%", "-46.0%"; "—" where there is none. */
-export function changeLabel(place: RevisedPlace): string {
-  return place.change === null ? "—" : formatChange(place.change * 100);
+/**
+ * The change: in points for a share or rate ("+0.3 pts"), else relative to the earlier
+ * value ("+6.5%", "-46.0%"); "—" where there is none.
+ */
+export function changeLabel(place: RevisedPlace, group: Pick<RevisionGroup, "unit" | "metric_id">): string {
+  if (inPoints(group)) {
+    if (place.difference == null) return "—";
+    const label = pointsLabel(place.difference, group);
+    // No sign on a move too small to show: "+less than 0.01 pts" read oddly.
+    return label.startsWith("less") ? label : `${place.difference >= 0 ? "+" : "-"}${label}`;
+  }
+  if (place.change === null) return "—";
+  const pct = place.change * 100;
+  return `${pct >= 0 ? "+" : "-"}${percent(Math.abs(pct))}%`;
 }

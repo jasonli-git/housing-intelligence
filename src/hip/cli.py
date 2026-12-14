@@ -217,6 +217,19 @@ def check_config_command() -> None:
             f"{len(partial)} of {len(IMPLEMENTED)} sources do not cover "
             f"{', '.join(states)}: {', '.join(sorted(partial))}"
         )
+    # A source's declared coverage (what the freshness page tells readers, Milestone 70)
+    # may not claim a state its adapter does not fetch.
+    claims = {"nj_pa": {"NJ", "PA"}, "nj": {"NJ"}, "pa": {"PA"}, "national": set()}
+    problems = [
+        *problems,
+        *(
+            f"{name}: coverage {sources[name].coverage!r} claims "
+            f"{', '.join(sorted(claims[sources[name].coverage] & set(missing)))}, "
+            "which its adapter does not fetch"
+            for name, missing in sorted(partial.items())
+            if name in sources and claims[sources[name].coverage] & set(missing)
+        ),
+    ]
     if problems:
         typer.secho(f"{len(problems)} problem(s):", fg=typer.colors.YELLOW, err=True)
         for problem in problems:

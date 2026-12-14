@@ -6,13 +6,14 @@ import { BuiltAgo } from "@/components/BuiltAgo";
 import { Crumbs, Kind } from "@/components/Crumbs";
 import { Masthead } from "@/components/Masthead";
 import { NextRelease } from "@/components/NextRelease";
-import { StatusFilter } from "@/components/StatusFilter";
+import { SourceFilter } from "@/components/SourceFilter";
 import { api } from "@/lib/api";
 import { pageMetadata } from "@/lib/meta";
 import "../horizon-theme.css";
 import "../data-horizon.css";
 import {
   checkedDaysBefore,
+  COVERAGE_LABEL,
   dayLabel,
   groupByCadence,
   STALE_CHECK_DAYS,
@@ -47,8 +48,8 @@ export default async function FreshnessPage() {
         <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history">
           <h1 className="page-title">How current is each source</h1>
           <p className="meta">
-            The API is unreachable, so there is nothing to show.{" "}
-            <Link href="/states/new-jersey">Back to New Jersey</Link>.
+            This page could not be built: the site’s data service did not answer. Try again
+            later, or go back to the <Link href="/">home page</Link>.
           </p>
         </main>
       </>
@@ -63,20 +64,21 @@ export default async function FreshnessPage() {
       <main id="main-content" tabIndex={-1} className="shell atlas-page atlas-ledger quiet-county quiet-history horizon-page" data-region-level="data">
         <header className="page-head" data-kind="data">
           <div>
-            <Crumbs trail={[{ href: "/", label: "Home" }, { href: "/states/new-jersey", label: "New Jersey" }]} here="Data freshness" />
+            <Crumbs trail={[{ href: "/", label: "Home" }]} here="Data freshness" />
             <Kind kind="data" />
             <h1 className="page-title">How current is each source</h1>
-            <p className="meta history-intro">Every source behind the site: how recent its data is, and when we last checked for newer.</p>
+            <p className="meta history-intro">Every source behind the site, for New Jersey and Pennsylvania: how recent its data is, and when we last checked for newer.</p>
             <nav className="history-tabs state-jump" aria-label="About the data"><Link href="/freshness" aria-current="page"><span>Source freshness</span></Link><Link href="/changes"><span>Revised figures</span><i aria-hidden="true">→</i></Link></nav>
-            <StatusFilter
-              total={report.sources.length}
-              counts={(["current", "pending", "unreachable", "not_tracked"] as const)
-                .map((status) => ({ status, label: STATUS_COPY[status].label.toLowerCase(), count: report.sources.filter((source) => source.status === status).length }))
-                .filter((entry) => entry.count > 0)}
+            <SourceFilter
+              sources={report.sources.map(({ status, coverage }) => ({ status, coverage }))}
+              statuses={(["current", "pending", "unreachable", "not_tracked"] as const).map((status) => ({ status, label: STATUS_COPY[status].label.toLowerCase() }))}
             />
             <details className="history-explainer"><summary>How to read these dates</summary><p className="meta">
-              “Covers up to” is the latest period a source describes; “We last checked” is when
-              we asked the publisher for anything newer. Publishers update at the frequencies
+              “Covers up to” is the latest period a source describes; a “snapshot” is a map,
+              register or list as it stood when taken, not figures for a period. “We last
+              checked” is when we asked the publisher for anything newer; “We downloaded” is
+              when the data the site shows was fetched. Under each source is whose places it
+              covers: national figures serve both states. Publishers update at the frequencies
               below, and we check every Friday. “Next release” is the publisher’s own calendar,
               linked where it publishes one.
             </p></details>
@@ -123,27 +125,24 @@ export default async function FreshnessPage() {
                   <tbody>
                     {group.sources.map((source) => {
                       const daysOld = checkedDaysBefore(report.generated_at, source.checked_at);
-                      const stateSource = source.source_id.startsWith("nj_");
                       return (
-                        <tr
-                          key={source.source_id}
-                          data-status={source.status}
-                          data-state-source={stateSource ? "true" : undefined}
-                        >
+                        <tr key={source.source_id} data-status={source.status} data-coverage={source.coverage}>
                           <th scope="row">
-                            <span className="fresh-name" data-terms="off">
-                              {source.name}
-                              {stateSource && <span className="fresh-state-tag">NJ source</span>}
-                            </span>
+                            <span className="fresh-name" data-terms="off">{source.name}</span>
                             <span className="fresh-sub">{source.publisher}</span>
+                            <span className="fresh-sub fresh-cover">{COVERAGE_LABEL[source.coverage]}</span>
                           </th>
-                          <td>
+                          <td data-label="Status">
                             <span className="fresh-status">
                               <Term id={`fresh-${source.status}`} definition={STATUS_COPY[source.status].means} why={null}>{STATUS_COPY[source.status].label}</Term>
                             </span>
                           </td>
-                          <td>
-                            {source.in_force_from ? (
+                          <td data-label="Covers up to">
+                            {source.snapshot ? (
+                              // A map, register or list as it stood (Milestone 70): its
+                              // loaded period is only the year it was taken.
+                              <>Snapshot<span className="fresh-sub">{source.published ? `as published ${dayLabel(source.published)}` : "as it stood when we downloaded it"}</span></>
+                            ) : source.in_force_from ? (
                               // HUD's income limits: a year set in advance, in force from
                               // HUD's own date rather than "through December" (#350).
                               <>FY{source.period_observed_end?.slice(0, 4)} limits<span className="fresh-sub">in force since {dayLabel(source.in_force_from)}</span></>
@@ -155,11 +154,11 @@ export default async function FreshnessPage() {
                                 )}
                               </>
                             )}
-                            {source.published && (
+                            {source.published && !source.snapshot && (
                               <span className="fresh-sub">released {dayLabel(source.published)}</span>
                             )}
                           </td>
-                          <td>
+                          <td data-label="We last checked">
                             {dayLabel(source.checked_at)}
                             {daysOld !== null && daysOld > STALE_CHECK_DAYS && (
                               <span className="fresh-sub fresh-stale">
@@ -167,8 +166,8 @@ export default async function FreshnessPage() {
                               </span>
                             )}
                           </td>
-                          <td>{dayLabel(source.acquired_at)}</td>
-                          <td>
+                          <td data-label="We downloaded">{dayLabel(source.acquired_at)}</td>
+                          <td data-label="Next release">
                             <NextRelease source={source} builtAt={report.generated_at} />
                           </td>
                         </tr>

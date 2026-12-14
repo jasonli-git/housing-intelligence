@@ -68,6 +68,11 @@ class SourceFreshness(BaseModel):
     name: str
     publisher: str
     cadence: str
+    # Whose places it covers (Milestone 70): "nj_pa", "nj", "pa" or "national".
+    coverage: str
+    # A snapshot, not figures for a period (config `snapshot`): the page shows when it
+    # was taken rather than a period it "covers up to".
+    snapshot: bool = False
     status: Status
     # The newest period actually loaded into the warehouse, not merely discovered — a
     # refresh can find a newer release and not yet have processed it.
@@ -242,6 +247,8 @@ def build_report(
                 name=source.name,
                 publisher=source.publisher,
                 cadence=source.cadence,
+                coverage=source.coverage,
+                snapshot=source.snapshot,
                 status=_status(discovery),
                 period_observed_start=start,
                 period_observed_end=end,

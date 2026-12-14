@@ -55,18 +55,10 @@
 @media screen {
   /* The counts are filters: buttons inside the pills. */
   .data-tally li { padding: 0 !important; }
-  .data-tally button { display: inline-flex; align-items: baseline; gap: .4rem; min-height: 36px; padding: .35rem .85rem; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .data-tally button { display: inline-flex; align-items: baseline; gap: .4rem; min-height: 44px; padding: .35rem .85rem; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
   .data-tally li:has(button[aria-pressed="true"]) { background: color-mix(in srgb, var(--plate-ink) 10%, var(--glass)); border-color: var(--plate-ink) !important; }
   .data-tally li:has(button[aria-pressed="true"]) button { font-weight: 600; }
   .data-tally button:focus-visible { outline: 2px solid var(--plate-accent); outline-offset: 2px; }
-  main[data-filter="current"] table.freshness tbody tr:not([data-status="current"]),
-  main[data-filter="pending"] table.freshness tbody tr:not([data-status="pending"]),
-  main[data-filter="unreachable"] table.freshness tbody tr:not([data-status="unreachable"]),
-  main[data-filter="not_tracked"] table.freshness tbody tr:not([data-status="not_tracked"]) { display: none; }
-  main[data-filter="current"] .fresh-cadence-group:not(:has(tr[data-status="current"])),
-  main[data-filter="pending"] .fresh-cadence-group:not(:has(tr[data-status="pending"])),
-  main[data-filter="unreachable"] .fresh-cadence-group:not(:has(tr[data-status="unreachable"])),
-  main[data-filter="not_tracked"] .fresh-cadence-group:not(:has(tr[data-status="not_tracked"])) { display: none; }
 
   /* Links in the page's ink, underlined in lime, rather than the site's mixed link colours. */
   body:has(main.horizon-page[data-region-level="data"]) main :is(table, .change-note, .change-summary, .history-explainer, .meta) a { color: var(--plate-ink) !important; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--plate-accent) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
@@ -74,3 +66,9 @@
   body:has(main.horizon-page[data-region-level="data"]) main .crumbs a { color: var(--text-secondary) !important; }
 }
 @media screen { main[data-filter] .fresh-cadence-heading span { display: none; } }
+.source-filter .data-tally + .data-tally { margin-top: 0; }
+.source-filter-result { margin: .2rem 0 .6rem; }
+.source-filter-result:focus { outline: none; }
+.source-filter-label { margin: .7rem 0 0; font: 500 var(--text-note)/1.4 var(--font-text); color: var(--text-muted); }
+.source-filter-label + .data-tally { margin-top: .3rem; }
+.source-filter-reset { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }

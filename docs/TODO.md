@@ -45,11 +45,22 @@ reaches the live site with Friday 2026-12-18's refresh; ROADMAP marks it done af
   line*.
 - [x] Ports: *Living higher*, *Where you can see the stars*, *What quiet costs*, *The
   hottest counties*.
-- [ ] `/freshness` and `/changes` for both states, with an Impeccable critique before and
-  after.
-- [ ] Docs, a decision superseding #566's "story figures stay New Jersey's", tests, PR.
+- [x] `/freshness` and `/changes` for both states, with an Impeccable critique before and
+  after (ARCHITECTURE #578): 23 → 29/40 and 19 → 24/40.
+- [x] Docs, a decision superseding #566's "story figures stay New Jersey's" (#577), tests,
+  PR.
 
 ## Open
+
+- **`/freshness` and `/changes`: the critique's remaining findings** (Milestone 70; owner
+  chose two-state + P1s only, 2026-12-13). Snapshots in `.impeccable/critique/` (local, git-ignored). Largest
+  first: 10px table heads (`data-horizon.css:42`, most detector hits on both pages);
+  "Current" on 2023 data, to read "Latest edition"; Zillow's rows read "not tracked"
+  though downloaded monthly; a state filter, jump list and URL-kept filters on
+  `/changes`; seven `/changes` tables still too wide on a phone (ratios with margins);
+  source names linked to the publishers' datasets; topic grouping; what Pennsylvania
+  lacks, said on `/freshness`; withdrawn values shown as "—"; same-name towns
+  ("Clinton, Hunterdon County" twice); one name per page; columns aligned across tables.
 
 - **Domain move, step 3: still wanted?** (from Milestone 64). Measured 2026-12-04 on a
   full build: 37,766 files (was about 71,700) and 5.6 GB, 62,234 under the 100,000-file

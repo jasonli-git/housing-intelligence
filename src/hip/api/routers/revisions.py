@@ -39,6 +39,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from hip.api.deps import SessionDep
+from hip.config import get_settings, load_sources
 
 router = APIRouter(tags=["meta"])
 
@@ -57,6 +58,9 @@ class RevisedPlace(BaseModel):
     # The containing county, for a municipality: "Margate City" alone is not enough to
     # find it.
     county: str | None = None
+    # Its state's postal code (Milestone 70): with two states, "Somerset County" alone
+    # names two places. None for the nation and its census regions.
+    state: str | None = None
     # Whether the site has a page for this place to link to. False for a region since
     # removed, or one that no longer holds an observation.
     has_page: bool
@@ -73,6 +77,9 @@ class RevisedPlace(BaseModel):
     new_margin: float | None = None
     # (new − old) / |old|, a fraction. None when either side is missing or old is zero.
     change: float | None = None
+    # new − old, in the metric's unit. What a share or a rate moved by is this, in
+    # points: 0.0% → 0.3% is "+0.3 pts", where `change` read "+1933112.6%" (Milestone 70).
+    difference: float | None = None
     # How many of this place's periods moved in this group.
     periods: int
 
@@ -86,6 +93,11 @@ class RevisionGroup(BaseModel):
     source_id: str | None = None
     # The period had not ended when the figure changed (see the module docstring).
     under_way: bool
+    # Its source is a snapshot (`config/sources.yml`, Milestone 70): a map, register or
+    # list replaced by a newer one. Its figures' "period" is only the year it was
+    # taken, so `under_way` is true for any change within that year; the page tells a
+    # newer snapshot apart rather than folding it away as a period filling in.
+    snapshot: bool = False
     # Set where this site changed how it computes the figure that day (`method_changes`,
     # Milestone 28): the note a reader is told, because the publisher revised nothing.
     method_change: str | None = None
@@ -99,6 +111,9 @@ class RevisionGroup(BaseModel):
     fell: int
     # The median |change| across the group's figures, a fraction.
     median_change: float | None = None
+    # The median |difference|, in the metric's unit: what a share or a rate is typically
+    # revised by, in points.
+    median_difference: float | None = None
     largest: list[RevisedPlace]
 
 
@@ -140,6 +155,18 @@ scored AS (
            m.source_id,
            COALESCE(o.period_end, f.period_start) AS period_end,
            (f.new_value - f.old_value) / NULLIF(abs(f.old_value), 0) AS change,
+           f.new_value - f.old_value AS difference,
+           -- How the largest changes are chosen: a share or rate by how many points it
+           -- moved, since its relative change explodes near zero (Milestone 70);
+           -- anything else relative to its earlier value.
+           -- A ratio counts as a share when both values lie in [0, 1]; a multiple
+           -- (home value to income, 4.1×) ranks by its relative change, as it shows.
+           CASE WHEN m.unit = 'percent'
+                  OR (m.unit = 'ratio'
+                      AND abs(f.old_value) <= 1 AND abs(f.new_value) <= 1)
+                THEN abs(f.new_value - f.old_value)
+                ELSE abs((f.new_value - f.old_value) / NULLIF(abs(f.old_value), 0))
+           END AS size,
            f.revised_on < CASE m.frequency
                WHEN 'weekly' THEN f.period_start + 7
                WHEN 'monthly' THEN (f.period_start + interval '1 month')::date
@@ -168,7 +195,8 @@ SELECT revised_on, metric_id, under_way,
        max(period_end) AS latest_period,
        count(*) FILTER (WHERE new_value > old_value) AS rose,
        count(*) FILTER (WHERE new_value < old_value) AS fell,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY abs(change)) AS median_change
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY abs(change)) AS median_change,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY abs(difference)) AS median_difference
 FROM scored
 GROUP BY revised_on, metric_id, under_way
 """
@@ -182,25 +210,26 @@ per_place AS (
     -- DISTINCT ON runs after the window, so `periods` counts every row first.
     SELECT DISTINCT ON (revised_on, metric_id, under_way, region_id)
            revised_on, metric_id, under_way, region_id, period_start, period_end,
-           old_value, new_value, old_margin, new_margin, change,
+           old_value, new_value, old_margin, new_margin, change, difference, size,
            count(*) OVER (PARTITION BY revised_on, metric_id, under_way, region_id)
                AS periods
     FROM scored
     ORDER BY revised_on, metric_id, under_way, region_id,
-             abs(change) DESC NULLS LAST, period_start DESC
+             size DESC NULLS LAST, period_start DESC
 ),
 ranked AS (
     SELECT p.*,
            row_number() OVER (
                PARTITION BY revised_on, metric_id, under_way
-               ORDER BY abs(change) DESC NULLS LAST, region_id
+               ORDER BY size DESC NULLS LAST, region_id
            ) AS place_rank
     FROM per_place p
 )
 SELECT k.revised_on, k.metric_id, k.under_way, k.region_id,
        k.period_start, k.period_end, k.old_value, k.new_value,
-       k.old_margin, k.new_margin, k.change, k.periods,
+       k.old_margin, k.new_margin, k.change, k.difference, k.periods,
        g.name, g.level, c.name AS county,
+       CASE WHEN g.state_code IN ('NJ', 'PA') THEN g.state_code END AS state,
        -- The same test the static build uses to decide which region pages exist.
        (g.level IS NOT NULL AND g.level <> 'state' AND EXISTS (
            SELECT 1 FROM fact_metric_observation f WHERE f.region_id = k.region_id
@@ -253,6 +282,7 @@ def revision_report(
                 else f"region {row['region_id']}",
                 level=row["level"],
                 county=row["county"],
+                state=row["state"],
                 has_page=row["has_page"],
                 period_start=row["period_start"],
                 period_end=row["period_end"],
@@ -261,6 +291,7 @@ def revision_report(
                 old_margin=row["old_margin"],
                 new_margin=row["new_margin"],
                 change=row["change"],
+                difference=row["difference"],
                 periods=row["periods"],
             )
         )
@@ -288,6 +319,11 @@ def revision_report(
         if row["applied_on"] in days
     }
 
+    snapshots = {
+        source_id
+        for source_id, source in load_sources(get_settings().config_dir).items()
+        if source.snapshot
+    }
     by_day: dict[date, list[RevisionGroup]] = {day: [] for day in days}
     for row in session.execute(text(_GROUPS), params).mappings():
         key = (row["revised_on"], row["metric_id"], row["under_way"])
@@ -299,6 +335,7 @@ def revision_report(
                 frequency=row["frequency"],
                 source_id=row["source_id"],
                 under_way=row["under_way"],
+                snapshot=row["source_id"] in snapshots,
                 method_change=method_changes.get((row["revised_on"], row["metric_id"])),
                 figures=row["figures"],
                 places=row["places"],
@@ -307,6 +344,7 @@ def revision_report(
                 rose=row["rose"],
                 fell=row["fell"],
                 median_change=row["median_change"],
+                median_difference=row["median_difference"],
                 largest=places.get(key, []),
             )
         )

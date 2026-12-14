@@ -42,6 +42,7 @@ def _source(**overrides: object) -> Source:
         "license": "Public domain",
         "url": "https://example.invalid/",
         "cadence": "annual",
+        "coverage": "nj_pa",
         "adapter": "hip.sources.fake:FakeAdapter",
         "fallback": "There is none; this is a test.",
         "licence_class": "public_domain",
@@ -346,6 +347,7 @@ def _report(*lines: tuple[str, str, str | None]) -> FreshnessReport:
                 name=source_id,
                 publisher="p",
                 cadence="annual",
+                coverage="nj_pa",
                 status=status,  # type: ignore[arg-type]
                 pending=pending,
             )
@@ -431,3 +433,48 @@ def test_modiv_never_carries_a_release_calendar() -> None:
     for source in sources.values():
         if source.release_calendar:
             assert source.release_calendar.url.startswith("https://")
+
+
+def test_each_sources_declared_coverage_matches_the_states_its_figures_cover() -> None:
+    """Milestone 70: the freshness page tells a Pennsylvania reader which sources serve
+    their town from `coverage`, so it may claim no state the loaded figures lack, nor
+    leave out one they hold. Read from `fact_metric_observation` only: record tables
+    name many of their places without a state."""
+    from hip.config import load_sources
+
+    claims = {"nj_pa": {"NJ", "PA"}, "nj": {"NJ"}, "pa": {"PA"}, "national": set()}
+    sources = load_sources()
+    with Session(get_engine()) as session:
+        held = {
+            row.source_id: set(row.states)
+            for row in session.execute(
+                text(
+                    """
+                    SELECT m.source_id,
+                           array_agg(DISTINCT r.state_code) FILTER (
+                               WHERE r.state_code IN ('NJ', 'PA')
+                           ) AS states
+                    FROM fact_metric_observation f
+                    JOIN metrics m USING (metric_id)
+                    JOIN regions r USING (region_id)
+                    GROUP BY m.source_id
+                    """
+                )
+            )
+            if row.states
+        }
+    if not held:
+        pytest.skip("no figures loaded")
+    wrong = {
+        source_id: (sources[source_id].coverage, sorted(states))
+        for source_id, states in held.items()
+        if source_id in sources
+        and source_id != "hip_derived"
+        and claims[sources[source_id].coverage] != states
+        # National figures may carry a state series too (FRED's days on market).
+        and sources[source_id].coverage != "national"
+        # Homes on public water is one metric, credited to NJDEP's map, whose
+        # Pennsylvania figures come from EPA's (`epa_water_areas`, stg_water_quality).
+        and source_id != "njdep_water_areas"
+    }
+    assert wrong == {}

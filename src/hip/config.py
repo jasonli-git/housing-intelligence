@@ -326,6 +326,9 @@ class Inquiry(BaseModel):
         return self
 
 
+Coverage = Literal["nj_pa", "nj", "pa", "national"]
+
+
 class Source(BaseModel):
     """One public data source. ``adapter`` is resolved at Milestone 2."""
 
@@ -343,6 +346,16 @@ class Source(BaseModel):
     # sources they do not — `census.gov/construction/bps/` is both. Defaults to `url`.
     homepage: str | None = None
     cadence: Cadence
+    # Whose places it gives figures for (Milestone 70): both covered states, one of them,
+    # or only the nation's. Declared, not inferred, because half the record tables name
+    # their places without a state; checked against the loaded figures when declared
+    # (ARCHITECTURE #578). The freshness page labels and filters sources by it.
+    coverage: Coverage
+    # A picture of how things stand when downloaded (a map layer, a register, a list of
+    # places), not figures for a period. Its loaded period is only the year it was taken,
+    # which the freshness page once printed as "Covers up to Dec 2026, a period still
+    # under way" beside a 1969 book (Milestone 70); the page says "Snapshot" instead.
+    snapshot: bool = False
     adapter: str
     api_key_env: str | None = None
     notes: str | None = None
