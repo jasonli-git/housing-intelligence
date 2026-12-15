@@ -12,11 +12,15 @@ models:
       - name: layer
         tests:
           - not_null
-          - accepted_values: {values: ['county', 'city', 'zip']}
+          - accepted_values: {values: ['state', 'county', 'city', 'zip']}
       - name: region_name
         tests: [not_null]
       - name: state_code
-        tests: [not_null]
+        tests:
+          # Zillow's state file (Milestone 72) names the state and carries no code.
+          - not_null:
+              config:
+                where: "layer <> 'state'"
       - name: period_start
         tests: [not_null]
       - name: value
