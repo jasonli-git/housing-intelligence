@@ -1,10 +1,11 @@
-import { StatePoster, stateMetadata } from "../../_poster/StatePoster";
+import { stateBriefingMetadata } from "../../_poster/StatePoster";
+import { StateBriefing } from "@/components/StateBriefing";
 import { coveredState } from "@/lib/states";
 
 const covered = coveredState("PA")!;
-export const metadata = stateMetadata(covered);
+export const metadata = stateBriefingMetadata(covered);
 
-/** Pennsylvania's page (Milestone 63), the same `StatePoster` New Jersey's uses. */
+/** Pennsylvania's address: its briefing, among the 50 states (Milestone 72). */
 export default function PennsylvaniaPage() {
-  return <StatePoster covered={covered} />;
+  return <StateBriefing covered={covered} />;
 }

@@ -31,10 +31,12 @@ export function regionPath(id: number | string): string {
 /**
  * Whether a place's own address opens its briefing (ARCHITECTURE #520): New Jersey's
  * towns do, and since Milestone 65 every county in either state; their full page moves to
- * `/full`. ZIP codes and Pennsylvania's towns have no briefing, so their address keeps the
- * full page.
+ * `/full`, as since Milestone 72 does each covered state's. ZIP codes and Pennsylvania's
+ * towns have no briefing, so their address keeps the full page.
  */
 export function hasBriefing(id: number | string): boolean {
+  // A covered state's page opens its briefing too (Milestone 72): `/states/new-jersey/full`.
+  if (STATE_IDS[Number(id)]) return true;
   const r = records[String(Number(id))];
   return r?.level === "county" || (r?.level === "municipality" && r.state === "nj");
 }

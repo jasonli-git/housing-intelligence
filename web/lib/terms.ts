@@ -710,6 +710,10 @@ export const TERMS_BY_ID: Record<string, TermEntry> = {
     what: "Flood insurance claims the National Flood Insurance Program paid on, by the year of the flood.",
     why: "Where floods have actually cost insured owners. Only insured homes claim, so it undercounts.",
   },
+  fema_flood_claims_per_1000: {
+    what: "Paid flood insurance claims a year over the last ten complete years, per 1,000 homes.",
+    why: "How often insured homes flood here, comparable across the 50 states.",
+  },
   fema_flood_claims_paid: {
     what: "What the National Flood Insurance Program paid for floods in the year, in that year’s dollars.",
     why: "How costly a flood year was here.",
