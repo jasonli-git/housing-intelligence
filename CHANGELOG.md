@@ -13,6 +13,16 @@ are not yet recorded here.
 
 ### Added
 
+- **State briefings** (Milestone 72, ARCHITECTURE #587–#593): `/states/new-jersey` and
+  `/states/pennsylvania` open a nine-slide briefing setting the state against the median
+  of the 50 states: Zillow's typical home value, rent and the share of renters spending
+  over 30% of income on housing, the property tax paid, flood insurance claims per 1,000
+  homes over ten years, the age of its homes and days on the market, with an "Its
+  counties" slide. The full page moves to `/states/<state>/full` and gains an "Among the
+  50 states" table holding every figure the briefing reads. State-level figures now load
+  for all 50 states (Census survey, SAIPE, FHFA, Realtor.com via FRED, OpenFEMA claim
+  counts, Zillow's state file); the other 48 are stored as regions marked not covered and
+  appear nowhere else. Zillow's monthly hand download is now nine files.
 - **County briefings** (Milestone 65, ARCHITECTURE #579): every county in New Jersey and
   Pennsylvania opens a short briefing at its address, set against its state's median
   county, with an "Its towns" slide showing the cheapest and dearest towns (and, in New
