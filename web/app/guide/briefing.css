@@ -7,6 +7,8 @@
 .bf-page { --bf-paper: var(--slide-guide); }
 .bf-page[data-scope="town"] { --bf: var(--kind-town); --bf-paper: var(--slide-town); }
 .bf-page[data-scope="county"] { --bf: var(--kind-county-briefing); --bf-paper: var(--slide-county); }
+/* A state's briefing (Milestone 72): the site's state blue. */
+.bf-page[data-scope="state"] { --bf: var(--kind-state); --bf-paper: var(--slide-state); }
 .bf-start { text-align: center; display: grid; gap: 10px; justify-items: center; padding-top: 6vh; }
 .bf-start h2 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; }
 .bf-start p { margin: 0; color: var(--text-muted); }

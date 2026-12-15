@@ -37,7 +37,11 @@ import { projector, ringsOf, shapes } from "@/lib/storyMap";
 
 /** A state page's metadata. */
 export const stateMetadata = (covered: CoveredState): Metadata =>
-  pageMetadata({ title: `${covered.name} — Housing`, description: `Statewide housing figures and places to explore in ${covered.name}.`, path: covered.path });
+  pageMetadata({ title: `${covered.name}, every figure — Housing`, description: `Statewide housing figures and places to explore in ${covered.name}.`, path: `${covered.path}/full` });
+
+/** A state's briefing's metadata (Milestone 72): the state's own address. */
+export const stateBriefingMetadata = (covered: CoveredState): Metadata =>
+  pageMetadata({ title: `${covered.name} — Housing`, description: `${covered.name} among the 50 states: home values, property taxes, flood claims, the age of its homes, and its counties.`, path: covered.path });
 
 /**
  * What a state's page holds of its own (Milestone 63): its nickname and artwork, the
@@ -165,6 +169,11 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
     <main id="main-content" tabIndex={-1} className={`${styles.poster} ${styles.plain} ${state.page} ${acts.page}`}>
       <Crumbs trail={[{ href: "/", label: "Home" }]} here={covered.name} />
       <PosterNav links={links} end={<StateDownload code={covered.code} name={covered.name} compact />} />
+      {/* Milestone 72: the state's address opens its briefing; this is its full page. */}
+      <nav className={acts.views} aria-label="View">
+        <span aria-current="page">Full page</span>
+        <Link href={covered.path}>Briefing</Link>
+      </nav>
 
       <header id="counties" className={state.hero}>
         <div className={state.photo}><PlacePhoto geoid={fips} /></div>

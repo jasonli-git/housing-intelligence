@@ -313,6 +313,7 @@ export const GROUPS: readonly Group[] = [
       "fema_mapped_homes_share",
       "njdep_tidal_homes_share",
       "fema_flood_claims",
+      "fema_flood_claims_per_1000",
       "fema_flood_claims_paid",
       "fema_flood_claims_unplaced",
       "njdep_sites_open",
