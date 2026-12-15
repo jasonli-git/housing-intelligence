@@ -294,6 +294,21 @@ class AcsAdapter(SourceAdapter):
             for prefix, (first, variables) in self.requests().items():
                 if year < first:
                     continue
+                # Every state at once (Milestone 72): the 50-state comparison a covered
+                # state's briefing is set against. One small request per edition and
+                # table; the land keeps DC and Puerto Rico, which the regions drop.
+                refs.append(
+                    ReleaseRef(
+                        source_id=self.source_id,
+                        layer=f"{prefix}state",
+                        vintage=str(year),
+                        scope="US",
+                        url=(
+                            f"{BASE_URL}/{year}/acs/acs5?get={variables}"
+                            f"&for=state:*&key={key}"
+                        ),
+                    )
+                )
                 for level, selector in LEVELS.items():
                     for state in self.states:
                         inside = f"state:{fips_for(state)}"

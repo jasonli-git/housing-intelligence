@@ -1518,3 +1518,26 @@ Not now: modelled small-area estimates, paid deed data (ARCHITECTURE #323), and 
 automated fix run.
 
 Do not implement yet.
+
+## Decision: state briefings, then one national reading
+
+**Status:** Approved direction (owner, 2026-12-14 and 2026-12-15). Settles "State
+briefings" and "One national AI reading on the home page, with a switch" above.
+
+- **Two milestones, briefings first.** Milestone 72 is state briefings and the figures for
+  all 50 states; Milestone 73 is the national reading, reusing them.
+- **A state is set against the 50 states** (DC and Puerto Rico left out), which means
+  loading state-level figures for every state.
+- **The other 48 states are stored as regions marked not covered:** they are compared
+  against, but get no pages, search entries or sitemap rows.
+- **Where it lives:** the state page's address opens the briefing (`/states/new-jersey`,
+  `/states/pennsylvania`); today's state page moves to `/full`, with the same switch as
+  towns and counties.
+- **The deck keeps the town and county order, with measures every state publishes:**
+  title (the state, its counties shaded by price), At a glance, what homes cost (Zillow's
+  typical value), property taxes (the Census's median tax paid), flood (federal flood
+  insurance claims per 1,000 homes), the homes and the market (year built, days on
+  market), Its counties, sources.
+- **The national reading is rewritten each Friday** in the refresh, its numbers checked,
+  and withheld if a check fails. Still open for Milestone 73: Freddie Mac's terms on
+  "alteration" for the mortgage rate, and which extra national measures it needs.

@@ -151,6 +151,11 @@ STATE_FIPS: dict[str, str] = {
 }
 
 
+# The 50 states a covered state is ranked among (Milestone 72): STATE_FIPS without DC
+# and Puerto Rico, which behave like a city and a territory (owner, 2026-12-15).
+FIFTY_STATES: tuple[str, ...] = tuple(s for s in STATE_FIPS if s not in ("DC", "PR"))
+
+
 def fips_for(state_code: str) -> str:
     """FIPS code for a two-letter state code, or a ConfigError naming the bad value."""
     try:
@@ -422,6 +427,10 @@ class Metric(BaseModel):
     # The Census's bracketed costs (Milestone 33) carry no margin, so a rank or a change
     # would claim a precision the survey does not give (ARCHITECTURE #279).
     ranked: bool = True
+    # True to rank an unranked figure among the 50 states all the same (Milestone 72): a
+    # state's survey sample is large, and the state briefing sets each state's tax and
+    # market among the others. Its towns and counties stay unranked.
+    ranked_states: bool = False
     # False for a flow counted afresh each year, ranked by its level but given no change
     # over a window: net homes added per 1,000 (Milestone 39) can swing from 0.0 to 4.0
     # on one building, and a "+45%" between two such years says nothing (#300).

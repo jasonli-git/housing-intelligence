@@ -30,6 +30,7 @@ BASE_URL = "https://files.zillowstatic.com/research/public_csvs"
 # "City" is Zillow's own definition and does NOT correspond cleanly to Census county
 # subdivisions; see hip.geography.matching for what that costs.
 LEVEL_BY_LAYER = {
+    "state": "state",
     "county": "county",
     "city": "municipality",
     "zip": "zip",
@@ -86,6 +87,15 @@ class ZhviAdapter(_ZillowAdapter):
     product: ClassVar[str] = "zhvi"
     file_stem: ClassVar[str] = "zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month"
     metric_id: ClassVar[str] = "zhvi_sfr"
+    # Its state file too (Milestone 72): every state's typical value, the figure a
+    # state's briefing sets against the median of the 50. Matched by the state's name,
+    # since the file carries no FIPS code.
+    LAYER_PREFIX: ClassVar[dict[str, str]] = {
+        "state": "State",
+        "county": "County",
+        "city": "City",
+        "zip": "Zip",
+    }
 
 
 class ZhviBottomAdapter(_ZillowAdapter):

@@ -94,6 +94,14 @@ def build_observations(
         SELECT geoid FROM {regions_table} WHERE level = 'county'
         """
     )
+    # States by name (Milestone 72): Zillow's state file carries no FIPS code. Every
+    # one of the 50 is a region, covered or held only for comparison.
+    con.execute(
+        f"""
+        CREATE OR REPLACE TEMP TABLE state_lookup AS
+        SELECT geoid, lower(name) AS name_key FROM {regions_table} WHERE level = 'state'
+        """
+    )
     con.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE zip_lookup AS
@@ -160,6 +168,20 @@ def build_observations(
         FROM staged s
         JOIN county_lookup c ON c.geoid = s.fips_key
         WHERE s.layer = 'county'
+
+        UNION ALL
+
+        -- State: its name.
+        SELECT s.metric_id, t.geoid, 'state',
+               date_trunc('month', s.period_start)::date,
+               (date_trunc('month', s.period_start) + INTERVAL 1 MONTH
+                    - INTERVAL 1 DAY)::date,
+               s.value, s.source_id, s.layer, 'state_name' AS match_method,
+               'current' AS release_vintage,
+               NULL::DOUBLE AS margin_of_error
+        FROM staged s
+        JOIN state_lookup t ON t.name_key = lower(s.region_name)
+        WHERE s.layer = 'state'
 
         UNION ALL
 
@@ -316,6 +338,8 @@ def _build_rejects(con: duckdb.DuckDBPyConnection) -> None:
                        AS county_hit,
                    EXISTS (SELECT 1 FROM zip_lookup z WHERE z.geoid = g.region_name)
                        AS zip_hit,
+                   EXISTS (SELECT 1 FROM state_lookup t
+                           WHERE t.name_key = lower(g.region_name)) AS state_hit,
                    EXISTS (SELECT 1 FROM muni_lookup m
                            WHERE m.state_code = g.state_code
                              AND m.name_key = g.name_key
@@ -334,6 +358,8 @@ def _build_rejects(con: duckdb.DuckDBPyConnection) -> None:
                CASE
                  WHEN layer = 'county' THEN 'county fips not in scope'
                  WHEN layer = 'zip'    THEN 'zip code has no ZCTA in scope'
+                 WHEN layer = 'state'
+                   THEN 'not one of the 50 states (DC is left out, #587)'
                  WHEN muni_ambiguous
                    THEN 'ambiguous: name and county match multiple municipalities'
                  WHEN source_ambiguous
@@ -345,6 +371,7 @@ def _build_rejects(con: duckdb.DuckDBPyConnection) -> None:
         FROM flagged
         WHERE (layer = 'county' AND NOT county_hit)
            OR (layer = 'zip'    AND NOT zip_hit)
+           OR (layer = 'state'  AND NOT state_hit)
            OR (layer = 'city'   AND (NOT muni_hit OR muni_ambiguous OR source_ambiguous))
         """
     )

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { regionsWithData } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
+import { COVERED_STATES } from "@/lib/states";
 import { fullPath, hasBriefing, placeRouteParams, regionPath } from "@/lib/placeRoutes";
 
 // Written once at build, like every page of the static export.
@@ -9,7 +10,8 @@ export const dynamic = "force-static";
 
 const PAGES = [
   "/",
-  "/states/new-jersey",
+  // Each covered state's briefing and full page (Milestone 72).
+  ...COVERED_STATES.flatMap((s) => [s.path, `${s.path}/full`]),
   "/atlas",
   "/compare",
   "/guide",

@@ -64,6 +64,13 @@ def list_regions(
         bool | None,
         Query(description="Restrict to regions that carry at least one observation."),
     ] = None,
+    covered: Annotated[
+        bool | None,
+        Query(
+            description="Covered places by default; false lists the states held "
+            "only to rank the covered ones among the 50."
+        ),
+    ] = True,
     limit: Annotated[int, Query(ge=1, le=1000)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> RegionPage:
@@ -83,6 +90,8 @@ def list_regions(
     if state:
         filters.append("state_code = :state")
         params["state"] = state.upper()
+    if covered is not None:
+        filters.append("covered" if covered else "NOT covered")
     if parent_id is not None:
         filters.append("parent_id = :parent_id")
         params["parent_id"] = parent_id
@@ -215,7 +224,8 @@ def get_geometry(
 ) -> dict[str, Any]:
     """A FeatureCollection, ready to hand to a map library."""
     params: dict[str, Any] = {"level": level, "simplify": simplify}
-    where = "level = CAST(:level AS region_level)"
+    # Covered places only: the states held for comparison have no page to draw.
+    where = "level = CAST(:level AS region_level) AND covered"
     if state:
         where += " AND state_code = :state"
         params["state"] = state.upper()

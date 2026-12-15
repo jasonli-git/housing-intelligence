@@ -29,19 +29,28 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 71: The sources pages as one cohort (in review)
+## Now — Milestone 72: State briefings
 
-On `milestone/m71-sources-cohort`, PR open; merges on the owner's approval. Milestones 65,
-69 and 70 merged on 2026-12-13 and reach the live site with Friday 2026-12-18's refresh;
-ROADMAP marks them done after. State briefings and the national reading follow as 72 and
-73 (scoped 2026-12-14, not yet in ROADMAP).
+On `milestone/m72-state-briefings` (owner, 2026-12-15). Scope and decisions: the Director
+Note "Decision: state briefings, then one national reading". Milestones 65, 69, 70 and 71
+merged on 2026-12-13 and 2026-12-14 and reach the live site with Friday 2026-12-18's
+refresh; ROADMAP marks them done after, and the README's new screenshots appear then.
+This milestone adds sources, so it merges after that refresh, not before.
 
-Built: the shared shell and bar; `/freshness`, `/changes`, `/sources`, `/data`, then
-`/terms` and `/privacy` as the prose variant; the critique's content findings; the story
-hand-off card. What it decided is ARCHITECTURE #580–#586; what shipped is in CHANGELOG.
+- [x] The 48 other states as regions marked not covered; nothing publishes them (#587).
+- [x] State-level figures for the 50 states: Census survey, SAIPE income, FHFA's state
+  index, Realtor.com days on market (via FRED), paid flood claims (OpenFEMA counts) (#588).
+- [x] Zillow's state file, a `state` layer matched by name, and a RUNBOOK line (#592).
+- [x] The 50-state median and standing for each measure (#589, #590).
+- [x] The state deck (#591).
+- [x] `/states/<state>` opens the briefing; today's page moves to `/states/<state>/full`.
+- [x] A rent slide, and "Among the 50 states" on the full page (#593).
+- [x] Docs pass (CHANGELOG, README, ROADMAP).
+- [ ] A full build, PR; merge after Friday 2026-12-18's refresh, with approval.
 
-- [ ] After the merge and the next deploy, check the README's new screenshots exist (they
-  are captured on deploy).
+Note: built and checked against a copy of the warehouse (`hip_m72`, `data/m72`), so the
+Friday refresh on `main` is untouched. After merge the live warehouse needs migration
+0041 and a refresh; then the copy can be dropped (ask first).
 
 ## Open
 

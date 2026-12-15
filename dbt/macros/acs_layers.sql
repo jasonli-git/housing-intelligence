@@ -7,6 +7,13 @@
 -- ZCTA's code is the region's geoid, and the caveat that a ZCTA is not a ZIP travels
 -- with the region level, not with each source.
 {% macro acs_layers(prefix) -%}
+    -- Every state (Milestone 72), for the 50-state comparison; one file per edition.
+    select *, 'state' as level, '{{ prefix }}state' as release_layer,
+           state as geoid,
+           regexp_extract(filename, '/(\d{4})/', 1)::int as vintage
+    from read_parquet('{{ var("parquet_dir") }}/census_acs/*/{{ prefix }}state_*.parquet',
+                      filename=true, union_by_name=true)
+    union all by name
     select *, 'county' as level, {{ file_scoped_layer(prefix ~ 'county', 'filename') }} as release_layer,
            state || county as geoid,
            regexp_extract(filename, '/(\d{4})/', 1)::int as vintage

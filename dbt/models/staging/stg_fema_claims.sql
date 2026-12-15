@@ -147,3 +147,13 @@ select 'fema_nfip_claims', 'fema_flood_claims_unplaced', t.geoid, 'municipality'
        coalesce(u.claims, 0), 'block_crosswalk',
        {{ scoped_layer('claims', 'left(t.geoid, 2)') }}, 'current'
 from town_years t left join unplaced u using (geoid, year)
+union all
+-- The other states of the 50 (Milestone 72): FEMA's count of paid claims a year, asked
+-- as a count, for the 50-state comparison. No payments: those would need every claim.
+select 'fema_nfip_claims', 'fema_flood_claims', f.fips, 'state',
+       make_date(c.year::int, 1, 1), make_date(c.year::int, 12, 31),
+       c.claims::double, 'fips', 'counts', 'current'
+from read_parquet('{{ var("parquet_dir") }}/fema_nfip_claims/*/counts.parquet') c
+join (values {% for s in var("fifty_state_fips_pairs") %}('{{ s[0] }}', '{{ s[1] }}'){% if not loop.last %}, {% endif %}{% endfor %}) as f(state, fips)
+  using (state)
+where f.fips in ({{ var("other_state_fips") }})
