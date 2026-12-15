@@ -13,6 +13,11 @@ with estimates as (
     union all
     select *, 'state', {{ scoped_layer('state', 'left(geoid, 2)') }}
     from read_parquet('{{ var("parquet_dir") }}/census_saipe/current/state_*.parquet')
+    union all
+    -- The states not covered, from the one file of every state (Milestone 72).
+    select *, 'state', 'states'
+    from read_parquet('{{ var("parquet_dir") }}/census_saipe/current/states_*.parquet')
+    where geoid in ({{ var("other_state_fips") }})
 )
 select
     'census_saipe' as source_id,
@@ -28,3 +33,4 @@ select
     'current' as release_vintage
 from estimates
 where substr(geoid, 1, 2) in ({{ var("state_fips") }})
+   or (level = 'state' and geoid in ({{ var("other_state_fips") }}))

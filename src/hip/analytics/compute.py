@@ -84,6 +84,22 @@ RATES: tuple[tuple[str, str, str, float], ...] = (
 )
 
 
+# (computed metric, yearly count, stock, multiplier, years, level): a count a year over
+# the last `years` complete years, per unit of the newest stock, for one level. M72's
+# flood figure for the 50-state comparison: a ten-year mean, because one year's claims
+# follow one storm. A year with no row had none paid (the claims dataset is complete).
+WINDOW_RATES: tuple[tuple[str, str, str, float, int, str], ...] = (
+    (
+        "fema_flood_claims_per_1000",
+        "fema_flood_claims",
+        "acs_housing_units",
+        1000.0,
+        10,
+        "state",
+    ),
+)
+
+
 def unranked_metrics() -> list[str]:
     """Metrics that are neither changed nor ranked (`ranked: false` in metrics.yml).
 
@@ -93,6 +109,11 @@ def unranked_metrics() -> list[str]:
     a reader's cost of owning, shown as levels, not standings (ARCHITECTURE #279).
     """
     return [m for m, metric in load_metrics().items() if not metric.ranked]
+
+
+def state_ranked_metrics() -> list[str]:
+    """Unranked metrics ranked among the 50 states all the same (`ranked_states`)."""
+    return [m for m, metric in load_metrics().items() if metric.ranked_states]
 
 
 def unchanged_metrics() -> list[str]:
@@ -325,6 +346,58 @@ def _affordability(conn: object) -> dict[str, int]:
                 "count": count,
                 "stock": stock,
                 "multiplier": multiplier,
+            },
+        ).rowcount
+        counts[metric_id] = int(computed)
+
+    for metric_id, count, stock, multiplier, years, level in WINDOW_RATES:
+        computed = conn.execute(  # type: ignore[attr-defined]
+            text(
+                """
+                INSERT INTO derived_facts
+                    (region_id, metric_id, period_start, period_end, value,
+                     margin_of_error)
+                WITH span AS (
+                    SELECT make_date(CAST(:last AS int) - :years + 1, 1, 1) AS first,
+                           make_date(CAST(:last AS int), 12, 31) AS final
+                )
+                SELECT r.region_id, :metric_id, span.first, span.final,
+                       round(
+                           coalesce(sum(n.value), 0)::numeric / :years
+                               / s.value::numeric * CAST(:multiplier AS numeric),
+                           6
+                       )::double precision,
+                       NULL
+                FROM regions r
+                CROSS JOIN span
+                JOIN (
+                    SELECT DISTINCT ON (region_id) region_id, value
+                    FROM fact_metric_observation
+                    WHERE metric_id = :stock
+                    ORDER BY region_id, period_start DESC
+                ) s ON s.region_id = r.region_id
+                LEFT JOIN fact_metric_observation n
+                  ON n.region_id = r.region_id AND n.metric_id = :count
+                 AND n.period_start >= span.first AND n.period_end <= span.final
+                WHERE r.level = CAST(:level AS region_level) AND s.value > 0
+                  -- Only where the count reaches the window's last year, so a state
+                  -- whose claims were never read is not published as having none.
+                  AND EXISTS (
+                      SELECT 1 FROM fact_metric_observation c
+                      WHERE c.region_id = r.region_id AND c.metric_id = :count
+                        AND c.period_end >= span.final
+                  )
+                GROUP BY r.region_id, span.first, span.final, s.value
+                """
+            ),
+            {
+                "metric_id": metric_id,
+                "count": count,
+                "stock": stock,
+                "multiplier": multiplier,
+                "years": years,
+                "level": level,
+                "last": date.today().year - 1,
             },
         ).rowcount
         counts[metric_id] = int(computed)
@@ -644,6 +717,7 @@ def _value_rankings(conn: object, unranked: list[str], survey: list[str]) -> int
     """Rank regions by their most recent observed value, within their level and state.
 
     A state ranks among the 50 states rather than alone (Milestone 72): its group is `US`.
+    A metric marked `ranked_states` is ranked there though unranked everywhere else.
 
     The question "which municipality has the highest assessed value" is different from
     "which rose fastest", and until Milestone 7 the warehouse could only answer the
@@ -673,6 +747,11 @@ def _value_rankings(conn: object, unranked: list[str], survey: list[str]) -> int
                            f.period_end
                     FROM fact_metric_observation f
                     WHERE NOT (f.metric_id = ANY(:unranked))
+                       OR (f.metric_id = ANY(:states_too)
+                           AND EXISTS (
+                               SELECT 1 FROM regions s
+                               WHERE s.region_id = f.region_id AND s.level = 'state'
+                           ))
                     ORDER BY f.region_id, f.metric_id, f.period_end DESC
                 ),
                 leveled AS (
@@ -723,7 +802,12 @@ def _value_rankings(conn: object, unranked: list[str], survey: list[str]) -> int
                 WHERE of > 1
                 """
             ),
-            {"unranked": unranked, "survey": survey, "share": UNCERTAIN_SHARE},
+            {
+                "unranked": unranked,
+                "states_too": state_ranked_metrics(),
+                "survey": survey,
+                "share": UNCERTAIN_SHARE,
+            },
         ).rowcount
     )
 

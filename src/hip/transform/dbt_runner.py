@@ -116,7 +116,7 @@ def dbt_vars(
     settings: Settings, scope: GeographyScope, vintage: str
 ) -> dict[str, object]:
     """Everything the models need that is not knowable from the dbt project alone."""
-    from hip.config import fips_for
+    from hip.config import FIFTY_STATES, fips_for
 
     return {
         "parquet_dir": str(settings.parquet_dir),
@@ -126,6 +126,14 @@ def dbt_vars(
         # Sources that identify states by postal code need a mapping to the FIPS code
         # `regions` keys on. FHFA is the only one today.
         "state_fips_pairs": [[s, fips_for(s)] for s in scope.states],
+        # The 50 states a covered state is ranked among (Milestone 72), for the
+        # sources that publish every state at once; and the other 48 alone, for the
+        # sources whose covered states' rows come from a file of their own.
+        "fifty_state_fips_pairs": [[s, fips_for(s)] for s in FIFTY_STATES],
+        "fifty_state_fips": ", ".join(f"'{fips_for(s)}'" for s in FIFTY_STATES),
+        "other_state_fips": ", ".join(
+            f"'{fips_for(s)}'" for s in FIFTY_STATES if s not in scope.states
+        ),
         "zillow_vintage": vintage,
         # The MOD-IV tax year acquisition read from NJOGIS's metadata (Milestone 26).
         # None before discovery has run, when staging keeps the parcel-publication date.
