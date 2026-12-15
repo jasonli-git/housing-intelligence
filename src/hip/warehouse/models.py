@@ -13,6 +13,7 @@ from typing import Any
 from geoalchemy2 import Geometry
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum,
@@ -58,6 +59,9 @@ class Region(Base):
     parent_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("regions.region_id"), nullable=True
     )
+    # False for the 48 states held only to rank the covered ones among the 50 (Milestone
+    # 72, migration 0041): they carry figures but no page, search entry or sitemap row.
+    covered: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
     geom: Mapped[object] = mapped_column(
         Geometry("MULTIPOLYGON", srid=GEOM_SRID), nullable=False
     )

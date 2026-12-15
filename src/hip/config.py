@@ -151,6 +151,11 @@ STATE_FIPS: dict[str, str] = {
 }
 
 
+# The 50 states a covered state is ranked among (Milestone 72): STATE_FIPS without DC
+# and Puerto Rico, which behave like a city and a territory (owner, 2026-12-15).
+FIFTY_STATES: tuple[str, ...] = tuple(s for s in STATE_FIPS if s not in ("DC", "PR"))
+
+
 def fips_for(state_code: str) -> str:
     """FIPS code for a two-letter state code, or a ConfigError naming the bad value."""
     try:
