@@ -54,7 +54,8 @@ def build(tmp_path: Path, variant: str = "normal"):
                 ]
             elif variant == "renamed_metadata":
                 rows[0][rows[0].index("StateName")] = "PublisherStateName"
-            elif variant == "missing_required_metadata":
+            elif variant == "missing_required_metadata" and "State" in rows[0]:
+                # The state file (Milestone 72) has no State column to rename.
                 rows[0][rows[0].index("State")] = "Jurisdiction"
             elif variant == "renamed_month":
                 rows[0][rows[0].index("2025-03-31")] = "2025/03/31"
@@ -114,8 +115,23 @@ def test_both_real_models_preserve_every_month_and_layer(tmp_path: Path, variant
     result, database = build(tmp_path, variant)
     assert result.returncode == 0, result.stdout + result.stderr
     with duckdb.connect(str(database), read_only=True) as con:
+        # ZHVI reads Zillow's state file too (Milestone 72): every state, whatever the
+        # scope, named and with no code; the rest of the checks are its places'.
+        states = con.execute(
+            "SELECT region_name, state_code, period_start, value FROM stg_zillow_zhvi"
+            " WHERE layer = 'state'"
+        ).fetchall()
+        assert {(r[0], r[1], r[2].isoformat(), r[3]) for r in states} == {
+            ("California", None, "2025-01-31", 750000.0),
+            ("California", None, "2025-03-31", 760000.0),
+            ("New York", None, "2025-01-31", 450000.0),
+            ("New York", None, "2025-02-28", 455000.0),
+            ("New York", None, "2025-03-31", 460000.0),
+        }
         for product in ("zhvi", "zori"):
-            rows = con.execute(f"SELECT * FROM stg_zillow_{product}").fetchall()
+            rows = con.execute(
+                f"SELECT * FROM stg_zillow_{product} WHERE layer <> 'state'"
+            ).fetchall()
             assert len(rows) == 11
             assert {row[0] for row in rows} == {f"zillow_{product}"}
             assert {row[1] for row in rows} == {"county", "city", "zip"}

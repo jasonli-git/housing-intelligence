@@ -76,14 +76,14 @@ picks them up. The [TODO.md](TODO.md) Calendar lists when each is due; `hip chor
 lists what is due this month. Add or change a chore in `config/calendar.yml`, then run
 `hip chores` to rewrite the table.
 
-**Zillow, monthly: eight files.** Its terms forbid automated fetching (ARCHITECTURE
+**Zillow, monthly: nine files.** Its terms forbid automated fetching (ARCHITECTURE
 #272). When Zillow publishes (the third Thursday of each month; the Friday refresh
 notifies when the files are behind), download from
 [zillow.com/research/data](https://www.zillow.com/research/data/):
 
 | Folder | Files (County, City and Zip of each) |
 |---|---|
-| `data/manual/zillow_zhvi/` | `County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` and its `City_` and `Zip_` siblings |
+| `data/manual/zillow_zhvi/` | `County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` and its `City_`, `Zip_` and `State_` siblings (the state file feeds the state briefings, Milestone 72) |
 | `data/manual/zillow_zori/` | `County_zori_uc_sfrcondomfr_sm_month.csv` and its `City_` and `Zip_` siblings |
 | `data/manual/zillow_zhvi_bottom/` | `County_zhvi_uc_sfrcondo_tier_0.0_0.33_sm_sa_month.csv` and its `City_` sibling (no ZIP file) |
 

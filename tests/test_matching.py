@@ -83,6 +83,9 @@ def con() -> duckdb.DuckDBPyConnection:
     pa = "'zillow_zhvi','city','East Windsor',NULL,'Mercer County','PA'"
     values += f",\n({pa},{jan},210000)"
     values += f",\n('zillow_zhvi','city','Iselin',NULL,'Middlesex County','PA',{jan},1)"
+    # Zillow's state file (Milestone 72): a name, no FIPS and no state code.
+    values += f",\n('zillow_zhvi','state','Pennsylvania',NULL,NULL,NULL,{jan},280000)"
+    values += f",\n('zillow_zhvi','state','District of Columbia',NULL,NULL,NULL,{jan},1)"
     c.execute(f"INSERT INTO main_staging.stg_zillow_zhvi VALUES {values}")
     build_observations(c, staged_models=MODELS, staging_schema=STAGING)
     return c
@@ -125,10 +128,18 @@ def test_match_method_is_recorded_per_level(con: duckdb.DuckDBPyConnection) -> N
     )
 
     assert methods == {
+        "state": "state_name",
         "county": "fips",
         "zip": "zip_code",
         "municipality": "name_county",
     }
+
+
+def test_a_state_matches_on_its_name_and_dc_is_rejected(
+    con: duckdb.DuckDBPyConnection,
+) -> None:
+    assert _geoids(con, "state") == {"42"}
+    assert "50 states" in _reasons(con, "District of Columbia")
 
 
 def test_two_municipalities_sharing_a_name_are_rejected(
