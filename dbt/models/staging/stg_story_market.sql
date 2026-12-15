@@ -1,4 +1,4 @@
--- How long a listing sits, monthly, for New Jersey and each county (the visual stories,
+-- How long a listing sits, monthly, for every state and New Jersey's counties (the visual stories,
 -- 2026-10-23): Realtor.com's median days on market, which FRED republishes. FRED's
 -- `dom_<geoid>` layers, one series each (`hip.sources.fred`); Realtor.com changed its
 -- method in December 2021 and October 2022 and restated the history each time, so the
@@ -12,4 +12,5 @@ select 'fred' as source_id, 'realtor_median_days_on_market' as metric_id,
        try_cast(value as double) as value, 'fips' as match_method,
        series_id as release_layer, 'current' as release_vintage
 from read_parquet('{{ var("parquet_dir") }}/fred/current/*.parquet')
-where series_id like 'dom_34%' and try_cast(value as double) is not null
+-- Every state's since Milestone 72 (`dom_<state fips>`), for the 50-state comparison.
+where regexp_matches(series_id, '^dom_[0-9]+$') and try_cast(value as double) is not null

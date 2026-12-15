@@ -63,6 +63,20 @@ class SaipeAdapter(SourceAdapter):
                         ),
                     )
                 )
+        # Every state at once (Milestone 72), for the 50-state comparison; staging keeps
+        # only the states not covered, whose own files above stay their source.
+        out.append(
+            ReleaseRef(
+                source_id=self.source_id,
+                layer="states",
+                vintage=vintage or self.default_vintage,
+                scope="US",
+                url=(
+                    f"{BASE_URL}?get={VARIABLES}&for=state:*"
+                    f"&time=from+{FIRST_YEAR}&key={key}"
+                ),
+            )
+        )
         return out
 
     @classmethod

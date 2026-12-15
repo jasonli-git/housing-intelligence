@@ -26,13 +26,13 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Sequence
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, ClassVar
 
 import httpx
 
-from hip.config import fips_for
+from hip.config import FIFTY_STATES, fips_for
 from hip.sources.arcgis import ArcGisAdapter, ArcGisLayer
 from hip.sources.base import (
     ReleaseRef,
@@ -100,6 +100,11 @@ CLAIM_FIELDS = (
 # OpenFEMA serves at most 10,000 rows a request.
 _PAGE = 10_000
 
+# The other states' claims (Milestone 72): counts by year of loss, the last ten complete
+# years, which is what the 50-state comparison reads.
+COUNTS_LAYER = "counts"
+COUNT_YEARS = 10
+
 
 class NfipClaimsAdapter(SourceAdapter):
     """Every NFIP claim in each scoped state, paged from OpenFEMA, one file a state."""
@@ -124,11 +129,55 @@ class NfipClaimsAdapter(SourceAdapter):
                 f"&$select={','.join(CLAIM_FIELDS)}",
             )
             for state in self.scoped
+        ] + [
+            # The other states of the 50 (Milestone 72): only how many paid claims each
+            # had a year, for the 50-state comparison, asked as counts rather than
+            # paging their 2.5 million claims.
+            ReleaseRef(
+                source_id=self.source_id,
+                layer=COUNTS_LAYER,
+                vintage=vintage or self.default_vintage,
+                url=f"{CLAIMS_URL}?$filter=state eq '<each state>' and yearOfLoss eq "
+                "<each year> and (netBuildingPaymentAmount gt 0 or "
+                "netContentsPaymentAmount gt 0)&$count=true&$top=1",
+            )
         ]
 
     @classmethod
     def filename(cls, ref: ReleaseRef) -> str:
+        if ref.layer == COUNTS_LAYER:
+            return "counts.ndjson"
         return f"claims_{layer_state(ref.layer, 'claims').lower()}.ndjson"
+
+    def _count(self, client: httpx.Client, state: str, year: int) -> int:
+        """How many claims FEMA paid anything on in one state and year of loss."""
+        response = client.get(
+            CLAIMS_URL,
+            params={
+                "$filter": f"state eq '{state}' and yearOfLoss eq {year} and "
+                "(netBuildingPaymentAmount gt 0 or netContentsPaymentAmount gt 0)",
+                "$select": "id",
+                "$top": "1",
+                "$count": "true",
+            },
+        )
+        response.raise_for_status()
+        return int(response.json()["metadata"]["count"])
+
+    def _fetch_counts(self, destination: Path) -> None:
+        last = datetime.now(UTC).year - 1
+        others = [s for s in FIFTY_STATES if s not in self.scoped]
+        with self._client() as client, destination.open("w", encoding="utf-8") as out:
+            for state in others:
+                for year in range(last - COUNT_YEARS + 1, last + 1):
+                    row = {
+                        "state": state,
+                        "year": year,
+                        "claims": self._count(client, state, year),
+                    }
+                    out.write(json.dumps(row) + "\n")
+        logger.info("%s: paid claims counted for %d states", self.source_id, len(others))
+        self._last_validators = {}
 
     def _client(self) -> httpx.Client:
         return httpx.Client(timeout=httpx.Timeout(30.0, read=180.0), headers=self.headers)
@@ -152,6 +201,9 @@ class NfipClaimsAdapter(SourceAdapter):
         return list(body.get("NfipClaims") or []), int(body["metadata"]["count"])
 
     def _fetch_bytes(self, ref: ReleaseRef, destination: Path) -> None:
+        if ref.layer == COUNTS_LAYER:
+            self._fetch_counts(destination)
+            return
         written, total = 0, None
         state = layer_state(ref.layer, "claims")
         with self._client() as client, destination.open("w", encoding="utf-8") as out:

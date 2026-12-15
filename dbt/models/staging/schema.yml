@@ -101,7 +101,7 @@ models:
       - name: release_layer
         tests:
           - accepted_values:
-              values: ['housing_county', 'housing_county_pa', 'housing_cousub', 'housing_cousub_pa', 'housing_zcta', 'housing_zcta_pa']
+              values: ['housing_county', 'housing_county_pa', 'housing_state', 'housing_cousub', 'housing_cousub_pa', 'housing_zcta', 'housing_zcta_pa']
       - name: value
         tests:
           - not_null
@@ -114,7 +114,8 @@ models:
           - accepted_range:
               name: stg_census_acs_housing_units_are_counts
               min_value: 0
-              max_value: 5000000
+              # A state's (Milestone 72): California holds about 14.6 million homes.
+              max_value: 20000000
               config:
                 where: "metric_id = 'acs_housing_units'"
       - name: margin_of_error
@@ -132,8 +133,8 @@ models:
       - name: release_layer
         tests:
           - accepted_values:
-              values: ['insurance_county', 'insurance_county_pa', 'insurance_cousub', 'insurance_cousub_pa', 'insurance_zcta', 'insurance_zcta_pa',
-                       'utilities_county', 'utilities_county_pa', 'utilities_cousub', 'utilities_cousub_pa', 'utilities_zcta', 'utilities_zcta_pa']
+              values: ['insurance_county', 'insurance_county_pa', 'insurance_state', 'insurance_cousub', 'insurance_cousub_pa', 'insurance_zcta', 'insurance_zcta_pa',
+                       'utilities_county', 'utilities_county_pa', 'utilities_state', 'utilities_cousub', 'utilities_cousub_pa', 'utilities_zcta', 'utilities_zcta_pa']
       - name: value
         tests:
           - not_null
@@ -150,12 +151,12 @@ models:
       - name: release_layer
         tests:
           - accepted_values:
-              values: ['rent_county', 'rent_county_pa', 'rent_cousub', 'rent_cousub_pa', 'rent_zcta', 'rent_zcta_pa',
-                       'stock_county', 'stock_county_pa', 'stock_cousub', 'stock_cousub_pa', 'stock_zcta', 'stock_zcta_pa',
-                       'rooms_county', 'rooms_county_pa', 'rooms_cousub', 'rooms_cousub_pa', 'rooms_zcta', 'rooms_zcta_pa',
-                       'vacancy_county', 'vacancy_county_pa', 'vacancy_cousub', 'vacancy_cousub_pa', 'vacancy_zcta', 'vacancy_zcta_pa',
+              values: ['rent_county', 'rent_county_pa', 'rent_state', 'rent_cousub', 'rent_cousub_pa', 'rent_zcta', 'rent_zcta_pa',
+                       'stock_county', 'stock_county_pa', 'stock_state', 'stock_cousub', 'stock_cousub_pa', 'stock_zcta', 'stock_zcta_pa',
+                       'rooms_county', 'rooms_county_pa', 'rooms_state', 'rooms_cousub', 'rooms_cousub_pa', 'rooms_zcta', 'rooms_zcta_pa',
+                       'vacancy_county', 'vacancy_county_pa', 'vacancy_state', 'vacancy_cousub', 'vacancy_cousub_pa', 'vacancy_zcta', 'vacancy_zcta_pa',
                        # Real estate taxes (Milestone 68).
-                       'taxes_county', 'taxes_county_pa', 'taxes_cousub', 'taxes_cousub_pa', 'taxes_zcta', 'taxes_zcta_pa']
+                       'taxes_county', 'taxes_county_pa', 'taxes_state', 'taxes_cousub', 'taxes_cousub_pa', 'taxes_zcta', 'taxes_zcta_pa']
       # Dollars, a year, a household size or a share: none negative, none past $1m.
       - name: value
         tests:
@@ -176,9 +177,9 @@ models:
       - name: release_layer
         tests:
           - accepted_values:
-              values: ['people_county', 'people_county_pa', 'people_cousub', 'people_cousub_pa', 'people_zcta', 'people_zcta_pa',
-                       'disability_county', 'disability_county_pa', 'disability_cousub', 'disability_cousub_pa', 'disability_zcta', 'disability_zcta_pa',
-                       'schools_county', 'schools_county_pa', 'schools_cousub', 'schools_cousub_pa', 'schools_zcta', 'schools_zcta_pa']
+              values: ['people_county', 'people_county_pa', 'people_state', 'people_cousub', 'people_cousub_pa', 'people_zcta', 'people_zcta_pa',
+                       'disability_county', 'disability_county_pa', 'disability_state', 'disability_cousub', 'disability_cousub_pa', 'disability_zcta', 'disability_zcta_pa',
+                       'schools_county', 'schools_county_pa', 'schools_state', 'schools_cousub', 'schools_cousub_pa', 'schools_zcta', 'schools_zcta_pa']
       - name: value
         tests:
           - not_null

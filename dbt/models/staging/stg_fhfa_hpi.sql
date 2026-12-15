@@ -23,7 +23,9 @@ select
     'fhfa_hpi' as source_id,
     metric_id,
     -- place_id is the two-letter state code; regions keys states on FIPS.
-    case place_id {% for s in var("state_fips_pairs") %}
+    -- Every one of the 50 states (Milestone 72): the comparison a covered state's
+    -- briefing is set against; the others are regions held for comparison only.
+    case place_id {% for s in var("fifty_state_fips_pairs") %}
         when '{{ s[0] }}' then '{{ s[1] }}'{% endfor %}
     end as geoid,
     'state' as level,
@@ -42,7 +44,7 @@ where level = 'State'
   -- (Milestone 63), where it doubled every quarter.
   and hpi_type = 'traditional'
   and frequency = 'quarterly'
-  and place_id in ({{ var("states") }})
+  and place_id in ({% for s in var("fifty_state_fips_pairs") %}'{{ s[0] }}'{% if not loop.last %}, {% endif %}{% endfor %})
   and value is not null
 
 union all

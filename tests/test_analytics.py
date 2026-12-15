@@ -17,6 +17,7 @@ the two-run checks in `make test-all`, while the margin checks also run in `make
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import date
 
 import pytest
 from sqlalchemy import Engine, text
@@ -427,3 +428,153 @@ def test_places_rank_within_their_own_state() -> None:
     assert {r["state_code"] for r in rows} == {"NJ"}
     assert {r["of"] for r in rows} == {counties - 1}
     assert moved not in {r["region_id"] for r in rows}
+
+
+def _seed_states(engine: Engine) -> dict[str, int]:
+    """Four state regions over the seeded counties, one covered (Milestone 72)."""
+    with engine.begin() as conn:
+        # The seed gives the scratch schema its own region_level type, so the copied
+        # level is cast to it by name.
+        columns = conn.execute(
+            text(
+                "SELECT string_agg(quote_ident(column_name), ', ' "
+                "ORDER BY ordinal_position) FROM information_schema.columns "
+                "WHERE table_schema = 'public' AND table_name = 'regions'"
+            )
+        ).scalar_one()
+        conn.execute(
+            text(
+                f"INSERT INTO regions ({columns}) SELECT "
+                + ", ".join(
+                    "level::text::region_level" if c == "level" else c
+                    for c in columns.split(", ")
+                )
+                + " FROM public.regions "
+                "WHERE level = 'state' AND state_code IN ('NJ', 'NY', 'DE', 'CA')"
+            )
+        )
+        ids = dict(
+            conn.execute(
+                text("SELECT state_code, region_id FROM regions WHERE level = 'state'")
+            ).all()
+        )
+        release = conn.execute(
+            text("SELECT min(release_id) FROM source_releases")
+        ).scalar_one()
+        for n, (state, region_id) in enumerate(sorted(ids.items())):
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO fact_metric_observation
+                      (region_id, metric_id, period_start, period_end, value,
+                       release_id, match_method)
+                    VALUES (:r, 'acs_housing_units', '2020-01-01', '2024-12-31',
+                            100000, :rel, 'fips'),
+                           (:r, 'zhvi_sfr', '2025-01-01', '2025-12-31',
+                            300000 + :n * 1000, :rel, 'fips')
+                    """
+                ),
+                {"r": region_id, "rel": release, "n": n},
+            )
+            # Claims in every year but one, ending last year; California's never read.
+            if state != "CA":
+                conn.execute(
+                    text(
+                        """
+                        INSERT INTO fact_metric_observation
+                          (region_id, metric_id, period_start, period_end, value,
+                           release_id, match_method)
+                        SELECT :r, 'fema_flood_claims', make_date(y, 1, 1),
+                               make_date(y, 12, 31), 100 * (:n + 1), :rel, 'fips'
+                        FROM generate_series(
+                            extract(year FROM current_date)::int - 10,
+                            extract(year FROM current_date)::int - 2) y
+                        """
+                    ),
+                    {"r": region_id, "rel": release, "n": n},
+                )
+                conn.execute(
+                    text(
+                        """
+                        INSERT INTO fact_metric_observation
+                          (region_id, metric_id, period_start, period_end, value,
+                           release_id, match_method)
+                        VALUES (:r, 'fema_flood_claims', make_date(:last, 1, 1),
+                                make_date(:last, 12, 31), 0, :rel, 'fips')
+                        """
+                    ),
+                    {"r": region_id, "rel": release, "last": date.today().year - 1},
+                )
+    return ids
+
+
+def test_states_rank_among_the_states_not_within_their_own() -> None:
+    """Milestone 72: a state's standing is among every state held, covered or not."""
+    with scratch_warehouse(get_engine()) as engine:
+        seed_analytics(engine)
+        states = _seed_states(engine)
+        rebuild(engine)
+        rows = _rows(
+            engine,
+            """
+            SELECT k.region_id, k.of FROM region_rankings k
+            JOIN regions r USING (region_id)
+            WHERE r.level = 'state' AND k.metric_id = 'zhvi_sfr' AND k.basis = 'value'
+            """,
+        )
+    assert {r["region_id"] for r in rows} == set(states.values())
+    assert {r["of"] for r in rows} == {len(states)}
+
+
+def test_flood_claims_per_1000_is_a_ten_year_mean_over_the_newest_homes() -> None:
+    """Ten complete years of paid claims, a year per 1,000 homes; a state whose claims
+    were never read gets no figure rather than zero."""
+    with scratch_warehouse(get_engine()) as engine:
+        seed_analytics(engine)
+        states = _seed_states(engine)
+        rebuild(engine)
+        rows = {
+            r["region_id"]: r["value"]
+            for r in _rows(
+                engine,
+                "SELECT region_id, value FROM fact_metric_observation "
+                "WHERE metric_id = 'fema_flood_claims_per_1000'",
+            )
+        }
+    assert states["CA"] not in rows
+    # Sorted CA, DE, NJ, NY: Delaware's 200 claims a year and New Jersey's 300, in nine
+    # of the ten years.
+    assert rows[states["DE"]] == pytest.approx(200 * 9 / 10 / 100000 * 1000)
+    assert rows[states["NJ"]] == pytest.approx(300 * 9 / 10 / 100000 * 1000)
+
+
+def test_a_state_ranked_figure_ranks_states_and_no_one_else() -> None:
+    """`ranked_states` (Milestone 72): the Census's tax paid ranks the states among
+    themselves, while counties holding the same figure stay unranked."""
+    with scratch_warehouse(get_engine()) as engine:
+        seed_analytics(engine)
+        states = _seed_states(engine)
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO fact_metric_observation
+                      (region_id, metric_id, period_start, period_end, value,
+                       release_id, match_method)
+                    SELECT region_id, 'acs_median_real_estate_taxes', '2020-01-01',
+                           '2024-12-31', 3000 + region_id % 1000, 1, 'fips'
+                    FROM regions WHERE level IN ('state', 'county')
+                    """
+                )
+            )
+        rebuild(engine)
+        rows = _rows(
+            engine,
+            """
+            SELECT r.level::text AS level, k.of FROM region_rankings k
+            JOIN regions r USING (region_id)
+            WHERE k.metric_id = 'acs_median_real_estate_taxes'
+            """,
+        )
+    assert {r["level"] for r in rows} == {"state"}
+    assert len(rows) == len(states)
