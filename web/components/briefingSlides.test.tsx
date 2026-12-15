@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { PacketLevel } from "@/lib/api";
 import type { GuideData } from "@/lib/guide";
-import { amongStates, slidesFor, stateSlidesFor, type CountyTowns, type Scope } from "./briefingSlides";
+import { amongStates, stateFigureRows, slidesFor, stateSlidesFor, type CountyTowns, type Scope } from "./briefingSlides";
 
 /** A figure with a statewide standing: `percentile` is the share of towns it does better than. */
 function level(metric_id: string, value: number, percentile: number | null, extra: Partial<PacketLevel> = {}): PacketLevel {
@@ -214,6 +214,13 @@ describe("a state's briefing (Milestone 72)", () => {
 
   it("leads At a glance with the figures furthest from the median state", () => {
     expect(slides.find((s) => s.key === "bottom")!.headline).toBe("New Jersey stands out on property taxes, flood claims and the age of its homes");
+  });
+
+  it("lists the same figures for the full page, in the deck's order", () => {
+    const rows = stateFigureRows(nj, medians, sources);
+    expect(rows.map((r) => r.topic)).toEqual(["price", "rent", "burden", "tax", "flood", "built", "market"]);
+    expect(rows.find((r) => r.topic === "rent")).toMatchObject({ value: "$1,650", median: "$1,200", among: "Higher than in 44 of the 50 states", source: "A publisher, 2025" });
+    expect(rows.find((r) => r.topic === "burden")!.label).toBe("renters spending over 30% of income on housing");
   });
 
   it("names the ends of the 50 in words", () => {

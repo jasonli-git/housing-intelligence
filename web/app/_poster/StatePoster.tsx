@@ -26,6 +26,8 @@ import { StoryCover } from "@/components/StoryCard";
 import { StoryHandoffs } from "@/components/StoryHandoff";
 import { StoryScroller } from "@/components/StoryScroller";
 import { api } from "@/lib/api";
+import { amongTheStates } from "@/lib/stateFigures";
+import { stateFigureRows } from "@/components/briefingSlides";
 import { displayName } from "@/lib/names";
 import { regionPath } from "@/lib/placeRoutes";
 import { makePlaceStoryRecord, PLACE_STORIES, placeStoryHref, summarizePlaceStory, type PlaceStoryTopic } from "@/lib/placeStories";
@@ -92,6 +94,10 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
     api.regions(`level=county&state=${covered.code}&limit=100`), api.geo("county", covered.code, 0.002), Promise.all(CONSTRUCTION.map(async (metric) => (await api.observations(regionId, metric))?.observations ?? [])),
   ]);
   const levels = packet?.levels ?? [];
+  // The briefing's figures, each among the 50 states (Milestone 72): the full page holds
+  // every figure the briefing reads.
+  const fifty = await amongTheStates(covered, packet);
+  const amongRows = stateFigureRows(fifty.levels, fifty.medians, fifty.sources);
   // Caveats a metric's definition already carries stay there (ARCHITECTURE #146).
   const statewideLevels = statewide?.levels ?? [];
   const statewideNotes = (statewide?.caveat_scopes ?? [])
@@ -158,7 +164,7 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
     <StoryHandoffs items={[{ href: placeStoryHref(topic, regionId), ...handoffText(topic, summary.headline) }]} />
   </section>);
   const LIVING = stories.map(({ topic }) => topic).filter((topic) => !["lending", "pressure", "building", "migration"].includes(topic));
-  const links = [{ id: "counties", label: "Counties compared" }, ...(sale || tax ? [{ id: "cost", label: "Cost to buy, own & rent" }] : []), { id: "afford", label: "Cost burden & mortgages" }, ...(tileFor(["building", "migration"]).length ? [{ id: "supply", label: "New homes built" }] : []), { id: "living", label: "Living here" }, ...(jersey.length ? [{ id: "visual", label: "Stories" }] : [])];
+  const links = [{ id: "counties", label: "Counties compared" }, ...(amongRows.length ? [{ id: "among", label: "Among the 50 states" }] : []), ...(sale || tax ? [{ id: "cost", label: "Cost to buy, own & rent" }] : []), { id: "afford", label: "Cost burden & mortgages" }, ...(tileFor(["building", "migration"]).length ? [{ id: "supply", label: "New homes built" }] : []), { id: "living", label: "Living here" }, ...(jersey.length ? [{ id: "visual", label: "Stories" }] : [])];
 
   // Numbered as they appear, so a chapter with no data leaves no gap.
   let step = 0;
@@ -189,6 +195,18 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
 
 
 
+      {amongRows.length > 0 && <section id="among" className={acts.act} data-accent="cost">
+        {head(<h2>Among the 50 states</h2>, <p>How does {covered.name} compare with the other states?</p>)}
+        <div className={state.among}>
+          <table>
+            <caption className="visually-hidden">{covered.name}’s figures among the 50 states, with the median state’s</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">{covered.name}</th><th scope="col">Median state</th><th scope="col">Among the 50</th><th scope="col">Source</th></tr></thead>
+            <tbody>{amongRows.map((r) => <tr key={r.topic}><th scope="row">{r.label[0].toUpperCase() + r.label.slice(1)}</th><td>{r.value}</td><td>{r.median ?? "—"}</td><td>{r.among}</td><td>{r.source}</td></tr>)}</tbody>
+          </table>
+          <p className={state.note}>Each state’s figure is measured the same way in every state, so the 50 can be set side by side. Washington, D.C. and Puerto Rico are left out.</p>
+        </div>
+      </section>}
+
       {(sale || tax) && <section id="cost" className={acts.act} data-accent="cost">
         {head(<h2>Cost to buy, own or rent</h2>, <p>What does a home cost in {covered.name}?</p>)}
         <div className={`${styles.compact} ${styles.chapterGrid} ${state.infographic}`}>
@@ -210,7 +228,7 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
         {byRent.length > 1 && <section id="rent" className={`${styles.panel} ${styles.homes}`}>
           <h2>Rent runs {dollars(byRent[0].rent)} to {dollars(byRent.at(-1)!.rent)} a month across counties</h2>
           <div className={state.rentBars}>{[...byRent.slice(-3).reverse(), ...byRent.slice(0, 3).reverse()].map((c) => <div key={c.name}><span>{c.name}</span><i><b style={{ width: `${(c.rent / byRent.at(-1)!.rent) * 100}%` }} /></i><strong>{dollars(c.rent)}</strong></div>)}</div>
-          <p className={state.note}>Three highest and three lowest of {byRent.length} counties. Typical monthly rent, Zillow; there is no statewide figure here.</p>
+          <p className={state.note}>Three highest and three lowest of {byRent.length} counties. Typical monthly rent, Zillow, which publishes no statewide rent here; the Census’s statewide median rent is under Among the 50 states.</p>
         </section>}
 
         </div>

@@ -257,6 +257,32 @@ const STATE_TOPIC: Record<StateTopic, Words & { topic: string; label: string; fm
   market: { topic: "how long homes take to sell", label: "median days a listing is on the market", more: "longer", less: "shorter", most: "the longest", least: "the shortest", fmt: (v) => String(Math.round(v)) },
 };
 
+/** Where a state's figure comes from, as a slide's footer and the full page both say it. */
+export function stateSourceOf(l: PacketLevel | undefined, sources: { source_id: string; name: string; publisher: string }[]): string | undefined {
+  if (!l) return undefined;
+  if (l.metric_id === "fema_flood_claims_per_1000") return `Worked out from FEMA's flood insurance claims and the Census, ${year(l.period_start)}–${year(l.period_end)}`;
+  const s = sources.find((x) => x.source_id === l.source_id);
+  return `Source: ${s?.publisher ?? s?.name ?? l.source_id}, ${year(l.period_end)}`;
+}
+
+/** The state's figures as rows, in the deck's order: what the full page's "Among the 50
+ *  states" lists, so the page holds every figure the briefing reads. */
+export function stateFigureRows(levels: PacketLevel[], medians: Record<string, number>, sources: { source_id: string; name: string; publisher: string }[]) {
+  return (Object.keys(STATE_MEASURES) as StateTopic[]).flatMap((topic) => {
+    const l = STATE_MEASURES[topic].map((id) => levels.find((x) => x.metric_id === id && x.percentile != null)).find(Boolean);
+    if (!l) return [];
+    const t = STATE_TOPIC[topic], words = amongStates(l, t), median = medians[l.metric_id];
+    return [{
+      topic, metric_id: l.metric_id,
+      label: topic === "price" ? (l.metric_id === "zhvi_sfr" ? "Zillow’s typical home value" : "median value of owner-occupied homes")
+        : topic === "burden" ? "renters spending over 30% of income on housing" : t.label,
+      value: t.fmt(l.value), median: median != null ? t.fmt(median) : null,
+      among: words[0].toUpperCase() + words.slice(1),
+      source: stateSourceOf(l, sources)?.replace(/^Source: /, ""),
+    }];
+  });
+}
+
 /** "more than in 41 of the 50 states", or "the most of the 50 states", from its rank. */
 export function amongStates(l: PacketLevel, w: Words): string {
   const of = l.of ?? 50, top = highest(l);
@@ -272,12 +298,7 @@ export function stateSlidesFor({ name, levels, sources, medians, art, builtAt, c
   medians: Record<string, number>; art?: ReactNode; builtAt: Date; counties?: CountyTowns; fullHref: string;
 }): Slide[] {
   const lv = (topic: StateTopic) => STATE_MEASURES[topic].map((id) => levels.find((l) => l.metric_id === id && l.percentile != null)).find(Boolean);
-  const sourceOf = (l?: PacketLevel) => {
-    if (!l) return undefined;
-    if (l.metric_id === "fema_flood_claims_per_1000") return `Worked out from FEMA's flood insurance claims and the Census, ${year(l.period_start)}–${year(l.period_end)}`;
-    const s = sources.find((x) => x.source_id === l.source_id);
-    return `Source: ${s?.publisher ?? s?.name ?? l.source_id}, ${year(l.period_end)}`;
-  };
+  const sourceOf = (l?: PacketLevel) => stateSourceOf(l, sources);
   const middle = "median state";
   const versus = (l: PacketLevel | undefined, fmt: (n: number) => string) => (l && medians[l.metric_id] != null ? `Median state: ${fmt(medians[l.metric_id])}` : undefined);
   const say = (topic: StateTopic, l: PacketLevel) => amongStates(l, STATE_TOPIC[topic]);

@@ -1,9 +1,10 @@
 import { Briefing } from "@/components/Briefing";
-import { STATE_MEASURES, stateSlidesFor, type CountyTowns, type TownRange } from "@/components/briefingSlides";
+import { stateSlidesFor, type CountyTowns, type TownRange } from "@/components/briefingSlides";
 import { Crumbs } from "@/components/Crumbs";
 import { PlaceDownload } from "@/components/DownloadData";
 import { Masthead } from "@/components/Masthead";
-import { api, type PacketLevel, type RankedRegion, type Ranking } from "@/lib/api";
+import { api, type RankedRegion } from "@/lib/api";
+import { amongTheStates } from "@/lib/stateFigures";
 import { fullPath } from "@/lib/placeRoutes";
 import type { CoveredState } from "@/lib/states";
 import { shapes } from "@/lib/storyMap";
@@ -19,13 +20,9 @@ import "../app/guide/briefing.css";
  * map read the state's counties on Zillow's typical value.
  */
 export async function StateBriefing({ covered }: { covered: CoveredState }) {
-  const ids = [...new Set(Object.values(STATE_MEASURES).flat())];
-  const [packet, catalog, registry, countyGeo, fifty, countyPrice] = await Promise.all([
+  const [packet, countyGeo, countyPrice] = await Promise.all([
     api.packet(covered.regionId, "5y"),
-    api.metrics(),
-    api.sources(),
     api.geo("county", covered.code, 0.002),
-    Promise.all(ids.map((id) => api.values(id, "state", 60))),
     api.values("zhvi_sfr", "county", 100, covered.code),
   ]);
   if (!packet) return <>
@@ -35,26 +32,7 @@ export async function StateBriefing({ covered }: { covered: CoveredState }) {
       <p className="meta">No briefing for {covered.name}, or the API is unreachable.</p>
     </main>
   </>;
-  const medians = Object.fromEntries(ids.flatMap((id, n) => {
-    const v = (fifty[n]?.items ?? []).map((x) => x.value).filter(Number.isFinite).sort((a, b) => a - b);
-    return v.length ? [[id, v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2]] : [];
-  }));
-  // Each measure's standing from the same 50-state ranking the medians are read from:
-  // days on the market is read only by the stories, so it is not in the state's packet.
-  const sourceOf = new Map((catalog ?? []).map((m) => [m.metric_id, m.source_id]));
-  const levels = ids.flatMap((id, n) => {
-    const fromPacket = packet.levels.find((l) => l.metric_id === id);
-    const ranking = fifty[n];
-    const mine = ranking?.items.find((x) => x.region_id === covered.regionId);
-    return mine && ranking ? [standingAmong(ranking, mine, fromPacket, sourceOf.get(id) ?? null)] : [];
-  });
-  // The sources these slides read, not every source in the state's packet: a derived
-  // figure names the sources it is worked out from, and the counties' Zillow.
-  const read = new Set(levels.flatMap((l) => (l.source_id === "hip_derived" ? ["fema_nfip_claims", "census_acs"] : l.source_id ? [l.source_id] : [])));
-  read.add("zillow_zhvi");
-  // FRED's terms require crediting the series' owner too: days on market is Realtor.com's.
-  const sources = (registry ?? []).filter((x) => read.has(x.source_id))
-    .map((x) => (x.source_id === "fred" ? { ...x, publisher: `Realtor.com, via ${x.publisher}` } : x));
+  const { levels, medians, sources } = await amongTheStates(covered, packet);
   const features = countyGeo?.features ?? [];
   const counties = stateCounties(features.map((f) => Number(f.properties.region_id)), countyPrice?.items ?? []);
   const art = stateArt(features, counties);
@@ -70,16 +48,6 @@ export async function StateBriefing({ covered }: { covered: CoveredState }) {
       <Briefing name={covered.name} slides={slides} fullHref={fullPath(covered.regionId)} download={<PlaceDownload regionId={covered.regionId} geoid={covered.fips} name={covered.name} figures={[...packet.levels, ...packet.metrics]} compact />} />
     </main>
   </>;
-}
-
-/** A state's figure as the deck reads it: its value and rank among the 50 states. */
-function standingAmong(ranking: Ranking, mine: RankedRegion, fromPacket: PacketLevel | undefined, source: string | null): PacketLevel {
-  return {
-    metric_id: ranking.metric_id, label: ranking.label, unit: ranking.unit, direction: ranking.direction,
-    value: mine.value, rank: mine.rank, of: mine.of, percentile: mine.percentile,
-    period_start: fromPacket?.period_start ?? mine.period_end ?? "", period_end: mine.period_end ?? fromPacket?.period_end ?? "",
-    release_id: fromPacket?.release_id ?? null, source_id: fromPacket?.source_id ?? source, match_method: fromPacket?.match_method ?? null,
-  };
 }
 
 /** The ends of the state's counties on one measure, and every county's value. */
