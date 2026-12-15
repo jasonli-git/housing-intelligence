@@ -592,15 +592,23 @@ def _rankings(conn: object) -> int:
                 WITH ranked AS (
                     SELECT c.metric_id, r.level::text AS level, c."window", c.region_id,
                            c.pct_change AS value, c.pct_change_margin AS margin,
-                           r.state_code,
+                           -- A state ranks among the 50 (Milestone 72).
+                           CASE WHEN r.level = 'state' THEN 'US'
+                                ELSE r.state_code END AS state_code,
                            rank() OVER (
-                               PARTITION BY c.metric_id, r.level, r.state_code, c."window"
+                               PARTITION BY c.metric_id, r.level,
+                                            CASE WHEN r.level = 'state' THEN 'US'
+                                                 ELSE r.state_code END,
+                                            c."window"
                                ORDER BY CASE WHEN m.direction = 'lower_is_better'
                                              THEN c.pct_change
                                              ELSE -c.pct_change END
                            ) AS rank,
                            count(*) OVER (
-                               PARTITION BY c.metric_id, r.level, r.state_code, c."window"
+                               PARTITION BY c.metric_id, r.level,
+                                            CASE WHEN r.level = 'state' THEN 'US'
+                                                 ELSE r.state_code END,
+                                            c."window"
                            ) AS of
                     FROM fact_metric_change c
                     JOIN regions r ON r.region_id = c.region_id
@@ -635,6 +643,8 @@ UNCERTAIN_SHARE = 0.5
 def _value_rankings(conn: object, unranked: list[str], survey: list[str]) -> int:
     """Rank regions by their most recent observed value, within their level and state.
 
+    A state ranks among the 50 states rather than alone (Milestone 72): its group is `US`.
+
     The question "which municipality has the highest assessed value" is different from
     "which rose fastest", and until Milestone 7 the warehouse could only answer the
     second. A snapshot source such as MOD-IV has no change at all, so without this its
@@ -666,9 +676,13 @@ def _value_rankings(conn: object, unranked: list[str], survey: list[str]) -> int
                     ORDER BY f.region_id, f.metric_id, f.period_end DESC
                 ),
                 leveled AS (
-                    SELECT l.*, r.level, r.state_code,
+                    SELECT l.*, r.level,
+                           CASE WHEN r.level = 'state' THEN 'US'
+                                ELSE r.state_code END AS state_code,
                            max(l.period_end) OVER (
-                               PARTITION BY l.metric_id, r.level, r.state_code
+                               PARTITION BY l.metric_id, r.level,
+                                            CASE WHEN r.level = 'state' THEN 'US'
+                                                 ELSE r.state_code END
                            ) AS newest
                     FROM latest l
                     JOIN regions r ON r.region_id = l.region_id
@@ -744,7 +758,8 @@ def _rank_ranges(conn: Connection) -> int:
     rows = conn.execute(
         text("""
         SELECT rr.metric_id, rr.level, rr.basis, rr."window",
-               coalesce(r.state_code, '') AS state_code,
+               CASE WHEN r.level = 'state' THEN 'US'
+                    ELSE coalesce(r.state_code, '') END AS state_code,
                rr.region_id,
                CASE WHEN m.direction='lower_is_better'
                     THEN rr.value ELSE -rr.value END AS k,
@@ -755,7 +770,8 @@ def _rank_ranges(conn: Connection) -> int:
     """)
     )
     updates = []
-    # A cohort is one state's places (Milestone 63): the key's fifth column is the state.
+    # A cohort is one state's places (Milestone 63), or the 50 states (Milestone 72): the
+    # key's fifth column is the state, or `US` for states.
     for key, group in groupby(rows, key=lambda row: tuple(row[:5])):
         cohort = list(group)
         counts = significance_counts([(r.k, r.margin_of_error) for r in cohort])

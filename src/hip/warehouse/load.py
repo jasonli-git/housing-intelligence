@@ -96,9 +96,10 @@ class LoadResult:
 
 _INSERT_REGION = text(
     """
-    INSERT INTO regions (geoid, level, name, name_lsad, state_code, parent_id, geom)
+    INSERT INTO regions
+        (geoid, level, name, name_lsad, state_code, covered, parent_id, geom)
     VALUES (
-        :geoid, CAST(:level AS region_level), :name, :name_lsad, :state_code,
+        :geoid, CAST(:level AS region_level), :name, :name_lsad, :state_code, :covered,
         -- Explicit casts: inside a bare CASE WHEN ... IS NULL, Postgres has no column
         -- context to infer the parameter type from and rejects it as ambiguous.
         -- (Note: never write a colon-prefixed token in these comments — SQLAlchemy's
@@ -114,6 +115,7 @@ _INSERT_REGION = text(
         name       = EXCLUDED.name,
         name_lsad  = EXCLUDED.name_lsad,
         state_code = EXCLUDED.state_code,
+        covered    = EXCLUDED.covered,
         parent_id  = EXCLUDED.parent_id,
         geom       = EXCLUDED.geom
     """
@@ -134,7 +136,7 @@ def load_geography(
         region_rows = duck.execute(
             f"""
             SELECT geoid, level, name, name_lsad, state_code,
-                   parent_geoid, parent_level, geom_wkb
+                   parent_geoid, parent_level, geom_wkb, covered
             FROM {staging_table}
             """
         ).fetchall()
@@ -168,6 +170,7 @@ def load_geography(
                     "parent_geoid": r[5],
                     "parent_level": r[6],
                     "geom": bytes(r[7]),
+                    "covered": bool(r[8]),
                 }
                 for r in rows
             ]
