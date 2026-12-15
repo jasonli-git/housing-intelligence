@@ -40,13 +40,13 @@ This milestone adds sources, so it merges after that refresh, not before.
 - [x] The 48 other states as regions marked not covered; nothing publishes them (#587).
 - [x] State-level figures for the 50 states: Census survey, SAIPE income, FHFA's state
   index, Realtor.com days on market (via FRED), paid flood claims (OpenFEMA counts) (#588).
-- [ ] Zillow's state file: a hand download (`State_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv`
-  into `data/manual/zillow_zhvi/`), then a `state` layer in the Zillow adapter and macro,
-  and a RUNBOOK line. Until then the price slide reads the ACS median value.
+- [x] Zillow's state file, a `state` layer matched by name, and a RUNBOOK line (#592).
 - [x] The 50-state median and standing for each measure (#589, #590).
 - [x] The state deck (#591).
 - [x] `/states/<state>` opens the briefing; today's page moves to `/states/<state>/full`.
-- [ ] Docs pass (CHANGELOG, README, ROADMAP), a full build, PR.
+- [x] A rent slide, and "Among the 50 states" on the full page (#593).
+- [x] Docs pass (CHANGELOG, README, ROADMAP).
+- [ ] A full build, PR; merge after Friday 2026-12-18's refresh, with approval.
 
 Note: built and checked against a copy of the warehouse (`hip_m72`, `data/m72`), so the
 Friday refresh on `main` is untouched. After merge the live warehouse needs migration
