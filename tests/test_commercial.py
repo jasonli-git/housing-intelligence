@@ -72,6 +72,7 @@ def test_what_survives_each_use_today() -> None:
             "price_to_ami",
             "fema_flood_claims",
             "fema_flood_claims_paid",
+            "fema_flood_claims_per_1000",
             "fema_flood_claims_unplaced",
             # Realtor.com's days on market through FRED (2026-10-23), read only by a
             # story: FRED's terms leave commercial use to each series' owner.

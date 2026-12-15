@@ -80,6 +80,7 @@ def test_monthly_national_hpi_does_not_mix_geographies_frequencies_or_flavors(
         "parquet_dir": str(tmp_path),
         "states": "'NJ'",
         "state_fips_pairs": [["NJ", "34"]],
+        "fifty_state_fips_pairs": [["NJ", "34"]],
     }
     template = (REPO_ROOT / "dbt/models/staging/stg_fhfa_hpi.sql").read_text()
     sql = (
@@ -159,6 +160,7 @@ def test_division_hpi_lands_on_census_divisions_only(tmp_path: Path) -> None:
             "parquet_dir": str(tmp_path),
             "states": "'NJ'",
             "state_fips_pairs": [["NJ", "34"]],
+            "fifty_state_fips_pairs": [["NJ", "34"]],
         },
     )
     result = con.execute(sql)

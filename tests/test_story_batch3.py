@@ -148,9 +148,12 @@ def test_impervious_keeps_unpaved_ground_and_drops_open_water(tmp_path: Path) ->
 
 def test_fred_asks_for_every_county_s_days_on_market() -> None:
     dom = {k: v[0] for k, v in SERIES.items() if k.startswith("dom_")}
-    assert len(dom) == 22  # the state and its 21 counties
+    # New Jersey's 21 counties, and since Milestone 72 each of the 50 states.
+    assert len(dom) == 21 + 50
     assert dom["dom_34"] == "MEDDAYONMARNJ"
     assert dom["dom_34041"] == "MEDDAYONMAR34041"
+    assert dom["dom_42"] == "MEDDAYONMARPA"
+    assert dom["dom_02"] == "MEDDAYONMARAK"
 
 
 def test_footprints_are_measured_in_square_feet(tmp_path: Path) -> None:
