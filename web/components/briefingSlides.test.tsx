@@ -167,24 +167,26 @@ describe("a state's briefing (Milestone 72)", () => {
     level(metric_id, value, ((50 - rank) / 50) * 100, { rank, of: 50, direction, unit, source_id: "src" });
   const nj = [
     among("zhvi_sfr", 560_000, 8),
+    among("acs_median_gross_rent", 1_650, 6, "neutral", "usd_month"),
+    among("acs_renter_cost_burden", 0.52, 40, "lower_is_better", "ratio"),
     among("acs_median_real_estate_taxes", 9_800, 1),
     among("fema_flood_claims_per_1000", 3.2, 47, "lower_is_better", "per_1000_homes"),
     among("acs_median_year_built", 1968, 45, "neutral", "year"),
     among("realtor_median_days_on_market", 41, 30, "neutral", "days"),
   ];
   const sources = [{ source_id: "src", name: "A source", publisher: "A publisher" }];
-  const medians = { zhvi_sfr: 300_000, acs_median_real_estate_taxes: 2_900, fema_flood_claims_per_1000: 0.7, acs_median_year_built: 1980 };
+  const medians = { zhvi_sfr: 300_000, acs_median_real_estate_taxes: 2_900, fema_flood_claims_per_1000: 0.7, acs_median_year_built: 1980, acs_median_gross_rent: 1_200, acs_renter_cost_burden: 0.47 };
   const slides = stateSlidesFor({ name: "New Jersey", levels: nj, sources, medians, builtAt, fullHref: "/states/new-jersey/full" });
 
   it("is the town and county order, its counties after price when they are known", () => {
-    expect(slides.map((s) => s.key)).toEqual(["title", "bottom", "price", "tax", "flood", "homes", "sources"]);
+    expect(slides.map((s) => s.key)).toEqual(["title", "bottom", "price", "rent", "tax", "flood", "homes", "sources"]);
     const counties: CountyTowns = {
       count: 21, ids: new Set([4, 5]), priceLabel: "Zillow’s typical home value", taxLabel: "Median property tax paid",
       price: { low: { id: 5, name: "Cumberland County", value: 250_000 }, high: { id: 4, name: "Bergen County", value: 800_000 }, with: 21, values: [250_000, 800_000] },
       tax: null, spread: {},
     };
     const withCounties = stateSlidesFor({ name: "New Jersey", levels: nj, sources, medians, builtAt, counties, fullHref: "/states/new-jersey/full" });
-    expect(withCounties.map((s) => s.key)).toEqual(["title", "bottom", "price", "counties", "tax", "flood", "homes", "sources"]);
+    expect(withCounties.map((s) => s.key)).toEqual(["title", "bottom", "price", "counties", "rent", "tax", "flood", "homes", "sources"]);
     expect(withCounties.find((s) => s.key === "counties")!.kicker).toBe("Its counties");
   });
 
@@ -193,6 +195,16 @@ describe("a state's briefing (Milestone 72)", () => {
     expect(tax.headline).toBe("Property taxes here are the highest of the 50 states");
     expect(tax.figure?.versus).toBe("Median state: $2,900");
     expect(slides.find((s) => s.key === "price")!.headline).toBe("Homes here cost more than in 42 of the 50 states");
+  });
+
+  it("gives rent its own slide, with the share of renters stretched by it", () => {
+    const rent = slides.find((s) => s.key === "rent")!;
+    expect(rent.kicker).toBe("What renting costs");
+    expect(rent.headline).toBe("Rents here are higher than in 44 of the 50 states");
+    expect(rent.figure).toEqual({ value: "$1,650", label: "median rent a month, utilities included", versus: "Median state: $1,200" });
+    // Rank 40 of 50 on a lower-is-better share is the eleventh-largest share.
+    const { container } = render(<>{rent.body}</>);
+    expect(container.textContent).toContain("52% of renters spend over 30% of income on housing: more than in 39 of the 50 states (median state: 47%).");
   });
 
   it("reads a lower-is-better figure by its size, not its rank", () => {
