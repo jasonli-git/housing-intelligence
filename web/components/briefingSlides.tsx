@@ -7,7 +7,7 @@ import { checklist, type CheckItem, type GuideData } from "@/lib/guide";
 import { fullPath, regionPath } from "@/lib/placeRoutes";
 import { highest, ordinal, share, sizePct, standing, standsOut, TAKEAWAYS, takeawayLevel, type Standing, type Takeaway } from "@/lib/takeaways";
 
-const WORDS: Record<number, string> = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six" };
+const WORDS: Record<number, string> = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven" };
 
 /**
  * A place's briefing, as slides (#498, made general and short by #511, Milestone 62): a New
@@ -233,6 +233,8 @@ function countyTownsSlide(t: CountyTowns, name: string, places: { one: string; m
  */
 export const STATE_MEASURES = {
   price: ["zhvi_sfr", "acs_median_home_value"],
+  rent: ["acs_median_gross_rent"],
+  burden: ["acs_renter_cost_burden"],
   tax: ["acs_median_real_estate_taxes"],
   flood: ["fema_flood_claims_per_1000"],
   built: ["acs_median_year_built"],
@@ -247,6 +249,8 @@ const rate = (v: number) => v.toFixed(v < 1 ? 2 : 1);
 type Words = { more: string; less: string; most: string; least: string };
 const STATE_TOPIC: Record<StateTopic, Words & { topic: string; label: string; fmt: (v: number) => string }> = {
   price: { topic: "home prices", label: "typical home value", more: "more", less: "less", most: "the most", least: "the least", fmt: usd },
+  rent: { topic: "rents", label: "median rent a month, utilities included", more: "higher", less: "lower", most: "the highest", least: "the lowest", fmt: usd },
+  burden: { topic: "renters' housing costs", label: "of renters spend over 30% of income on housing", more: "more", less: "fewer", most: "the most", least: "the fewest", fmt: pct },
   tax: { topic: "property taxes", label: "median property tax paid a year", more: "higher", less: "lower", most: "the highest", least: "the lowest", fmt: usd },
   flood: { topic: "flood claims", label: "flood insurance claims a year per 1,000 homes", more: "more frequent", less: "less frequent", most: "the most frequent", least: "the least frequent", fmt: rate },
   built: { topic: "the age of its homes", label: "year the typical home was built", more: "newer", less: "older", most: "the newest", least: "the oldest", fmt: (v) => String(Math.round(v)) },
@@ -278,7 +282,7 @@ export function stateSlidesFor({ name, levels, sources, medians, art, builtAt, c
   const versus = (l: PacketLevel | undefined, fmt: (n: number) => string) => (l && medians[l.metric_id] != null ? `Median state: ${fmt(medians[l.metric_id])}` : undefined);
   const say = (topic: StateTopic, l: PacketLevel) => amongStates(l, STATE_TOPIC[topic]);
   const stand = (l?: PacketLevel) => standing(l, "the 50 states");
-  const price = lv("price"), tax = lv("tax"), flood = lv("flood"), built = lv("built"), market = lv("market");
+  const price = lv("price"), rent = lv("rent"), burden = lv("burden"), tax = lv("tax"), flood = lv("flood"), built = lv("built"), market = lv("market");
   const zillow = price?.metric_id === "zhvi_sfr";
   const top = (Object.keys(STATE_MEASURES) as StateTopic[])
     .map((topic) => ({ topic, l: lv(topic) }))
@@ -294,9 +298,9 @@ export function stateSlidesFor({ name, levels, sources, medians, art, builtAt, c
     { key: "title", notes: <p>Use the arrow keys or swipe to move, F for full screen, N to show or hide these notes. Each figure is set against the median of the 50 states; the same slides appear for each state this site covers.</p>, section: "Overview", kicker: "Briefing", plain: true,
       headline: name,
       body: <div className="bf-title">{art}<p>Among the 50 states</p><p>{SECTIONS.slice(1).join(" · ")}</p><p className="bf-title-date">Prepared {prepared}{asOf ? ` · latest figures from ${year(asOf)}` : ""}</p></div> },
-    { key: "bottom", notes: <p>The figures shown are the ones furthest from the median state, among home value, property tax, flood claims, home age and days on the market. Furthest from the middle is not the same as most important; the full page has every figure.</p>, section: "Overview", kicker: "At a glance",
+    { key: "bottom", notes: <p>The figures shown are the ones furthest from the median state, among home value, rent, renters’ housing costs, property tax, flood claims, home age and days on the market. Furthest from the middle is not the same as most important; the full page has every figure.</p>, section: "Overview", kicker: "At a glance",
       headline: `${name} stands out on ${top.map((x) => STATE_TOPIC[x.topic].topic).join(", ").replace(/, ([^,]*)$/, " and $1")}`,
-      why: `These are the ${WORDS[top.length] ?? top.length} of the five figures here where it sits furthest from the median of the 50 states.`,
+      why: `These are the ${WORDS[top.length] ?? top.length} of the ${WORDS[Object.keys(STATE_MEASURES).length] ?? Object.keys(STATE_MEASURES).length} figures here where it sits furthest from the median of the 50 states.`,
       body: <div className="bf-tiles">{top.map(({ topic, l }) => <div key={topic} className="bf-tile" data-mark={stand(l)?.mark}><b>{STATE_TOPIC[topic].fmt(l.value)}</b><span>{topic === "price" && l.metric_id !== "zhvi_sfr" ? "median value of owner-occupied homes" : STATE_TOPIC[topic].label}</span><small>{say(topic, l)[0].toUpperCase() + say(topic, l).slice(1)}</small></div>)}</div> },
     { key: "price", notes: zillow ? <p>Zillow’s home value index estimates the typical home’s value, sold or not, the same way in every state, so states can be set side by side.</p> : <p>The Census’s median value of owner-occupied homes, as owners estimate it, from its five-year survey.</p>, section: "Cost", kicker: "What homes cost", standing: stand(price), source: sourceOf(price),
       headline: headline("price", price, "Homes here cost", "No home value is published here"),
@@ -304,6 +308,11 @@ export function stateSlidesFor({ name, levels, sources, medians, art, builtAt, c
       why: "Price is the plainest measure of demand for a place and of who can live there.",
       body: <Strip level={price} low="Least expensive" high="Most expensive" middle={middle} /> },
     ...(theCounties ? [theCounties] : []),
+    { key: "rent", notes: <p>The median gross rent, contract rent plus utilities, and the share of renting households spending more than 30% of their income on housing, both from the Census’s five-year survey: measured the same way in every state.</p>, section: "Cost", kicker: "What renting costs", standing: stand(rent), source: sourceOf(rent),
+      headline: headline("rent", rent, "Rents here are", "No rent is published here"),
+      figure: rent ? { value: usd(rent.value), label: STATE_TOPIC.rent.label, versus: versus(rent, usd) } : undefined,
+      why: "Rent is what a home costs those who do not own one, and what a buyer gives up by buying.",
+      body: <><Strip level={rent} low="Lowest" high="Highest" middle={middle} />{burden && <p className="bf-note">{pct(burden.value)} {STATE_TOPIC.burden.label}: {say("burden", burden)}{medians[burden.metric_id] != null ? ` (median state: ${pct(medians[burden.metric_id])})` : ""}.</p>}</> },
     { key: "tax", notes: <p>The median real estate tax owners report paying a year, from the Census’s five-year survey: the one measure of the tax bill published the same way for every state.</p>, section: "Cost", kicker: "Property taxes", standing: stand(tax), source: sourceOf(tax),
       headline: headline("tax", tax, "Property taxes here are", "No property tax is published here"),
       figure: tax ? { value: usd(tax.value), label: STATE_TOPIC.tax.label, versus: versus(tax, usd) } : undefined,
