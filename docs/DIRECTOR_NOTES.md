@@ -1478,3 +1478,43 @@ briefings.
 set against its state's median county. States are the one level left without one.
 
 Do not implement yet.
+
+## Filling data gaps, and saying why a figure is missing
+
+**Status:** Exploratory (owner, 2026-12-14). Not scheduled; would follow the queued work.
+
+A coverage check (2026-12-14) found the biggest gap is Pennsylvania, not missing or broken
+data:
+
+- Sources that cover only New Jersey (sale prices, assessments, tax rates, construction)
+  reach at most its 564 towns.
+- Zillow's home values reach about 1,082 of 3,135 towns, and most untracked towns are in
+  Pennsylvania.
+- Some data is too thin to publish everywhere: Zillow publishes rents for only 340 towns,
+  and mortgage-lending data (HMDA) reaches 1,164 towns, since small towns see too few loans
+  in one year.
+- The Census withholds results where too few homes were surveyed.
+
+Possible scope, in rough order of value:
+
+- **A reason for every blank**, e.g. "source covers New Jersey only", "the Census withholds
+  this, too few homes surveyed", "below Zillow's listing threshold". Most could come from
+  what each source already declares it covers, not from a stored row per town and measure.
+- **Lending pooled over 3 years** for towns too small for one, with the years shown.
+- **Check whether withheld Census figures already fall back to the county's figure** (the
+  rule that marks such answers "partial", ARCHITECTURE #329) before building anything.
+- **Research Pennsylvania equivalents** for the New Jersey-only sources. Candidates are the
+  State Tax Equalization Board's market values for each municipality and DCED's tax rates;
+  neither is verified. No free statewide sales file is known.
+
+Open question:
+
+- **Zillow values for towns Zillow doesn't track.** Turning ZIP figures into a town figure
+  would make a modelled value (SPEC principle 11). Many Pennsylvania towns share one ZIP, so
+  the figure could look more precise than it is, and Zillow's terms may not allow derived
+  values. One alternative: show the ZIP's own figure, labelled as the ZIP's.
+
+Not now: modelled small-area estimates, paid deed data (ARCHITECTURE #323), and a weekly
+automated fix run.
+
+Do not implement yet.
