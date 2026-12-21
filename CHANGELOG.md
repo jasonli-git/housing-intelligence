@@ -128,7 +128,7 @@ are not yet recorded here.
 
 - **The visual story *Diner capital*** (owner, 2026-12-20, ARCHITECTURE #594). Its count
   of diners depended on which map provider was read (241 on OpenStreetMap, 614 on
-  Overture) and so did its findings; its address now goes to the stories library. The
+  Overture) and so did its findings. Its address is not redirected. The
   diner counts still load and show on town pages.
 - **The visual story *How data gets rewritten*** (Milestone 71, ARCHITECTURE #585). `/changes`
   now leads with the same figures; the story's address redirects there.
