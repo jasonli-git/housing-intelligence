@@ -110,8 +110,7 @@ export default async function ChangesPage() {
               <dd>The publisher no longer gives the figure, for example a value above a survey&rsquo;s top code.</dd>
               <dt>± margins</dt>
               <dd>
-                A survey figure&rsquo;s margin of error at 90%, kept for revisions recorded from Oct 8,
-                2026; earlier records kept values alone.
+                <Glossed text="A survey figure’s margin of error at 90%, kept for revisions recorded from Oct 8, 2026; earlier records kept values alone." />
                 {report.recorded_since && <> Earlier values kept since {dayLabel(report.recorded_since)}.</>}
               </dd>
             </dl>
