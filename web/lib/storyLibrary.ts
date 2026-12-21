@@ -12,7 +12,7 @@ export const slugOf = (href: string) => href.replace(/^\/stories\//, "").replace
 export const ON_PLACE_PAGES: ReadonlySet<string> = new Set(["who-feels-housing-costs", "the-mortgage-market", "is-new-jersey-building", "price-ladder", "the-true-monthly-cost", "what-the-housing-is", "who-moves-in", "your-towns-time-machine", "what-a-house-buys-in-land", "sites-and-cleanup", "where-internet-reaches", "water-you-can-check", "when-the-power-goes-out", "health-in-context", "same-house-different-tax-bill", "where-the-workday-goes", "where-students-go", "the-winter-empty-shore", "income-and-home-value", "how-long-homes-sit", "the-hottest-counties", "is-today-unusual", "priciest-and-cheapest"]);
 export const LIBRARY_STORIES = STORIES.filter((story) => !ON_PLACE_PAGES.has(storySlug(story)));
 export const COLLECTIONS = [
-  { id: "jersey", title: "Only in New Jersey", description: "The state’s unmistakable character.", stories: ["the-wawa-line", "boroughitis", "the-pizza-bagel-line", "diner-capital", "whats-in-a-name", "the-starbucks-index", "court-circle-lane", "hometown-famous"] },
+  { id: "jersey", title: "Only in New Jersey", description: "The state’s unmistakable character.", stories: ["the-wawa-line", "boroughitis", "the-pizza-bagel-line", "whats-in-a-name", "the-starbucks-index", "court-circle-lane", "hometown-famous"] },
   // Milestone 70: Pennsylvania's own story first, then stories told with its figures;
   // right under New Jersey's own (owner, 2026-12-13).
   { id: "pennsylvania", title: "Only in Pennsylvania", description: "Its own divides, and its own figures.", stories: ["the-sheetz-wawa-line", "living-higher-pennsylvania", "where-you-can-see-the-stars-pennsylvania", "what-quiet-costs-pennsylvania", "the-hottest-counties-pennsylvania"] },
@@ -58,7 +58,6 @@ export const STORY_PREVIEWS: Record<string, string> = {
   "the-winter-empty-shore": "Shore towns with homes kept for the summer.",
   "the-wawa-line": "The Wawa–QuickChek divide, and home values on either side.",
   "the-starbucks-index": "What a town’s shops reveal about its home values.",
-  "diner-capital": "Where the diners are, per resident.",
   "the-leafy-premium": "Tree cover around homes, and how it relates to price.",
   "court-circle-lane": "What street names reveal about a town’s age and prices.",
   "living-higher": "How high homes sit above sea level, and what they cost.",

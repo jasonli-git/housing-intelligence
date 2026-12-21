@@ -164,22 +164,6 @@ export const REVIEWS: Record<string, StoryReview> = {
     ideas: ["A version for Pennsylvania: its sources, noise and night lights included, read it since Milestone 69 (ARCHITECTURE #566).", "Population change 2010 to 2020 as rising and falling spikes."],
   },
   // Reviewed 2026-12-03 for the posting order's December slots.
-  "diner-capital": {
-    status: "live",
-    reviewed: "2026-12-04",
-    sources: [
-      { id: "overture_places", use: "diners and Starbucks by county and town (from 2026-12-04)", asOf: "release 2026-11-18.0, fetched 2026-12-04",
-        coverage: "614 diners, against about 500–600 often cited for New Jersey; 296 Starbucks of about 345 (~86%). Cape May the most for its size (30.5 per 100,000); diners ahead of Starbucks in 20 of 21 counties" },
-      { id: "census_acs", use: "residents, the denominator", asOf: "2020–2024 ACS" },
-    ],
-    issues: [
-      "A diner is what Overture files as one: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so the count runs somewhat high.",
-    ],
-    ideas: [
-      "Before 2026-12-04 it read OpenStreetMap, the last story to: 241 diners and 239 Starbucks (~69%), with Salem the most diners for its size (10.7 per 100,000) and diners ahead of Starbucks in 10 of 21 counties. On Overture's 2026-10-21.0 release, Cape May (29.5) and 20 of 21 (reviewed 2026-12-03).",
-    ],
-  },
-
   "the-winter-empty-shore": {
     status: "live",
     reviewed: "2026-12-03",
@@ -310,7 +294,6 @@ export const POSTING_ORDER: Posting[] = [
   { date: "2026-12-07", slug: "where-you-can-see-the-stars", state: "posted" },
   { date: "2026-12-11", slug: "boroughitis", state: "planned" },
   { date: "2026-12-14", slug: "pricier-towns", state: "planned" },
-  { date: "2026-12-18", slug: "diner-capital", state: "planned" },
   { date: "2026-12-21", slug: "the-winter-empty-shore", state: "planned" },
   { date: "2027-01-08", slug: "court-circle-lane", state: "planned" },
   { date: "2027-01-11", slug: "same-house-different-tax-bill", state: "planned" },

@@ -17,7 +17,7 @@ it("shows the feature and five labelled rails with real story links", () => {
   expect(screen.getByRole("link", { name: /Where South Jersey/ }).getAttribute("href")).toBe("/stories/the-wawa-line");
   expect(screen.getAllByRole("region")).toHaveLength(5);
   const rail = screen.getByRole("region", { name: "Only in New Jersey" });
-  expect(within(rail).getAllByRole("link")).toHaveLength(8);
+  expect(within(rail).getAllByRole("link")).toHaveLength(7);
   expect(screen.getByRole("button", { name: "Previous stories in Only in New Jersey" }).hasAttribute("disabled")).toBe(true);
   expect(rail.querySelector(".library-rail-head .library-arrow")).toBeNull();
   expect(rail.querySelectorAll(".library-rail-stage > .library-arrow")).toHaveLength(2);
@@ -41,7 +41,7 @@ it("view all opens the chosen collection without losing other stories", () => {
   render(<StoryLibrary />);
   fireEvent.click(within(screen.getByRole("region", { name: "Only in New Jersey" })).getByRole("button", { name: /View all/ }));
   expect((screen.getByRole("combobox", { name: "Collection" }) as HTMLSelectElement).value).toBe("jersey");
-  expect(screen.getAllByRole("link")).toHaveLength(8);
+  expect(screen.getAllByRole("link")).toHaveLength(7);
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "all" } });
   expect(screen.getAllByRole("link")).toHaveLength(LIBRARY_STORIES.length);
 });
