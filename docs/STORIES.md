@@ -7,7 +7,7 @@ sources stood when last reviewed.
 Decisions about how the stories are built are in [ARCHITECTURE.md](ARCHITECTURE.md);
 open work is in [TODO.md](TODO.md), and ideas here are not decided.
 
-## All stories (47)
+## All stories (46)
 
 | Story | Where it appears | Share image | Status | Reviewed |
 |---|---|---|---|---|
@@ -37,7 +37,6 @@ open work is in [TODO.md](TODO.md), and ideas here are not decided.
 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | place pages | yes | live | 2026-12-03 |
 | [The Wawa line](../web/app/stories/the-wawa-line/page.tsx) | featured, Only in New Jersey | yes | live | 2026-11-03 |
 | [The Starbucks index](../web/app/stories/the-starbucks-index/page.tsx) | Only in New Jersey | yes | live | 2026-11-03 |
-| [Diner capital](../web/app/stories/diner-capital/page.tsx) | Only in New Jersey | yes | live | 2026-12-04 |
 | [The leafy premium](../web/app/stories/the-leafy-premium/page.tsx) | The feel of a place | yes | not yet reviewed | — |
 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | Only in New Jersey | yes | live | 2026-12-03 |
 | [Living higher](../web/app/stories/living-higher/page.tsx) | The feel of a place | yes | live | 2026-12-03 |
@@ -78,7 +77,6 @@ Two stories a week on X and Bluesky, Mondays and Fridays at 9 AM Eastern, from 2
 | 2026-12-07 | [Where you can see the stars](../web/app/stories/where-you-can-see-the-stars/page.tsx) | posted |
 | 2026-12-11 | [Boroughitis](../web/app/stories/boroughitis/page.tsx) | planned |
 | 2026-12-14 | [What goes with pricier towns](../web/app/stories/pricier-towns/page.tsx) | planned |
-| 2026-12-18 | [Diner capital](../web/app/stories/diner-capital/page.tsx) | planned |
 | 2026-12-21 | [The winter-empty Shore](../web/app/stories/the-winter-empty-shore/page.tsx) | planned |
 | 2027-01-08 | [Court, Circle, Lane](../web/app/stories/court-circle-lane/page.tsx) | planned |
 | 2027-01-11 | [Same house, different tax bill](../web/app/stories/same-house-different-tax-bill/page.tsx) | planned |
@@ -203,23 +201,6 @@ Reviewed 2026-11-03 · live
 
 - Before 2026-11-03 the bubbles were 8 chains with groups as small as 13 towns; the list now holds 13 kinds of place, each in 25 to two in three of the towns (ARCHITECTURE #471).
 - Before Milestone 60 it read OpenStreetMap (Starbucks ~69%, Dunkin' ~74%): more Starbucks than Dunkin' +25%, a Starbucks +5%, a Dunkin' −15%; on Overture +34%, +0% and −17%.
-
-### Diner capital
-
-Reviewed 2026-12-04 · live
-
-| Source | Used for | As of | Coverage |
-|---|---|---|---|
-| `overture_places` | diners and Starbucks by county and town (from 2026-12-04) | release 2026-11-18.0, fetched 2026-12-04 | 614 diners, against about 500–600 often cited for New Jersey; 296 Starbucks of about 345 (~86%). Cape May the most for its size (30.5 per 100,000); diners ahead of Starbucks in 20 of 21 counties |
-| `census_acs` | residents, the denominator | 2020–2024 ACS | — |
-
-**Issues**
-
-- A diner is what Overture files as one: about 58% are named a diner, and a sample of 40 held a few that are not (a gas utility, cafés), so the count runs somewhat high.
-
-**Ideas** (not decided)
-
-- Before 2026-12-04 it read OpenStreetMap, the last story to: 241 diners and 239 Starbucks (~69%), with Salem the most diners for its size (10.7 per 100,000) and diners ahead of Starbucks in 10 of 21 counties. On Overture's 2026-10-21.0 release, Cape May (29.5) and 20 of 21 (reviewed 2026-12-03).
 
 ### Court, Circle, Lane
 

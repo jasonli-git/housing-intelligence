@@ -12,7 +12,7 @@ and not a chatbot: pages, maps, tools, reports and an API are the product, and a
 optional AI layer only explains figures that were already computed.
 
 > **Status — <!-- fill:version -->v0.50.0 (2026-10-08)<!-- /fill -->, updated
-> 2026-12-13.** Versions 1 and 2 are complete and Version 3 is under way. New Jersey is
+> 2026-12-20.** Versions 1 and 2 are complete and Version 3 is under way. New Jersey is
 > published in full: the state, <!-- fill:counties -->21<!-- /fill --> counties,
 > <!-- fill:towns -->564<!-- /fill --> towns and <!-- fill:zips -->598<!-- /fill --> ZIP
 > codes, plus five tools. Pennsylvania, the second state, has its
@@ -23,9 +23,11 @@ optional AI layer only explains figures that were already computed.
 >
 > **Latest.** County briefings: every county in New Jersey and Pennsylvania now opens a
 > short briefing, set against its state's median county, with a slide on the spread
-> between its cheapest and dearest towns. The full page is one switch away.
+> between its cheapest and dearest towns. The full page is one switch away. The visual
+> story *Diner capital* was taken down on 2026-12-20: its count of diners, and its
+> findings, changed with the map provider it read.
 >
-> **Next.** Milestone 65, county briefings, is the one planned. See [ROADMAP.md](docs/ROADMAP.md) and
+> **Next.** Milestone 72, state briefings, is in review. See [ROADMAP.md](docs/ROADMAP.md) and
 > [CHANGELOG.md](CHANGELOG.md).
 
 [SPEC.md](docs/SPEC.md) says what the platform is for, [ARCHITECTURE.md](docs/ARCHITECTURE.md) how

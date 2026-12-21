@@ -12,8 +12,9 @@ included; staging keeps the points inside New Jersey's towns), 82 MB, 24 seconds
 **Why it is here.** OpenStreetMap, volunteer-mapped, held about 69% of New Jersey's
 Starbucks, 74% of its Dunkin' and 40% of its pizzerias against outside counts; Overture
 held about 86%, 99% and more than all of them (closed and doubled listings, which
-staging filters). The Starbucks index and the pizza–bagel line read it; the Wawa line
-and Diner capital stay on OpenStreetMap (`osm_nj`). Docs: docs/STORIES.md.
+staging filters). The Starbucks index, the pizza–bagel line and the Wawa line read it.
+Diner capital read its diner counts until it was taken down on 2026-12-20 (ARCHITECTURE
+#594); the counts still load, for the town pages. Docs: docs/STORIES.md.
 
 **Licence.** The places theme is CDLA Permissive 2.0 and Apache 2.0, by source; it holds
 no OpenStreetMap data and so carries no share-alike. Each source's credit is in
