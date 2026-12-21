@@ -126,12 +126,12 @@ export default async function SourcesPage() {
               >
                 <h2>{institution.publisher}</h2>
                 {institution.license && (
-                  <p className={styles.publisherLicence}>
+                  <p className={styles.publisherLicence} data-terms="off">
                     {institution.license}
                   </p>
                 )}
                 {shared?.map((notice) => (
-                  <blockquote className={styles.notice} key={notice}>
+                  <blockquote className={styles.notice} key={notice} data-terms="off">
                     {linked(notice)}
                   </blockquote>
                 ))}
@@ -195,7 +195,7 @@ export default async function SourcesPage() {
                         </p>
                         {!shared &&
                           source.notices?.map((notice) => (
-                            <blockquote className={styles.notice} key={notice}>
+                            <blockquote className={styles.notice} key={notice} data-terms="off">
                               {linked(notice)}
                             </blockquote>
                           ))}

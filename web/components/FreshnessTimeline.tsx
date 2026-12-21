@@ -85,12 +85,16 @@ export function FreshnessTimeline({ sources, builtAt }: { sources: SourceFreshne
     <figure className={styles.timeline}>
       {/* On a phone the axis keeps a readable size and scrolls sideways, opening on the
           recent end (`row-reverse`), where most marks are. */}
-      <div className={styles.timelineScroll} tabIndex={0} role="group" aria-label="Timeline of sources">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`${dated.length} sources placed by the last month their figures describe, from ${first} to ${last}. The table below lists each.`}
+      {/* The drawing is hidden from assistive technology and described on its scroll box:
+          an image may not hold links, even ones kept out of the tab order (axe
+          nested-interactive, which stopped the 2026-12-20 deploy). */}
+      <div
+        className={styles.timelineScroll}
+        tabIndex={0}
+        role="group"
+        aria-label={`Timeline of sources: ${dated.length} sources placed by the last month their figures describe, from ${first} to ${last}. The table below lists each.`}
       >
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
         {years.map((year, i) => (
           <g key={year} className={styles.axis}>
             <line x1={(i / years.length) * W} x2={(i / years.length) * W} y1={8} y2={base + 6} />
