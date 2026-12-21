@@ -164,11 +164,15 @@ SERIES_ONLY_LEVELS = ("census_region", "census_division")
 
 
 def _series_only_regions(engine_conn) -> set[int]:  # type: ignore[no-untyped-def]
-    """Ids of the regions published as a record and a series, nothing more."""
+    """Ids of the regions published as a record and a series, nothing more: the Census
+    regions and divisions, and the states held only for comparison (Milestone 72)."""
     return {
         row.region_id
         for row in engine_conn.execute(
-            text("SELECT region_id FROM regions WHERE level::text = ANY(:levels)"),
+            text(
+                "SELECT region_id FROM regions "
+                "WHERE level::text = ANY(:levels) OR NOT covered"
+            ),
             {"levels": list(SERIES_ONLY_LEVELS)},
         )
     }
@@ -480,7 +484,7 @@ def _state_names(engine_conn) -> dict[str, str]:  # type: ignore[no-untyped-def]
     return {
         row.state_code: row.name
         for row in engine_conn.execute(
-            text("SELECT state_code, name FROM regions WHERE level = 'state'")
+            text("SELECT state_code, name FROM regions WHERE level = 'state' AND covered")
         )
     }
 

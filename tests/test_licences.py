@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from hip.analytics.compute import RATES, RATIOS, WINDOW_RATIOS
+from hip.analytics.compute import RATES, RATIOS, WINDOW_RATES, WINDOW_RATIOS
 from hip.config import (
     LICENCE_ORDER,
     Metric,
@@ -40,7 +40,8 @@ def test_every_calculated_metric_declares_the_inputs_it_is_computed_from() -> No
         if metric.inputs
     }
     computed = {
-        metric_id: sorted([a, b]) for metric_id, a, b, _ in RATIOS + WINDOW_RATIOS + RATES
+        metric_id: sorted([a, b])
+        for metric_id, a, b, *_ in RATIOS + WINDOW_RATIOS + RATES + WINDOW_RATES
     }
     assert declared == computed
 

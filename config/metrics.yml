@@ -1085,6 +1085,7 @@ metrics:
     source_id: census_acs
     record_type: survey
     ranked: false
+    ranked_states: true
 
   acs_renter_severe_burden:
     label: Renters paying half their income or more
@@ -2038,6 +2039,23 @@ metrics:
     source_id: fema_nfip_claims
     record_type: administrative
     ranked: false
+    changed: false
+
+  # Milestone 72: the state briefing's flood figure, comparable across all 50 states,
+  # where the flood-zone share is published only for the covered states' places.
+  fema_flood_claims_per_1000:
+    label: Flood insurance claims a year per 1,000 homes
+    unit: per_1000_homes
+    frequency: annual
+    direction: lower_is_better
+    description: >-
+      National Flood Insurance Program claims on which anything was paid, a year over
+      the last ten complete years, per 1,000 homes in the latest Census survey. Only
+      insured homes claim, so this measures insured flood loss, not every flooded home.
+      Published for states, to set a covered state among the 50.
+    source_id: hip_derived
+    record_type: calculated
+    inputs: [fema_flood_claims, acs_housing_units]
     changed: false
 
   fema_flood_claims_paid:
@@ -3102,6 +3120,7 @@ metrics:
     record_type: administrative
     originator: Realtor.com
     ranked: false
+    ranked_states: true
     changed: false
     shown: false
 

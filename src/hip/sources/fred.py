@@ -22,7 +22,7 @@ from __future__ import annotations
 import os
 from typing import ClassVar
 
-from hip.config import ConfigError
+from hip.config import FIFTY_STATES, ConfigError, fips_for
 from hip.sources.base import ReleaseRef, SourceAdapter
 
 BASE_URL = "https://api.stlouisfed.org/fred/series/observations"
@@ -38,6 +38,11 @@ SERIES: dict[str, tuple[str, str | None]] = {
     # "citation required", which the source's display-only class already honours.
     "dom_34": ("MEDDAYONMARNJ", None),
     **{f"dom_34{c:03d}": (f"MEDDAYONMAR34{c:03d}", None) for c in range(1, 42, 2)},
+    # Every other state's (Milestone 72): the 50-state comparison a covered state's
+    # briefing is set against, and Pennsylvania's own.
+    **{
+        f"dom_{fips_for(s)}": (f"MEDDAYONMAR{s}", None) for s in FIFTY_STATES if s != "NJ"
+    },
     # The home page's national scoreboard (Milestone 57, 2026-10-24): what the market is
     # doing now, beside the rate and FHFA's prices. Each layer is its FRED series id.
     # Realtor.com's three: listings for sale, how many had a price cut, and how long

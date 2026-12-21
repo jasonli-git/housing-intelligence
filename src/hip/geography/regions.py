@@ -23,7 +23,7 @@ from pathlib import Path
 
 import duckdb
 
-from hip.config import GeographyScope
+from hip.config import FIFTY_STATES, GeographyScope
 
 # TIGER layer -> the region level it produces.
 LEVEL_BY_LAYER = {
@@ -118,7 +118,10 @@ def build_regions(
             state_code   VARCHAR NOT NULL,
             parent_geoid VARCHAR,
             parent_level VARCHAR,
-            geom_wkb     BLOB    NOT NULL
+            geom_wkb     BLOB    NOT NULL,
+            -- False only for the states held to rank the covered ones among the 50
+            -- (Milestone 72): a state row and its outline, nothing below it.
+            covered      BOOLEAN NOT NULL DEFAULT TRUE
         )
         """
     )
@@ -126,14 +129,32 @@ def build_regions(
     con.execute(
         f"""
         INSERT INTO {STAGING_TABLE}
+            (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+             geom_wkb)
         SELECT statefp, 'state', name, name, state_code, NULL, NULL, geom_wkb
         FROM scope_state
         """
     )
+    # The other states of the 50, for comparison only: not covered, no level below them.
+    others = [s for s in FIFTY_STATES if s not in states]
+    if others:
+        other_list = ", ".join(f"'{s}'" for s in others)
+        con.execute(
+            f"""
+            INSERT INTO {STAGING_TABLE}
+                (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+                 covered, geom_wkb)
+            SELECT GEOID, 'state', NAME, NAME, STUSPS, NULL, NULL, FALSE, geom_wkb
+            FROM src_state
+            WHERE STUSPS IN ({other_list})
+            """
+        )
 
     con.execute(
         f"""
         INSERT INTO {STAGING_TABLE}
+            (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+             geom_wkb)
         SELECT c.GEOID, 'county', c.NAME, c.NAMELSAD, s.state_code,
                s.statefp, 'state', c.geom_wkb
         FROM src_county c
@@ -146,6 +167,8 @@ def build_regions(
     con.execute(
         f"""
         INSERT INTO {STAGING_TABLE}
+            (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+             geom_wkb)
         SELECT m.GEOID, 'municipality', m.NAME, m.NAMELSAD, s.state_code,
                m.STATEFP || m.COUNTYFP, 'county', m.geom_wkb
         FROM src_cousub m
@@ -157,6 +180,8 @@ def build_regions(
     con.execute(
         f"""
         INSERT INTO {STAGING_TABLE}
+            (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+             geom_wkb)
         -- `name` is already NAMELSAD here ("Census Tract 1.01"), so both columns agree.
         SELECT t.GEOID, 'tract', t.NAMELSAD, t.NAMELSAD, s.state_code,
                t.STATEFP || t.COUNTYFP, 'county', t.geom_wkb
@@ -206,6 +231,8 @@ def _insert_zctas(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(
         f"""
         INSERT INTO {STAGING_TABLE}
+            (geoid, level, name, name_lsad, state_code, parent_geoid, parent_level,
+             geom_wkb)
         -- A ZCTA's name is its own code; TIGER publishes no name columns for the
         -- layer at all, so both name columns carry the GEOID.
         SELECT z.GEOID20, 'zip', z.GEOID20, z.GEOID20, best.state_code,

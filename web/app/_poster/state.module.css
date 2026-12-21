@@ -79,6 +79,17 @@
 .infographic .quartiles div { color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); }
 .infographic .quartiles b { color: inherit; }
 .infographic .line { color: inherit; }
+/* Among the 50 states (Milestone 72): the briefing's figures, one row each. */
+.among { overflow-x: auto; }
+.among table { width: 100%; border-collapse: collapse; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.among th, .among td { padding: 9px 12px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.among thead th { font-weight: 600; color: var(--text-secondary); }
+.among tbody th { font-weight: 500; }
+.among td:nth-child(2), .among td:nth-child(3) { text-align: right; white-space: nowrap; }
+.among thead th:nth-child(2), .among thead th:nth-child(3) { text-align: right; }
+.among td:last-child { color: var(--text-secondary); }
+/* The labels are lower case in the source, so a glossary word matches its first use. */
+.among tbody th::first-letter { text-transform: uppercase; }
 .rentBars { display: grid; gap: 7px; font-size: var(--text-small); }
 .rentBars > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem; gap: 10px; align-items: center; }
 .rentBars > div:nth-child(4) { margin-top: 8px; }

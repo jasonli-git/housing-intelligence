@@ -84,7 +84,7 @@ describe("a town's briefing and full page (#520)", () => {
   });
 
   it("keeps the full page at the address of a ZIP code or a Pennsylvania town, which have no briefing", () => {
-    for (const id of [3283, 402561, 394363, 1]) {
+    for (const id of [3283, 402561, 394363]) {
       expect(hasBriefing(id)).toBe(false);
       expect(fullPath(id)).toBe(regionPath(id));
     }
@@ -95,5 +95,13 @@ describe("a town's briefing and full page (#520)", () => {
     expect(fullPath(4)).toBe("/nj/hudson-county/full");
     expect(hasBriefing(393733)).toBe(true);
     expect(fullPath(393733)).toBe("/pa/allegheny-county/full");
+  });
+
+  it("gives each covered state a briefing at its address, its full page at /full (Milestone 72)", () => {
+    expect(hasBriefing(1)).toBe(true);
+    expect(fullPath(1)).toBe("/states/new-jersey/full");
+    expect(fullPath(393710)).toBe("/states/pennsylvania/full");
+    // The nation is the home page, not a briefing.
+    expect(hasBriefing(16828)).toBe(false);
   });
 });

@@ -81,8 +81,35 @@
 {% endmacro %}
 
 
-{# `zip=false` for a series Zillow publishes for counties and cities only: ZHVI's tiers. #}
-{% macro zillow_observations(source_id, zip=true) %}
+{#
+  A state file (Milestone 72) has no `State` column and no FIPS: the region name is the
+  state's own name, matched to `regions` by hip.geography.matching. Every state is kept,
+  since a covered state is ranked among all 50.
+#}
+{% macro zillow_states(source_id) %}
+    {%- set path = var("parquet_dir") ~ "/" ~ source_id ~ "/" ~ var("zillow_vintage") ~ "/state.parquet" -%}
+    select
+        '{{ source_id }}'      as source_id,
+        'state'                as layer,
+        RegionName             as region_name,
+        null                   as fips_key,
+        null                   as county_name,
+        null                   as state_code,
+        strptime(period, '%Y-%m-%d')::date as period_start,
+        value
+    from (
+        unpivot (select * from read_parquet('{{ path }}'))
+        on columns('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        into name period value value
+    )
+    cross join {{ zillow_guard(path, source_id, 'state') }} as guard
+    where value is not null and guard.layout_ok
+{% endmacro %}
+
+
+{# `zip=false` for a series Zillow publishes for counties and cities only: ZHVI's tiers.
+   `state=true` for the one whose state file is read too: ZHVI itself. #}
+{% macro zillow_observations(source_id, zip=true, state=false) %}
     {{ zillow_level(source_id, 'county', 'StateCodeFIPS || MunicipalCodeFIPS', 'null') }}
 
     union all
@@ -93,5 +120,11 @@
     union all
 
     {{ zillow_level(source_id, 'zip', 'null', 'CountyName') }}
+    {%- endif %}
+    {%- if state %}
+
+    union all
+
+    {{ zillow_states(source_id) }}
     {%- endif %}
 {% endmacro %}
