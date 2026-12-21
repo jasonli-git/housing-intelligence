@@ -33,9 +33,7 @@ still outstanding and moved to Housekeeping.
 
 On `milestone/m72-state-briefings` (owner, 2026-12-15). Scope and decisions: the Director
 Note "Decision: state briefings, then one national reading". Milestones 65, 69, 70 and 71
-merged on 2026-12-13 and 2026-12-14 and reach the live site with Friday 2026-12-18's
-refresh; ROADMAP marks them done after, and the README's new screenshots appear then.
-This milestone adds sources, so it merges after that refresh, not before.
+went live on 2026-12-21: Friday 2026-12-18's refresh was skipped, and was run by hand.
 
 - [x] The 48 other states as regions marked not covered; nothing publishes them (#587).
 - [x] State-level figures for the 50 states: Census survey, SAIPE income, FHFA's state
@@ -46,7 +44,8 @@ This milestone adds sources, so it merges after that refresh, not before.
 - [x] `/states/<state>` opens the briefing; today's page moves to `/states/<state>/full`.
 - [x] A rent slide, and "Among the 50 states" on the full page (#593).
 - [x] Docs pass (CHANGELOG, README, ROADMAP).
-- [ ] A full build, PR; merge after Friday 2026-12-18's refresh, with approval.
+- [x] A full build and PR; merged after the 2026-12-21 refresh, with approval.
+- [ ] Migration 0041 on the live warehouse, then a refresh and deploy.
 
 Note: built and checked against a copy of the warehouse (`hip_m72`, `data/m72`), so the
 Friday refresh on `main` is untouched. After merge the live warehouse needs migration

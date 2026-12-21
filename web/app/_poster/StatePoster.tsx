@@ -199,9 +199,11 @@ export async function StatePoster({ covered }: { covered: CoveredState }) {
         {head(<h2>Among the 50 states</h2>, <p>How does {covered.name} compare with the other states?</p>)}
         <div className={state.among}>
           <table>
-            <caption className="visually-hidden">{covered.name}’s figures among the 50 states, with the median state’s</caption>
-            <thead><tr><th scope="col">Measure</th><th scope="col">{covered.name}</th><th scope="col">Median state</th><th scope="col">Among the 50</th><th scope="col">Source</th></tr></thead>
-            <tbody>{amongRows.map((r) => <tr key={r.topic}><th scope="row">{r.label[0].toUpperCase() + r.label.slice(1)}</th><td>{r.value}</td><td>{r.median ?? "—"}</td><td>{r.among}</td><td>{r.source}</td></tr>)}</tbody>
+            {/* No "median" here, and "The median state" below: the word's first use must be one a
+                reader sees, in the lower case the rest of the page uses (#389). */}
+            <caption className="visually-hidden">{covered.name}’s figures among the 50 states, by measure</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">{covered.name}</th><th scope="col">The median state</th><th scope="col">Among the 50</th><th scope="col">Source</th></tr></thead>
+            <tbody>{amongRows.map((r) => <tr key={r.topic}><th scope="row">{r.label}</th><td>{r.value}</td><td>{r.median ?? "—"}</td><td>{r.among}</td><td>{r.source}</td></tr>)}</tbody>
           </table>
           <p className={state.note}>Each state’s figure is measured the same way in every state, so the 50 can be set side by side. Washington, D.C. and Puerto Rico are left out.</p>
         </div>
