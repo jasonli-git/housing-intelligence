@@ -21,7 +21,8 @@ The user retains final approval authority for merging work into `main`.
 
 Milestone work follows the `project-architect` skill. This file governs the Git,
 review, and hand-off layer around it; the skill governs the architecture-first,
-approval-gated, one-milestone-at-a-time process itself.
+approval-gated, one-milestone-at-a-time process itself. Where they differ, this file
+wins: on small PRs, code comments and automated review (owner, 2026-12-26).
 
 ## Git safety
 
@@ -50,47 +51,94 @@ Never merge into `main` without explicit user approval.
 Do not perform normal development directly on `main`.
 Work should enter `main` through pull requests.
 
+## Pull requests: small, one task each
+
+A milestone lands as a series of small PRs straight into `main`, not as one milestone PR.
+Non-milestone work follows the same rules.
+
+- **One PR = one task**, coherent on its own, with tests for what it adds.
+- **Size:** at most 400 changed lines, not counting Markdown, lock files or
+  `web/lib/placeRoutes.json`. GitHub checks it with `scripts/check-pr-size.sh`. If a task
+  cannot fit, split it before writing it. If it truly cannot be split, say why in the PR
+  description and ask the user to add the `large-pr-ok` label. Never add the label
+  yourself.
+- **`main` stays shippable:** the Friday refresh deploys whatever is on `main`. A feature
+  that is not finished stays unwired (no link, route or published artifact a reader can
+  reach) until its last PR.
+- **Migrations:** the refresh does not run them. A PR that adds one says so, and
+  `make migrate` runs on the live warehouse, with the user's approval, right after the
+  merge.
+- **Docs:** update `TODO.md` in every PR that finishes or reveals work, and
+  `ARCHITECTURE.md` when it makes a decision. `ROADMAP.md`, `CHANGELOG.md`, the spec drift
+  check and the milestone completion report go in the milestone's last PR.
+
+## Code comments
+
+Write no new comments in code: no inline, block, doc or `TODO:` comments. The reasoning
+behind non-obvious code goes in `ARCHITECTURE.md`; unfinished work goes in `TODO.md`.
+
+- **Not comments for this rule:** lines a tool reads (`# noqa`, `# type: ignore`,
+  `eslint-disable`, shebangs), and text that becomes output: `hip` command help, API
+  descriptions, `make help`'s `##` lines.
+- **Existing comments go as code changes.** When you change a function or block, remove its
+  comments in the same PR, moving any reasoning still worth keeping to `ARCHITECTURE.md`.
+  Do not strip files you are not otherwise changing. If removing them would take the PR
+  over the size limit, leave them for a PR of their own.
+
+## No AI attribution
+
+Commits, PR descriptions and merge messages carry no `Co-Authored-By` line for Claude or
+any other AI, and no "Generated with" footer. `.claude/settings.json` turns both off.
+
+## Automated review: in-session only, no extra cost
+
+- **Every PR with code, Codex's included:** after it is opened, spawn a fresh subagent on
+  Sonnet (`model: sonnet`) to run `/code-review <level>` against it. Fix the real findings
+  on the same branch and push. Report what the review found and what was fixed or
+  dismissed, with the reason, then stop for the user's review.
+- **Always name the level.** `/code-review` with no level reuses the last one typed.
+
+  | PR touches | Level |
+  |------------|-------|
+  | Warehouse loads, migrations, publishing, deploys, rollback, redirects, or the property-tax lookup and its Daniel's Law removals | `high` |
+  | Any other code | `medium` |
+  | Markdown only | skip |
+
+  `xhigh` and `max` only when the user asks. Leave the subagent's own effort unset.
+- **Never** run `/code-review ultra` or any review billed to an API key or usage credits
+  without the user's explicit yes for that PR.
+
 ## Official milestone workflow
 
-Claude owns official project milestones.
-
-Each milestone should normally receive its own branch from the latest `main`:
+Claude owns official project milestones. Each task gets its own branch from the latest
+`main`:
 
 ```text
-milestone/m<number>-<short-description>
+m<number>/<task-slug>
 ```
 
 Examples:
 
 ```text
-milestone/m12-performance
-milestone/m13-affordability-forecasting
+m73/national-measures
+m73/reading-number-checks
 ```
 
-When beginning a milestone:
+For each task:
 
-1. Confirm the working tree is safe.
-2. Start from the current `main`.
-3. Create or switch to the milestone branch.
-4. Perform the milestone using the existing project-architect workflow.
-5. Keep all implementation, tests, milestone documentation updates, and
-   integration fixes on that milestone branch.
-6. Do not create sub-branches for ordinary milestone tasks unless explicitly
-   requested.
+1. Confirm the working tree is safe, and start from the current `main`.
+2. Implement the task and its tests, using the project-architect workflow.
+3. Run the relevant tests, linting, type checking and builds. Run `make test-all` before
+   asking to merge a PR that changes Python.
+4. For a page that is new or rebuilt, run `web/scripts/check-terms.mjs` and
+   `check-accessibility.mjs` on it: a deploy runs them, and stops if they fail. Name the
+   page, since both default to a fixed list: `TERMS_ORIGIN` and `TERMS_PAGES`,
+   `A11Y_ORIGIN` and `A11Y_PATHS`. Add a new kind of page to both default lists.
+5. Commit, push, open the pull request, and run the automated review.
+6. Report the PR, the review and the verification results, then stop for the user.
 
-When the milestone is complete:
-
-1. Run relevant tests.
-2. Run applicable linting, type checking, and builds.
-3. Perform the project-architect documentation update pass.
-4. Commit completed work.
-5. Push the milestone branch.
-6. Open a pull request into `main`.
-7. Report the PR and verification results.
-8. Stop for user review.
-
-Do not merge the milestone PR until the user explicitly approves the merge.
-After successful merge, the milestone branch may be deleted.
+Do not merge until the user explicitly approves. After a merge, delete the branch and
+start the next task from the updated `main`. Do not begin the next milestone unasked.
 
 ## Canonical project documentation
 
@@ -146,6 +194,7 @@ When asked to review a Codex pull request:
    - assumptions
    - impact on canonical documentation
 5. Do not assume the handoff is correct merely because Codex wrote it.
+6. Run the automated review above, and report its findings with your own.
 
 Claude may review the PR while currently checked out elsewhere.
 
@@ -216,9 +265,9 @@ verification
   ↓
 push
   ↓
-pull request → main
+pull request → main (size check)
   ↓
-review/fixes on same branch
+automated review, fixes on same branch
   ↓
 user approval
   ↓

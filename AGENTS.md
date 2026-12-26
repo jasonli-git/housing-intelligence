@@ -68,6 +68,36 @@ Use concise commit messages describing the actual change.
 
 Do not ask permission before every normal commit.
 
+## Pull requests: small, one task each
+
+- One PR is one task, coherent on its own, with tests for what it adds.
+- At most 400 changed lines, not counting Markdown, lock files or
+  `web/lib/placeRoutes.json`. GitHub checks it with `scripts/check-pr-size.sh`. If the task
+  cannot fit, stop and propose how to split it before writing it. If it truly cannot be
+  split, say why in the PR description and ask me to add the `large-pr-ok` label. Never add
+  the label yourself.
+- `main` stays shippable: the Friday refresh deploys whatever is on it. Leave an unfinished
+  feature unwired, with nothing a reader can reach.
+- The refresh does not run migrations. Say so in the PR description and the handoff when a
+  PR adds one.
+
+## Code comments
+
+Write no new comments in code: no inline, block, doc or `TODO:` comments. Put the reasoning
+behind non-obvious code in the handoff, for Claude to move to `docs/ARCHITECTURE.md`.
+
+- Lines a tool reads (`# noqa`, `# type: ignore`, `eslint-disable`, shebangs) and text that
+  becomes output (`hip` command help, API descriptions, `make help`'s `##` lines) are not
+  comments for this rule.
+- When you change a function or block, remove its existing comments in the same PR, and note
+  in the handoff any reasoning worth keeping. Do not strip files you are not otherwise
+  changing. If removing them would take the PR over the size limit, leave them.
+
+## No AI attribution
+
+Commits and PR descriptions carry no `Co-Authored-By` line for an AI and no "Generated with"
+footer.
+
 ## Task completion workflow
 
 When the assigned task is complete:
@@ -84,7 +114,7 @@ When the assigned task is complete:
    - verification results
    - handoff file path
    - pull request
-8. Stop and wait for review.
+8. Stop and wait for review. Claude reviews the pull request, with an automated review alongside.
 
 Do not merge the pull request without explicit user approval.
 

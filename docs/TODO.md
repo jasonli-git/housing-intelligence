@@ -29,12 +29,19 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — nothing in progress
+## Now — working practices, then the domain move
 
-Milestone 72, state briefings, went live with Friday 2026-12-25's refresh
-([CHANGELOG.md](../CHANGELOG.md), ARCHITECTURE #587–#593). Milestone 73, one national
-reading on the home page, is planned and not started; [ROADMAP.md](ROADMAP.md) lists what
-is still open for it.
+Owner, 2026-12-26: tighten how changes reach `main` before the domain move (Open, *Before a
+third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
+
+- [x] The rules in CLAUDE.md and AGENTS.md, and the PR size check (ARCHITECTURE #595).
+- [ ] CI on every pull request, then required on `main` (*Checks and agent guardrails*).
+- [ ] The glossary and accessibility checks on changed pages before a merge, not only at
+      deploy: they stopped the 2026-12-20 deploy.
+- [ ] The Friday refresh stops at once, with an alert, when the warehouse needs a migration.
+
+Milestone 73, one national reading on the home page, is planned and not started;
+[ROADMAP.md](ROADMAP.md) lists what is still open for it.
 
 ## Open
 
@@ -413,10 +420,10 @@ from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 
 ### Checks and agent guardrails (owner, 2026-12-01)
 
-Nothing outside this Mac checks a change before it reaches `main`: there is no CI,
-and the tests, lint and type checks run only when an agent or the owner runs them. The
-ideas from the same review that were not approved as work are in DIRECTOR_NOTES.md,
-"Tooling worth trying".
+Only a PR's size is checked outside this Mac before it reaches `main` (#595): the tests,
+lint and type checks run only when an agent or the owner runs them. The ideas from the
+same review that were not approved as work are in DIRECTOR_NOTES.md, "Tooling worth
+trying".
 
 - [ ] **CI on GitHub Actions for every pull request.** `make lint`, `make test` (the
       fast tests; `make test-all` stays local), `npm run typecheck` and `npm test` in
