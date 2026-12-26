@@ -29,27 +29,12 @@ ROADMAP's unscheduled ideas). They are in `git show a26d401:TODO.md`.
 and the FCC entry, whose town and ZIP counts shipped in #163, cut to the courtesy reply
 still outstanding and moved to Housekeeping.
 
-## Now — Milestone 72: State briefings
+## Now — nothing in progress
 
-On `milestone/m72-state-briefings` (owner, 2026-12-15). Scope and decisions: the Director
-Note "Decision: state briefings, then one national reading". Milestones 65, 69, 70 and 71
-went live on 2026-12-21: Friday 2026-12-18's refresh was skipped, and was run by hand.
-
-- [x] The 48 other states as regions marked not covered; nothing publishes them (#587).
-- [x] State-level figures for the 50 states: Census survey, SAIPE income, FHFA's state
-  index, Realtor.com days on market (via FRED), paid flood claims (OpenFEMA counts) (#588).
-- [x] Zillow's state file, a `state` layer matched by name, and a RUNBOOK line (#592).
-- [x] The 50-state median and standing for each measure (#589, #590).
-- [x] The state deck (#591).
-- [x] `/states/<state>` opens the briefing; today's page moves to `/states/<state>/full`.
-- [x] A rent slide, and "Among the 50 states" on the full page (#593).
-- [x] Docs pass (CHANGELOG, README, ROADMAP).
-- [x] A full build and PR; merged after the 2026-12-21 refresh, with approval.
-- [ ] Migration 0041 on the live warehouse, then a refresh and deploy.
-
-Note: built and checked against a copy of the warehouse (`hip_m72`, `data/m72`), so the
-Friday refresh on `main` is untouched. After merge the live warehouse needs migration
-0041 and a refresh; then the copy can be dropped (ask first).
+Milestone 72, state briefings, went live with Friday 2026-12-25's refresh
+([CHANGELOG.md](../CHANGELOG.md), ARCHITECTURE #587–#593). Milestone 73, one national
+reading on the home page, is planned and not started; [ROADMAP.md](ROADMAP.md) lists what
+is still open for it.
 
 ## Open
 
