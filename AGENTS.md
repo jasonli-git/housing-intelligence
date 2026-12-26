@@ -78,6 +78,8 @@ Do not ask permission before every normal commit.
   the label yourself.
 - `main` stays shippable: the Friday refresh deploys whatever is on it. Leave an unfinished
   feature unwired, with nothing a reader can reach.
+- The refresh does not run migrations. Say so in the PR description and the handoff when a
+  PR adds one.
 
 ## Code comments
 
@@ -89,7 +91,7 @@ behind non-obvious code in the handoff, for Claude to move to `docs/ARCHITECTURE
   comments for this rule.
 - When you change a function or block, remove its existing comments in the same PR, and note
   in the handoff any reasoning worth keeping. Do not strip files you are not otherwise
-  changing.
+  changing. If removing them would take the PR over the size limit, leave them.
 
 ## No AI attribution
 

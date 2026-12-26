@@ -1,14 +1,18 @@
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check-pr-size.sh"
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
 
 def git(repo: Path, *args: str) -> None:
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
-    subprocess.run(["git", *identity, *args], cwd=repo, check=True, capture_output=True)
+    subprocess.run(
+        ["git", *identity, *args], cwd=repo, env=ENV, check=True, capture_output=True
+    )
 
 
 @pytest.fixture
@@ -31,6 +35,7 @@ def check(
     return subprocess.run(
         [str(SCRIPT), "main", *limit],
         cwd=repo,
+        env=ENV,
         capture_output=True,
         text=True,
         check=False,

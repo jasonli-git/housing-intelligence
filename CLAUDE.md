@@ -82,7 +82,8 @@ behind non-obvious code goes in `ARCHITECTURE.md`; unfinished work goes in `TODO
   descriptions, `make help`'s `##` lines.
 - **Existing comments go as code changes.** When you change a function or block, remove its
   comments in the same PR, moving any reasoning still worth keeping to `ARCHITECTURE.md`.
-  Do not strip files you are not otherwise changing.
+  Do not strip files you are not otherwise changing. If removing them would take the PR
+  over the size limit, leave them for a PR of their own.
 
 ## No AI attribution
 
@@ -129,8 +130,10 @@ For each task:
 2. Implement the task and its tests, using the project-architect workflow.
 3. Run the relevant tests, linting, type checking and builds. Run `make test-all` before
    asking to merge a PR that changes Python.
-4. For a page that is new or rebuilt, run `check-terms.mjs` and `check-accessibility.mjs`
-   on it: a deploy runs them, and stops if they fail.
+4. For a page that is new or rebuilt, run `web/scripts/check-terms.mjs` and
+   `check-accessibility.mjs` on it: a deploy runs them, and stops if they fail. Name the
+   page, since both default to a fixed list: `TERMS_ORIGIN` and `TERMS_PAGES`,
+   `A11Y_ORIGIN` and `A11Y_PATHS`. Add a new kind of page to both default lists.
 5. Commit, push, open the pull request, and run the automated review.
 6. Report the PR, the review and the verification results, then stop for the user.
 
