@@ -1,0 +1,26 @@
+name: PR size
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check changed lines
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'large-pr-ok') }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: scripts/check-pr-size.sh "origin/$BASE_REF" 400
+      - name: Size check skipped
+        if: ${{ contains(github.event.pull_request.labels.*.name, 'large-pr-ok') }}
+        run: echo "large-pr-ok label present; size check skipped."
