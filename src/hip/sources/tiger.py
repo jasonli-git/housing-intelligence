@@ -53,8 +53,7 @@ class TigerAdapter(SourceAdapter):
     }
 
     def __init__(self, states: list[str]) -> None:
-        """``states`` comes from config/geography.yml — never hard-coded (#14)."""
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         vintage = vintage or self.default_vintage
@@ -71,7 +70,7 @@ class TigerAdapter(SourceAdapter):
                     )
                 )
                 continue
-            for state in self.states:
+            for state in self.scoped:
                 filename = stem.format(vintage=vintage, fips=fips_for(state))
                 refs.append(
                     ReleaseRef(

@@ -31,7 +31,7 @@ class SaipeAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "json"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def _key(self) -> str:
         key = os.environ.get("CENSUS_API_KEY")
@@ -45,7 +45,7 @@ class SaipeAdapter(SourceAdapter):
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         key = self._key()
         out = []
-        for state in self.states:
+        for state in self.scoped:
             fips = fips_for(state)
             for layer, selector, inside in (
                 ("county", "county:*", f"&in=state:{fips}"),

@@ -17,6 +17,7 @@ import math
 import tempfile
 from array import array
 from pathlib import Path
+from typing import Any
 
 from hip.duck import duckdb_session
 from hip.landing.shapefile import LandedTable
@@ -24,8 +25,7 @@ from hip.landing.tabular import needs_landing, parquet_path, record_landed
 from hip.sources.base import Release
 
 
-def read_raster(path: Path) -> tuple[dict[str, object], array]:
-    """The header and the pixels of a stored release."""
+def read_raster(path: Path) -> tuple[dict[str, Any], array[Any]]:
     with path.open("rb") as handle:
         header = json.loads(handle.readline())
         body = handle.read()

@@ -104,7 +104,7 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["duckdb.*", "xlrd.*"]
+module = ["duckdb.*", "rasterio.*", "xlrd.*"]
 ignore_missing_imports = true
 
 # Apple-silicon only and installed from the optional `mlx` group, so a checkout without

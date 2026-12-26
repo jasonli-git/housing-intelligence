@@ -202,14 +202,16 @@ def test_ranking_words_need_the_ranks_to_bear_them_out(
 
 @warehouse
 def test_a_ratio_where_lower_is_better_reads_its_rank_by_value(hudson: Packet) -> None:
-    """ARCHITECTURE #413: the packet ranks best-first, so Hudson's home value to income,
-    19th of 21, is the third highest — and the model is told so, not "19th of 21"."""
     from hip.packets.report import value_rank_label
 
-    level = next(lv for lv in hudson.levels if lv.metric_id == "price_to_income")
-    assert value_rank_label(level).startswith(("3rd highest of 21", "2nd–", "3rd–"))
-    rent = next(lv for lv in hudson.levels if lv.metric_id == "zori_all")
-    assert value_rank_label(rent) == "1st of 21"
+    def ranked(metric_id: str, rank: int) -> str:
+        level = next(lv for lv in hudson.levels if lv.metric_id == metric_id)
+        fixed = {"rank": rank, "of": 21, "rank_best": None, "rank_worst": None}
+        return value_rank_label(level.model_copy(update=fixed))
+
+    assert ranked("price_to_income", 19) == "3rd highest of 21"
+    assert ranked("price_to_income", 2) == "2nd lowest of 21"
+    assert ranked("zori_all", 1) == "1st of 21"
     assert "highest of 21" in render_markdown(hudson)
 
 

@@ -71,7 +71,7 @@ class PermitsAdapter(SourceAdapter):
     csv_read_options: ClassVar[str] = ", header=false, skip=3"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         """One county ref per year, and one place ref per year per region, newest first.
@@ -82,7 +82,7 @@ class PermitsAdapter(SourceAdapter):
         """
         latest = int(vintage or self.newest or self.default_vintage)
         years = range(latest, latest - YEARS, -1)
-        regions = sorted({_place_region(state) for state in self.states})
+        regions = sorted({_place_region(state) for state in self.scoped})
         refs = [
             ReleaseRef(
                 source_id=self.source_id,
@@ -115,7 +115,7 @@ class PermitsAdapter(SourceAdapter):
         county permits for a year whose municipal permits are missing, and the two are
         summed against each other.
         """
-        regions = sorted({_place_region(state) for state in self.states})
+        regions = sorted({_place_region(state) for state in self.scoped})
 
         def exists(year: int) -> tuple[bool | None, str | None]:
             found, modified = self._probe(f"{BASE_URL}/co{str(year)[2:]}12y.txt")

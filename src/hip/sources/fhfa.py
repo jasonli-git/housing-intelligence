@@ -67,7 +67,7 @@ class HpiCountyAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "xlsx_records"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         return [

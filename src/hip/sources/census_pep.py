@@ -62,7 +62,7 @@ class PepAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "csv"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         """One national county file, plus one sub-county file per state.
@@ -91,7 +91,7 @@ class PepAdapter(SourceAdapter):
                     f"{BASE_URL}/{span}/cities/totals/sub-est{year}_{fips_for(state)}.csv"
                 ),
             )
-            for state in self.states
+            for state in self.scoped
         )
         return refs
 

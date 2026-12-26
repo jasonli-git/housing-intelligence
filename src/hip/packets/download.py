@@ -287,7 +287,8 @@ def render_state_csv(
             "place": packet.region.name,
             "county": county or "",
         }
-        for entry in [*file.levels, *file.metrics]:
+        entries: list[PacketMetric | PacketLevel] = [*file.levels, *file.metrics]
+        for entry in entries:
             if entry.licence_class == "non_commercial":
                 withheld.add(entry.label)
                 continue

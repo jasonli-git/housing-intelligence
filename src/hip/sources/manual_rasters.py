@@ -228,11 +228,10 @@ class NoiseAdapter(ManualRasterAdapter):
 
 
 def _state_layer(gdb: str, state: str) -> str:
-    """The geodatabase raster named for `state` ("NJ_rail_road_aviation_noise")."""
     answer = subprocess.run(
         ["gdalinfo", "-json", gdb], capture_output=True, text=True, check=True
     )
-    names = [
+    names: list[str] = [
         v
         for k, v in json.loads(answer.stdout)
         .get("metadata", {})
