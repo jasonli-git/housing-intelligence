@@ -46,6 +46,7 @@ API = "https://api.cloudflare.com/client/v4"
 ZONE = "housingintelligence.app"
 SITE = "housingintelligence.app"
 DATA = "data.housingintelligence.app"
+OLD_DATA = "housing-data.jasonli.app"
 MAX_DAYS = 30  # the free plan's longest query; data older than 31 days is gone
 
 
@@ -182,7 +183,7 @@ def report(
             q("clientRequestPath", {**on, "edgeResponseStatus": 301}, limit=10),
             lambda d: d["clientRequestPath"][:90],
         )
-        if host == DATA:
+        if host in (DATA, OLD_DATA):
             _table(
                 "Programs reading data files, not known bots (outside use shows up here)",
                 q(
