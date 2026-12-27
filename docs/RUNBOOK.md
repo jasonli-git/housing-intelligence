@@ -140,9 +140,10 @@ make r2-cors     # once per bucket: let the site's pages read the data files
 A publish needs about 25 GB free while it builds; a publish and deploy together take
 about 40 minutes. Before anything uploads, `make deploy` runs `check-dist` (a complete tree,
 every list complete, no `localhost` links), `check-terms` (every glossary word defined),
-`check-accessibility` and the README screenshots. Deploy on a change to published
-content, not on every push: the R2 half is an `rclone sync`, which deletes what `dist/`
-no longer holds. A deploy from any branch is production.
+`check-accessibility` and the README screenshots. `make check-pages` runs the glossary
+and accessibility checks on just the pages a branch changes, before it is merged. Deploy
+on a change to published content, not on every push: the R2 half is an `rclone sync`,
+which deletes what `dist/` no longer holds. A deploy from any branch is production.
 
 **A merged migration.** When a merge adds a file under
 `src/hip/warehouse/migrations/versions/`, run `make migrate` on `main` before the next

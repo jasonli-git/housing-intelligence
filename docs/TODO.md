@@ -39,8 +39,8 @@ third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
       the month's rents; both would have failed CI's first run.
 - [x] CI on every pull request (ARCHITECTURE #596).
 - [x] CI required on `main`, from 2026-12-26 (#596).
-- [ ] The glossary and accessibility checks on changed pages before a merge, not only at
-      deploy: they stopped the 2026-12-20 deploy.
+- [x] The glossary and accessibility checks on changed pages before a merge, not only at
+      deploy (`make check-pages`, #598): they stopped the 2026-12-20 deploy.
 - [x] The Friday refresh stops at once, with an alert, when the warehouse needs a migration
       (#597).
 
@@ -425,6 +425,11 @@ CI checks lint, types, the fast tests that need no warehouse, and the migrations
 PR, and they must pass before a merge (#596). The ideas from the same review that were not
 approved as work are in DIRECTOR_NOTES.md, "Tooling worth trying".
 
+- [ ] **38 glossary words have no definition at first use on 20 pages the deploy does not
+      check for it:** `/data` (6), `/afford` once an income is entered (2) and 18 stories
+      (`pricier-towns` has 4). Counted on 2026-12-26 against the 2026-12-25 build. The rule
+      (#389) says every page; the deploy's list has never named a story. Owner to decide:
+      mark them and add the pages, or leave stories out on purpose.
 - [ ] **`alembic check` for drift between `models.py` and the migrations.** 41
       migrations and nothing tests that the models still match them. A make target
       that upgrades a scratch database to head and runs `alembic check`, used by CI and
