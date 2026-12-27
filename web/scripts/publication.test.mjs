@@ -86,7 +86,9 @@ test('the old domain answers with the configured status, and only on hosts it kn
  assert.deepEqual([moved.status,moved.headers.get('Location')],[env.STATUS,'https://housingintelligence.app/tax?q=1']);
  assert.equal(oldDomain.fetch(new Request('https://jasonli.app/'),env).status,404);
 });
-test('every route of the old-domain Worker is a whole host it has a new address for',()=>{
+test('every route of the old-domain Worker is a whole host it has a new address for, and the site still holds the old one',async()=>{
+ const site=await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8');
+ assert.match(site,/^[^/]*"pattern": "housing\.jasonli\.app", "custom_domain": true/m);
  assert.ok([301,302].includes(oldDomainConfig.vars.STATUS));
  for(const {pattern,zone_name} of oldDomainConfig.routes) {
   const [host,rest]=pattern.split('/');
