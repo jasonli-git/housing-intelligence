@@ -81,7 +81,7 @@ describe("reportProblemUrl", () => {
     const body = url.searchParams.get("body") ?? "";
     expect(body).toContain("$793,874");
     expect(body).toContain("Aug 2026");
-    expect(body).toContain("https://housing.jasonli.app/regions/8");
+    expect(body).toContain("https://housingintelligence.app/regions/8");
     expect(url.searchParams.get("labels")).toBe("data-quality");
   });
 
@@ -89,7 +89,7 @@ describe("reportProblemUrl", () => {
     // Statically exported: window.location at render time is either undefined (server)
     // or stale (baked into the exported HTML), so the URL must come from `path` alone.
     const url = new URL(reportProblemUrl({ ...base, source: null, path: "/regions/51" }));
-    expect(url.searchParams.get("body")).toContain("https://housing.jasonli.app/regions/51");
+    expect(url.searchParams.get("body")).toContain("https://housingintelligence.app/regions/51");
   });
 
   it("names the source and its vintage when one resolved", () => {
@@ -122,7 +122,7 @@ describe("reportPageProblemUrl", () => {
     const url = new URL(reportPageProblemUrl("Mercer County, NJ", "/nj/mercer-county"));
     expect(url.pathname).toBe("/jasonli-git/housing-intelligence/issues/new");
     expect(url.searchParams.get("title")).toBe("Something looks wrong: Mercer County, NJ");
-    expect(url.searchParams.get("body")).toContain("https://housing.jasonli.app/nj/mercer-county");
+    expect(url.searchParams.get("body")).toContain("https://housingintelligence.app/nj/mercer-county");
     expect(url.searchParams.get("labels")).toBe("data-quality");
   });
 });

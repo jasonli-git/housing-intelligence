@@ -30,7 +30,7 @@ from hip.config import RECORD_TYPE_LABELS
 from hip.packets.report import format_metric, render_markdown
 from hip.packets.schema import Packet, PacketLevel, PacketMetric, PacketSource
 
-REPOSITORY = "https://github.com/jasonli-git/housing-intelligence"
+SITE = "https://housingintelligence.app"
 
 # Each licence class as a row states it. Kept short: the source's own terms are named in
 # the header and linked from the site. Worded for the figure's sources, not the figure:
@@ -141,7 +141,7 @@ def render_csv(packet: Packet) -> str:
         f"{region.label}: every figure in its page's tables, over the {window.label} "
         f"window (packet {packet.packet_version})",
         f"Cite as: Housing Intelligence Platform, {region.label}, {window.label} window, "
-        f"{REPOSITORY}. Each row names the source and release its figure came from.",
+        f"{SITE}. Each row names the source and release its figure came from.",
         "Each row's kind says whether it is a survey estimate, administrative "
         "records, an official determination, a published benchmark, a calculation or "
         "a modelled estimate; a survey estimate's margin of error is at 90% confidence.",
@@ -307,7 +307,7 @@ def render_state_csv(
         f"{state_name}: every figure for every county, town and ZIP code with a page on "
         f"the site, over the {window} window. Release {released.isoformat()}.",
         f"Cite as: Housing Intelligence Platform, {state_name}, release "
-        f"{released.isoformat()}, {REPOSITORY}. Each row names the source and release "
+        f"{released.isoformat()}, {SITE}. Each row names the source and release "
         "its figure came from.",
         "Each row's kind says whether it is a survey estimate, administrative "
         "records, an official determination, a published benchmark, a calculation or "

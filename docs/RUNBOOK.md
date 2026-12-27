@@ -169,19 +169,17 @@ Who reads the site and its data, from Cloudflare's zone analytics (ARCHITECTURE 
 
 ```bash
 .venv/bin/python scripts/traffic_report.py                       # last 30 days, both hosts
-.venv/bin/python scripts/traffic_report.py --days 7 --host housing.jasonli.app
+.venv/bin/python scripts/traffic_report.py --days 7 --zone jasonli.app --host housing.jasonli.app
 ```
 
 It prints requests by status, page views by kind of visitor, the most-read pages, the
 most-requested missing addresses, 301s, and the programs reading the data host. Counts
 are Cloudflare's sampled estimates, and only the last 31 days exist. It needs
-`CLOUDFLARE_ANALYTICS_TOKEN` in `.env`, a read-only token for the `jasonli.app` zone
-(Analytics: Read, Zone: Read) that expires 2027-03-04: to replace it, open Cloudflare's
+`CLOUDFLARE_ANALYTICS_TOKEN` in `.env`, a read-only token for the `jasonli.app` and
+`housingintelligence.app` zones (Analytics: Read, Zone: Read) that expires 2027-03-04: to replace it, open Cloudflare's
 *My Profile → API Tokens*, roll or recreate it with the same two permissions, paste it
-into `.env` with an editor, and update the `.env` note in Apple Passwords. After the
-domain move, check that the old hosts answer with 301s, and read the new ones with
-`--zone housingintelligence.app --host housingintelligence.app` (the token then needs
-that zone added too).
+into `.env` with an editor, and update the `.env` note in Apple Passwords. The second
+command reads the old domain, whose answers should be redirects.
 
 ### The old domain's redirects
 

@@ -31,7 +31,7 @@ if (!out) {
 
 const photos = JSON.parse(await readFile(path.join(repo, "web", "lib", "photos.json"), "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const UA = "HousingIntelligence/1.0 (https://housing.jasonli.app; housing@jasonli.app)";
+const UA = "HousingIntelligence/1.0 (https://housingintelligence.app; housing@jasonli.app)";
 
 async function original(photo) {
   const file = path.join(raw, `${photo.original.sha256.slice(0, 16)}.jpg`);

@@ -13,6 +13,7 @@
  */
 
 import type { Packet } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 
 type PacketSource = Packet["sources"][number];
 
@@ -52,14 +53,6 @@ function toFigureSource(source: PacketSource): FigureSource {
 }
 
 const REPO = "jasonli-git/housing-intelligence";
-
-// The site is statically exported, so `window.location` at render time is either
-// undefined (server) or whatever it was hydrated from — and a link's href is computed
-// once and baked into the exported HTML, never recomputed after. `window` cannot answer
-// "what page is this", but the region page already knows its own route without asking:
-// it is rendering `region.region_id`. Building the URL from that, not from `window`, is
-// what makes the "Page:" line correct in the file `next export` actually writes.
-export const SITE_URL = "https://housing.jasonli.app";
 
 export type ReportProblemContext = {
   /** "Bergen County, NJ", as the page's own heading names the region. */

@@ -6,7 +6,7 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const SITE = 'housing.jasonli.app';
+const SITE = 'housingintelligence.app';
 
 // Publishers a story's notes may name, and the credit each takes on a card. OpenStreetMap's
 // licence asks for its credit wherever its data appears, and Zillow's Terms of Use (4C) for

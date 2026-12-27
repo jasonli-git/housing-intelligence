@@ -8,7 +8,8 @@ receive: requests and status codes per host, page views by kind of visitor, the 
 pages, the most-requested missing addresses, and which programs read the data host.
 
     .venv/bin/python scripts/traffic_report.py            # last 30 days, both hosts
-    .venv/bin/python scripts/traffic_report.py --days 7 --host housing.jasonli.app
+    .venv/bin/python scripts/traffic_report.py --days 7 \\
+        --zone jasonli.app --host housing.jasonli.app
 
 Reads Cloudflare's GraphQL Analytics API (`httpRequestsAdaptiveGroups`), not Worker logs:
 the site is static assets, which never reach the Worker and so never appear in its logs,
@@ -17,9 +18,9 @@ and samples requests, so every count is an estimate (in multiples of the sample 
 usually 10).
 
 The token is `CLOUDFLARE_ANALYTICS_TOKEN`, read from the environment or `.env`: a
-read-only token limited to the `jasonli.app` zone (Analytics: Read, Zone: Read), created
-2026-12-04 and expiring 2027-03-04. It is sent only to api.cloudflare.com and never
-printed.
+read-only token limited to the `jasonli.app` and `housingintelligence.app` zones
+(Analytics: Read, Zone: Read), created 2026-12-04 and expiring 2027-03-04. It is sent
+only to api.cloudflare.com and never printed.
 
 Every query counts only `requestSource: "eyeball"`, requests from outside Cloudflare.
 Without it, Cloudflare's own Early Hints cache fill dominates: 145,820 of the site's
@@ -42,9 +43,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOKEN_VAR = "CLOUDFLARE_ANALYTICS_TOKEN"
 API = "https://api.cloudflare.com/client/v4"
-ZONE = "jasonli.app"
-SITE = "housing.jasonli.app"
-DATA = "housing-data.jasonli.app"
+ZONE = "housingintelligence.app"
+SITE = "housingintelligence.app"
+DATA = "data.housingintelligence.app"
 MAX_DAYS = 30  # the free plan's longest query; data older than 31 days is gone
 
 

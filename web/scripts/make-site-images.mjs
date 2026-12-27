@@ -37,7 +37,7 @@ const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="63
   <rect width="1200" height="630" fill="#141414"/>
   <svg x="76" y="76" width="96" height="96" viewBox="0 0 64 64">${mark}</svg>
   <text x="72" y="372" font-family="Georgia, serif" font-size="128" letter-spacing="-5" fill="#ebebeb">Housing</text>
-  <text x="76" y="560" font-family="Menlo, monospace" font-size="22" fill="#aeaeae">housing.jasonli.app</text>
+  <text x="76" y="560" font-family="Menlo, monospace" font-size="22" fill="#aeaeae">housingintelligence.app</text>
 </svg>`;
 // Keep the previous URL working for already shared links; new metadata names a fresh URL.
 await sharp(Buffer.from(preview)).png().toFile(new URL("../public/og-image.png", import.meta.url).pathname);

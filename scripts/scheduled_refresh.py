@@ -126,7 +126,7 @@ def _ollama():  # type: ignore[no-untyped-def]
 
 
 # Where the published site's data lives; `make deploy` puts `freshness.json` there.
-_ARTIFACT_URL = os.environ.get("ARTIFACT_URL", "https://housing-data.jasonli.app")
+_ARTIFACT_URL = os.environ.get("ARTIFACT_URL", "https://data.housingintelligence.app")
 
 
 def _freshness_changes() -> list[str]:

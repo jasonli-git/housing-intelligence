@@ -189,8 +189,8 @@ R2_BACKUP_BUCKET ?= housing-artifacts-previous
 # which step was slow: on 2026-10-07 a full deploy took 18-27 minutes, and only the two
 # uploads could be timed from their own output.
 STAMP = @echo "[$$(date +%H:%M:%S)] $(1)"
-SITE_URL      ?= https://housing.jasonli.app
-ARTIFACT_URL  ?= https://housing-data.jasonli.app
+SITE_URL      ?= https://housingintelligence.app
+ARTIFACT_URL  ?= https://data.housingintelligence.app
 
 publish:  ## Build both halves of the deployable site into dist/
 	@# Two directories on purpose, not one merged tree (ARCHITECTURE #68). They go to

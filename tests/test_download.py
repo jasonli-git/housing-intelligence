@@ -95,7 +95,9 @@ def test_the_notices_the_sources_require_travel_with_the_file() -> None:
     header, _ = _read(render_csv(_licensed()))
     assert CENSUS_NOTICE in header
     assert any(
-        line.startswith("Cite as: Housing Intelligence Platform") for line in header
+        line.startswith("Cite as: Housing Intelligence Platform")
+        and "https://housingintelligence.app." in line
+        for line in header
     )
 
 
