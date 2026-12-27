@@ -150,9 +150,11 @@ Milestone 73, one national reading on the home page, is planned and not started;
      - [ ] By 12-29, owner: check `jasonli.app`'s rules in Cloudflare; verify both domains
            in Search Console, since no Google record exists on either (checked 2026-12-26)
            and the change of address needs both; give the traffic token the new zone.
-     - [ ] 12-30: `make r2-cors` for both sites, `data.housingintelligence.app` on the
-           bucket, merge the address change, publish and deploy, `make check-live`, then
-           `make old-domain-redirects`.
+     - [ ] 12-30, in this order: attach `data.housingintelligence.app` to the bucket and
+           see it answer; merge the address change and pull `main`; `make r2-cors` (only
+           then does the file name both sites); `make publish`, `make deploy`,
+           `make check-live`; `make old-domain-redirects`. Do not merge before the data
+           host answers: a refresh would deploy pages that cannot read their data.
      - [ ] 01-01: the Friday refresh on the new domain.
      - [ ] 01-02 to 01-04: `STATUS` 301 and the data host's route, Search Console's change
            of address, the Bluesky handle, the X and GitHub links.
