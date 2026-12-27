@@ -65,9 +65,13 @@ test('navigate really sends a navigation and follows no redirect',async()=>{
   assert.deepEqual([answer.status,answer.location,answer.text,seen],[301,'/there','moved',['navigate']]);
  } finally {server.closeAllConnections();server.close();}
 });
-test('the Worker runs first on old addresses, or browsers get the 404 page (#454)',async()=>{
+test('the Worker runs first on every old address, or readers get the 404 page (#454, #600)',async()=>{
  const config=await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8');
- assert.match(config,/^\s*"run_worker_first":\s*\[\s*"\/regions\/\*",\s*"\/\*\/report"\s*\]/m);
+ const first=JSON.parse(config.match(/^\s*"run_worker_first":\s*(\[[^\]]*\])/m)[1]);
+ const covered=address=>first.some(rule=>new RegExp(`^${rule.replaceAll('*','.*')}$`).test(address));
+ const fixed=JSON.parse(await readFile(new URL('../lib/legacyFixedRoutes.json',import.meta.url),'utf8'));
+ for(const address of ['/regions/2','/nj/princeton/report',...Object.keys(fixed)])assert.ok(covered(address),`${address} never reaches the Worker`);
+ for(const page of ['/','/guide','/stories/heat','/nj/princeton','/changes'])assert.ok(!covered(page),`${page} would be billed as a Worker request`);
 });
 const oldDomainConfig=JSON.parse(await readFile(new URL('../../config/old-domain-worker.json',import.meta.url),'utf8'));
 test('an old address keeps its path and query on the new domain, over https',()=>{
