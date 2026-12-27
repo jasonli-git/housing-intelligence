@@ -1,0 +1,16 @@
+{
+  "name": "housing-old-domain",
+  "main": "../web/worker/oldDomain.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "housing.jasonli.app/*", "zone_name": "jasonli.app" }],
+  "vars": {
+    "STATUS": 302,
+    "HOSTS": {
+      "housing.jasonli.app": "housingintelligence.app",
+      "housing-data.jasonli.app": "data.housingintelligence.app"
+    }
+  },
+  "observability": { "enabled": false }
+}
