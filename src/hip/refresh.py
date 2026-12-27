@@ -20,7 +20,8 @@ from __future__ import annotations
 
 import json
 import subprocess
-from collections.abc import Iterable, Iterator
+import time
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -46,6 +47,7 @@ from hip.sources.base import (
 from hip.warehouse.db import get_engine
 
 MIGRATIONS_DIR = REPO_ROOT / "src/hip/warehouse/migrations"
+WAREHOUSE_RETRY_WAIT_S = 120
 
 
 @dataclass(frozen=True)
@@ -624,18 +626,37 @@ def checkout_problem(repo_root: Path) -> str | None:
     return None
 
 
-def migration_problem(engine: Engine | None = None) -> str | None:
+def warehouse_problem(
+    engine: Engine | None = None, *, sleep: Callable[[float], None] = time.sleep
+) -> str | None:
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS_DIR))
-    expected = ScriptDirectory.from_config(config).get_heads()
+    script = ScriptDirectory.from_config(config)
+    expected = set(script.get_heads())
+    known = {revision.revision for revision in script.walk_revisions()}
+    applied = _applied_migrations(engine or get_engine())
+    if applied is None:
+        sleep(WAREHOUSE_RETRY_WAIT_S)
+        applied = _applied_migrations(engine or get_engine())
+    if applied is None:
+        return "the warehouse could not be read, twice; start it with make db-up"
+    if applied == expected:
+        return None
+    at = ", ".join(sorted(applied)) or "none"
+    if applied - known:
+        return (
+            f"the warehouse is at migration {at}, which this checkout does not have; "
+            "merge the branch it was migrated from"
+        )
+    return (
+        f"the warehouse is at migration {at} and this checkout expects "
+        f"{', '.join(sorted(expected))}; run make migrate"
+    )
+
+
+def _applied_migrations(engine: Engine) -> set[str] | None:
     try:
-        with (engine or get_engine()).connect() as connection:
-            applied = MigrationContext.configure(connection).get_current_heads()
+        with engine.connect() as connection:
+            return set(MigrationContext.configure(connection).get_current_heads())
     except SQLAlchemyError:
         return None
-    if set(applied) == set(expected):
-        return None
-    return (
-        f"the warehouse is at migration {', '.join(applied) or 'none'} and this "
-        f"checkout expects {', '.join(expected)}"
-    )

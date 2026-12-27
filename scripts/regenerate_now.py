@@ -81,22 +81,17 @@ def main() -> int:
         checkout_problem,
         handle_regenerate_request,
         regenerate_requested,
+        warehouse_problem,
     )
 
     settings = get_settings()
     print(f"=== {datetime.now(UTC).isoformat()} regenerate-now triggered ===")
 
-    # WatchPaths can fire once for a burst of filesystem events (e.g. the agent's own
-    # first load, or an editor that writes-then-renames). Requiring the trigger to
-    # still be present, then consuming it immediately, means a spurious or repeated
-    # firing for one real request does nothing the second time.
     if not regenerate_requested(settings.gate_dir):
         print("no pending request; nothing to do")
         return 0
     handle_regenerate_request(settings.gate_dir)
 
-    # Consumed first, so a refused request does not fire again on the next filesystem
-    # event; the owner asks again once the checkout is back on a clean `main`.
     problem = checkout_problem(REPO_ROOT)
     if problem:
         print(f"skipped: {problem}")
@@ -106,10 +101,16 @@ def main() -> int:
             "is checked out and clean.",
         )
         return 2
+    problem = warehouse_problem()
+    if problem:
+        print(f"stopped: {problem}")
+        _notify(
+            "Regenerate now stopped: warehouse not ready",
+            f"{problem}. Nothing was generated or deployed; ask again once that is done.",
+            priority=_PRIORITY_URGENT,
+        )
+        return 2
 
-    # A free check first: someone can tap "Regenerate Now" when nothing is actually
-    # stale, and that must cost nothing. Only 3 means "stale" — any other nonzero exit
-    # means the check itself failed, and a failed check is no licence to spend money.
     dry_run_code = _hip("explain", "--dry-run")
     if dry_run_code == 0:
         _notify(
@@ -127,11 +128,6 @@ def main() -> int:
         )
         return 1
 
-    # 3 is partial: some readings written, but a region's reading no model could write,
-    # or a model that could not be used. Those written are worth publishing, and the
-    # rest stay up labelled stale (eval_cli.PARTIAL). 1 means none was written, and any
-    # other exit is a run that did not finish: either way this stops, and whatever it
-    # did commit goes live with the next deploy.
     with _ollama() as ollama:
         print(ollama, flush=True)
         explain_code = _hip("explain")

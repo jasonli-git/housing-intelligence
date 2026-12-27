@@ -46,7 +46,7 @@ Run it by hand with `uv run python scripts/scheduled_refresh.py`. Its log is
 | Alert | What to do |
 |---|---|
 | Weekly refresh skipped | The checkout was not a clean `main`. Merge or put the work away; the next Friday runs, or run it by hand |
-| Weekly refresh stopped: migration needed | Nothing ran: a merged migration was never applied. On a clean `main`, run `make migrate`, then the script by hand. If the warehouse is *ahead* of `main`, it was migrated from a branch: merge that branch first |
+| Weekly refresh stopped, or Regenerate now stopped: warehouse not ready | Nothing ran. The alert names the fix: `make migrate` on a clean `main` when a merged migration was never applied; merge the branch when the warehouse was migrated from one; `make db-up` when it could not be read. Then run the script by hand, or ask for the readings again |
 | Weekly refresh failed | `hip refresh` exited 1. Read the end of the log for the stage and file, fix the cause, then run the script by hand |
 | A source was unreachable | Wait a day. If it persists, see [When a source stops answering](#when-a-source-stops-answering) |
 | Backup failed | The week carried on; older copies are untouched. Run `make backup` to see the error |

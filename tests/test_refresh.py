@@ -690,18 +690,24 @@ def test_a_warehouse_at_the_newest_migration_may_refresh() -> None:
     newest = max(
         path.name[:4] for path in (refresh.MIGRATIONS_DIR / "versions").glob("0*.py")
     )
-    assert refresh.migration_problem(_database_at(newest)) is None
-    older = refresh.migration_problem(_database_at("0040"))
-    assert (
-        older == f"the warehouse is at migration 0040 and this checkout expects {newest}"
+    assert refresh.warehouse_problem(_database_at(newest)) is None
+    assert refresh.warehouse_problem(_database_at("0040")) == (
+        f"the warehouse is at migration 0040 and this checkout expects {newest}; "
+        "run make migrate"
     )
+    never = refresh.warehouse_problem(_database_at(None)) or ""
+    assert "at migration none" in never and "run make migrate" in never
 
 
-def test_a_warehouse_ahead_of_the_checkout_or_never_migrated_may_not() -> None:
-    assert "at migration 9999" in (refresh.migration_problem(_database_at("9999")) or "")
-    assert "at migration none" in (refresh.migration_problem(_database_at(None)) or "")
+def test_a_warehouse_ahead_of_the_checkout_is_not_told_to_migrate() -> None:
+    ahead = refresh.warehouse_problem(_database_at("9999")) or ""
+    assert "merge the branch it was migrated from" in ahead
+    assert "make migrate" not in ahead
 
 
-def test_a_database_that_is_down_is_left_for_the_refresh_to_report() -> None:
+def test_a_warehouse_that_cannot_be_read_is_tried_twice() -> None:
     down = create_engine("postgresql+psycopg://hip:hip@127.0.0.1:1/hip")
-    assert refresh.migration_problem(down) is None
+    waits: list[float] = []
+    problem = refresh.warehouse_problem(down, sleep=waits.append) or ""
+    assert "could not be read, twice" in problem
+    assert waits == [refresh.WAREHOUSE_RETRY_WAIT_S]

@@ -56,7 +56,7 @@ def _run(
     moved: bool = True,
     mode: str = "ask",
     problem: str | None = None,
-    migration: str | None = None,
+    warehouse: str | None = None,
     requested: bool = True,
     freshness: list[str] | Exception | None = None,
 ) -> Run:
@@ -73,7 +73,6 @@ def _run(
     def fake_run(cmd: list[str]) -> int:
         result.steps.append("run " + " ".join(cmd))
         code = make_codes.get(cmd[-1], 0)
-        # A list is one code per call, for a step that fails and then passes.
         return code.pop(0) if isinstance(code, list) else code
 
     def fake_notify(title: str, message: str, *, priority: int = 0) -> None:
@@ -105,13 +104,12 @@ def _run(
     if hasattr(script, "_publish_status"):
         monkeypatch.setattr(script, "_publish_status", result.status.append)
     if hasattr(script, "_zillow_reminder"):
-        # Read from this machine's files and today's date; its own tests cover it.
         monkeypatch.setattr(script, "_zillow_reminder", lambda: None)
     if hasattr(script, "_completed_at"):
         monkeypatch.setattr(script, "_completed_at", stamps)
         monkeypatch.setattr(script, "_refresh_mode", lambda: mode)
     monkeypatch.setattr(refresh, "checkout_problem", lambda root: problem)
-    monkeypatch.setattr(refresh, "migration_problem", lambda: migration)
+    monkeypatch.setattr(refresh, "warehouse_problem", lambda: warehouse)
     monkeypatch.setattr(refresh, "regenerate_requested", lambda gate: requested)
     monkeypatch.setattr(refresh, "handle_regenerate_request", lambda gate: None)
     result.code = script.main()
@@ -130,14 +128,16 @@ def test_a_checkout_that_is_not_a_clean_main_runs_nothing(
     assert run.notes == [("Weekly refresh skipped", 0)]
 
 
-def test_a_warehouse_behind_its_migrations_runs_nothing(
+def test_a_warehouse_that_is_not_ready_runs_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    behind = "the warehouse is at migration 0041 and this checkout expects 0042"
-    run = _run(monkeypatch, "scheduled_refresh", migration=behind)
-
+    run = _run(monkeypatch, "scheduled_refresh", warehouse="run make migrate")
     assert (run.code, run.steps, run.status) == (2, [], [])
-    assert run.notes == [("Weekly refresh stopped: migration needed", 1)]
+    assert run.notes == [("Weekly refresh stopped: warehouse not ready", 1)]
+
+    run = _run(monkeypatch, "regenerate_now", warehouse="run make migrate")
+    assert (run.code, run.steps) == (2, [])
+    assert run.notes == [("Regenerate now stopped: warehouse not ready", 1)]
 
 
 @pytest.mark.parametrize("code", [1, 2, 137])
