@@ -335,8 +335,7 @@ deploy: check-dist check-terms check-accessibility screenshots  ## Upload artifa
 old-domain-redirects:  ## Send the old addresses to housingintelligence.app (changes the live site at once)
 	cd web && node scripts/check-old-domain.mjs --targets
 	wrangler deploy --config config/old-domain-worker.json
-	@sleep 20
-	cd web && node scripts/check-old-domain.mjs
+	cd web && node scripts/check-old-domain.mjs --wait
 
 check-old-domain:  ## Check that the old addresses redirect to the new ones
 	cd web && node scripts/check-old-domain.mjs
