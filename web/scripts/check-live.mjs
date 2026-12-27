@@ -442,12 +442,6 @@ async function checkPhotos() {
   console.log(`ok photos     photos/34021-640.webp · ${actual.length} bytes`);
 }
 
-/**
- * Old numeric addresses (ARCHITECTURE #367, #400, #454). The site's Worker answers each
- * from the manifest it bundled; nothing else checks that live. A place page, a county
- * report and a ZIP report must answer 301 to their readable address, and an unknown id
- * must reach the 404 page rather than a guess.
- */
 async function checkLegacyRedirects() {
   const { entries } = JSON.parse(await readFile(path.join(dist, "legacy-redirects.json"), "utf8"));
   const redirects = new Map(entries.map(({ from, to }) => [from, to]));
@@ -460,10 +454,9 @@ async function checkLegacyRedirects() {
     return { from: `/regions/${id}${suffix}`, to: redirects.get(`/regions/${id}${suffix}`) };
   };
   const county = pick("county", true);
-  // The report pages went in Milestone 64: their readable addresses redirect too.
   const readable = { from: `${county.to}/report`, to: county.to };
-  for (const { from, to } of [pick("municipality", false), county, readable, pick("zip", true)]) {
-    // As a browser navigation, which Workers routes differently from a plain fetch (#454).
+  const retired = entries.filter(({ from }) => !from.startsWith("/regions/") && !from.endsWith("/report"));
+  for (const { from, to } of [pick("municipality", false), county, readable, pick("zip", true), ...retired]) {
     const response = await navigate(liveUrl(siteUrl, from));
     const location = new URL(response.location ?? "", siteUrl).pathname;
     if (response.status !== 301 || location !== to) {
