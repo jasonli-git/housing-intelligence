@@ -10,8 +10,6 @@ export const FILE_WARN=80000;
 const LEGACY=/^\/(?:regions\/[1-9]\d*(?:\/report)?|stories\/[a-z0-9]+(?:-[a-z0-9]+)*|guide\/numbers|affordable-housing)$/;
 const TARGET=/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 
-// The few old addresses that are not places (the state and the nation), written by hand.
-// Refuse anything but an exact local path, as the Worker trusts this list.
 export function fixedRoutes(json) {
   return Object.entries(json).map(([from,to])=>{
     if(!LEGACY.test(from)||!TARGET.test(to))throw new Error(`Unsupported legacy route: ${from} ${to}`);

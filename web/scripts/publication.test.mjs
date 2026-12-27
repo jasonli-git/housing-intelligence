@@ -66,7 +66,7 @@ test('navigate really sends a navigation and follows no redirect',async()=>{
 });
 test('the Worker runs first on every old address, or readers get the 404 page (#454, #600)',async()=>{
  const config=await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8');
- const first=JSON.parse(config.match(/"run_worker_first":\s*(\[[^\]]*\])/)[1]);
+ const first=JSON.parse(config.match(/^\s*"run_worker_first":\s*(\[[^\]]*\])/m)[1]);
  const covered=address=>first.some(rule=>new RegExp(`^${rule.replaceAll('*','.*')}$`).test(address));
  const fixed=JSON.parse(await readFile(new URL('../lib/legacyFixedRoutes.json',import.meta.url),'utf8'));
  for(const address of ['/regions/2','/nj/princeton/report',...Object.keys(fixed)])assert.ok(covered(address),`${address} never reaches the Worker`);
