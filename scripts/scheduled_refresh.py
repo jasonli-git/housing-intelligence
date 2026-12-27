@@ -247,13 +247,10 @@ def _zillow_reminder() -> None:
 
 
 def main() -> int:
-    from hip.refresh import checkout_problem
+    from hip.refresh import checkout_problem, warehouse_problem
 
     print(f"=== {datetime.now(UTC).isoformat()} scheduled refresh starting ===")
-    # First, and whatever else happens this run: the one source a person must fetch.
     _zillow_reminder()
-    # Before anything runs: this checkout is shared with development, and only a
-    # clean `main` may refresh the warehouse or deploy (`checkout_problem`).
     problem = checkout_problem(REPO_ROOT)
     if problem:
         print(f"skipped: {problem}")
@@ -263,13 +260,20 @@ def main() -> int:
             "merge or put the work away, and the next run picks it up.",
         )
         return 2
+    problem = warehouse_problem()
+    if problem:
+        print(f"stopped: {problem}")
+        _notify(
+            "Weekly refresh stopped: warehouse not ready",
+            f"{problem}. The data was not refreshed and nothing was deployed. Once "
+            "that is done, run uv run python scripts/scheduled_refresh.py on the Mac.",
+            priority=_PRIORITY_URGENT,
+        )
+        return 2
     before = _completed_at()
 
     refresh_code = _hip("refresh")
     if refresh_code not in (0, 3):
-        # 1 is a pipeline failure; anything else — Click's 2 for a usage error, a
-        # crash's traceback exit — is not a result `hip refresh` defines, and must not
-        # be read as a clean run either.
         _notify(
             "Weekly refresh failed",
             f"hip refresh exited {refresh_code}, so the pipeline did not complete. "
@@ -278,14 +282,8 @@ def main() -> int:
         )
         return 1
 
-    # The check itself succeeded (0, or 3 with a publisher out of reach): say so on the
-    # site whatever happens next, a quiet week included (ARCHITECTURE #411).
     _publish_status("current" if refresh_code == 0 else "unreachable")
 
-    # The warehouse is consistent now, whatever publishing does next: copy it to iCloud
-    # Drive (`hip.backup`, 2026-11-29). Every successful week, quiet ones included, so
-    # the newest copy is never more than a week old and a dump that stopped working is
-    # heard about within the week. A failed backup is reported, not a reason to stop.
     if _hip("backup") != 0:
         _notify(
             "Weekly refresh: backup failed",
@@ -293,10 +291,6 @@ def main() -> int:
             "The refresh carries on; the older copies are untouched. See the log.",
         )
 
-    # The Tableau Public piece syncs from a Google Sheet about daily (`hip.tableau_feed`,
-    # 2026-12-05); rewrite it from this week's warehouse. Skipped, and still 0, when the
-    # Sheet is not configured. A failure leaves last week's data showing: reported, not
-    # a reason to stop.
     if _hip("tableau-sheet") != 0:
         _notify(
             "Weekly refresh: Tableau sheet not updated",
@@ -305,17 +299,12 @@ def main() -> int:
             "See the log and docs/RUNBOOK.md, Tableau Public.",
         )
 
-    # `RefreshState.completed_at` only moves when the pipeline actually ran, so comparing
-    # it (not `refresh_code`) is what tells a quiet week from a real one. A quiet week
-    # still republishes when the freshness page would read differently — a source out
-    # of reach or back, a release now waiting — since the page should carry that within
-    # the week, and nothing else about the site has moved (ARCHITECTURE #232).
     quiet = _completed_at() == before
     changes: list[str] = []
     if quiet:
         try:
             changes = _freshness_changes()
-        except Exception as exc:  # the one place a surprise must reach the phone
+        except Exception as exc:
             _notify(
                 "Weekly refresh: could not check the freshness page",
                 f"Comparing the freshness page with the published one failed ({exc}). "
@@ -324,10 +313,6 @@ def main() -> int:
             )
             return 1
 
-    # An unreachable publisher (3) leaves the warehouse consistent (ARCHITECTURE #102),
-    # which is worth a heads-up, not a stop — and it is said even in a quiet week: a
-    # week in which the one source that failed was also the only one that might have
-    # moved is exactly the outage a person needs to hear about.
     if refresh_code == 3:
         _notify(
             "Weekly refresh: a source was unreachable",
@@ -346,7 +331,6 @@ def main() -> int:
         print("nothing changed since the last completed refresh; stopping here")
         return 0
     if quiet:
-        # No figure moved, so no packet or reading did: straight to publishing.
         print(f"no figure moved; the freshness page changes for {', '.join(changes)}")
     else:
         stop = _rebuild_readings()

@@ -46,6 +46,7 @@ Run it by hand with `uv run python scripts/scheduled_refresh.py`. Its log is
 | Alert | What to do |
 |---|---|
 | Weekly refresh skipped | The checkout was not a clean `main`. Merge or put the work away; the next Friday runs, or run it by hand |
+| Weekly refresh stopped, or Regenerate now stopped: warehouse not ready | Nothing ran. The alert names the fix: `make migrate` on a clean `main` when a merged migration was never applied; merge the branch when the warehouse was migrated from one; `make db-up` when it could not be read. Then run the script by hand, or ask for the readings again |
 | Weekly refresh failed | `hip refresh` exited 1. Read the end of the log for the stage and file, fix the cause, then run the script by hand |
 | A source was unreachable | Wait a day. If it persists, see [When a source stops answering](#when-a-source-stops-answering) |
 | Backup failed | The week carried on; older copies are untouched. Run `make backup` to see the error |
@@ -145,9 +146,8 @@ no longer holds. A deploy from any branch is production.
 
 **A merged migration.** When a merge adds a file under
 `src/hip/warehouse/migrations/versions/`, run `make migrate` on `main` before the next
-refresh. Until then the refresh still passes, but figures for the new regions are left
-out: Milestone 67's census regions and divisions (migration 0040) load only once their
-rows exist. Never migrate the served warehouse from a branch: `main`'s refresh cannot
+refresh, which otherwise stops before doing anything and sends an alert (ARCHITECTURE
+#597). Never migrate the served warehouse from a branch: `main`'s refresh cannot
 read a database at a revision it does not know.
 
 **Place addresses.** Place pages live at pinned addresses such as `/nj/princeton`, listed
