@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import ClassVar
 
 import pytest
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.pool import StaticPool
 
 from hip import refresh
 from hip.sources.base import ReleaseRef, SourceAdapter, SourceError
@@ -671,3 +673,35 @@ def test_a_kept_release_is_recorded_once_with_its_year(tmp_path: Path) -> None:
     assert history == {
         "a" * 64: {"newest": "2024", "fetched_at": "2026-10-01T00:00:00+00:00"}
     }
+
+
+def _database_at(revision: str | None) -> Engine:
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+    if revision is not None:
+        with engine.begin() as connection:
+            connection.execute(text("CREATE TABLE alembic_version (version_num TEXT)"))
+            connection.execute(
+                text("INSERT INTO alembic_version VALUES (:r)"), {"r": revision}
+            )
+    return engine
+
+
+def test_a_warehouse_at_the_newest_migration_may_refresh() -> None:
+    newest = max(
+        path.name[:4] for path in (refresh.MIGRATIONS_DIR / "versions").glob("0*.py")
+    )
+    assert refresh.migration_problem(_database_at(newest)) is None
+    older = refresh.migration_problem(_database_at("0040"))
+    assert (
+        older == f"the warehouse is at migration 0040 and this checkout expects {newest}"
+    )
+
+
+def test_a_warehouse_ahead_of_the_checkout_or_never_migrated_may_not() -> None:
+    assert "at migration 9999" in (refresh.migration_problem(_database_at("9999")) or "")
+    assert "at migration none" in (refresh.migration_problem(_database_at(None)) or "")
+
+
+def test_a_database_that_is_down_is_left_for_the_refresh_to_report() -> None:
+    down = create_engine("postgresql+psycopg://hip:hip@127.0.0.1:1/hip")
+    assert refresh.migration_problem(down) is None

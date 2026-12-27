@@ -247,13 +247,11 @@ def _zillow_reminder() -> None:
 
 
 def main() -> int:
-    from hip.refresh import checkout_problem
+    from hip.refresh import checkout_problem, migration_problem
 
     print(f"=== {datetime.now(UTC).isoformat()} scheduled refresh starting ===")
     # First, and whatever else happens this run: the one source a person must fetch.
     _zillow_reminder()
-    # Before anything runs: this checkout is shared with development, and only a
-    # clean `main` may refresh the warehouse or deploy (`checkout_problem`).
     problem = checkout_problem(REPO_ROOT)
     if problem:
         print(f"skipped: {problem}")
@@ -261,6 +259,17 @@ def main() -> int:
             "Weekly refresh skipped",
             f"{problem}. The data was not refreshed and nothing was deployed; "
             "merge or put the work away, and the next run picks it up.",
+        )
+        return 2
+    behind = migration_problem()
+    if behind:
+        print(f"stopped: {behind}")
+        _notify(
+            "Weekly refresh stopped: migration needed",
+            f"{behind[0].upper()}{behind[1:]}. The data was not refreshed and nothing "
+            "was deployed. On the Mac, run make migrate, then "
+            "uv run python scripts/scheduled_refresh.py.",
+            priority=_PRIORITY_URGENT,
         )
         return 2
     before = _completed_at()

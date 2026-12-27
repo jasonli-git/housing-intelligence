@@ -56,6 +56,7 @@ def _run(
     moved: bool = True,
     mode: str = "ask",
     problem: str | None = None,
+    migration: str | None = None,
     requested: bool = True,
     freshness: list[str] | Exception | None = None,
 ) -> Run:
@@ -110,6 +111,7 @@ def _run(
         monkeypatch.setattr(script, "_completed_at", stamps)
         monkeypatch.setattr(script, "_refresh_mode", lambda: mode)
     monkeypatch.setattr(refresh, "checkout_problem", lambda root: problem)
+    monkeypatch.setattr(refresh, "migration_problem", lambda: migration)
     monkeypatch.setattr(refresh, "regenerate_requested", lambda gate: requested)
     monkeypatch.setattr(refresh, "handle_regenerate_request", lambda gate: None)
     result.code = script.main()
@@ -126,6 +128,16 @@ def test_a_checkout_that_is_not_a_clean_main_runs_nothing(
 
     assert (run.code, run.steps) == (2, [])
     assert run.notes == [("Weekly refresh skipped", 0)]
+
+
+def test_a_warehouse_behind_its_migrations_runs_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    behind = "the warehouse is at migration 0041 and this checkout expects 0042"
+    run = _run(monkeypatch, "scheduled_refresh", migration=behind)
+
+    assert (run.code, run.steps, run.status) == (2, [], [])
+    assert run.notes == [("Weekly refresh stopped: migration needed", 1)]
 
 
 @pytest.mark.parametrize("code", [1, 2, 137])

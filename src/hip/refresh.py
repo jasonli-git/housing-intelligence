@@ -26,6 +26,13 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
+from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
+
+from hip.config import REPO_ROOT
 from hip.sources.base import (
     Discovery,
     Release,
@@ -36,6 +43,9 @@ from hip.sources.base import (
     redact,
     write_discovery,
 )
+from hip.warehouse.db import get_engine
+
+MIGRATIONS_DIR = REPO_ROOT / "src/hip/warehouse/migrations"
 
 
 @dataclass(frozen=True)
@@ -612,3 +622,20 @@ def checkout_problem(repo_root: Path) -> str | None:
         shown = ", ".join(changed[:3]) + (" and more" if len(changed) > 3 else "")
         return f"main has uncommitted work: {shown}"
     return None
+
+
+def migration_problem(engine: Engine | None = None) -> str | None:
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    expected = ScriptDirectory.from_config(config).get_heads()
+    try:
+        with (engine or get_engine()).connect() as connection:
+            applied = MigrationContext.configure(connection).get_current_heads()
+    except SQLAlchemyError:
+        return None
+    if set(applied) == set(expected):
+        return None
+    return (
+        f"the warehouse is at migration {', '.join(applied) or 'none'} and this "
+        f"checkout expects {', '.join(expected)}"
+    )

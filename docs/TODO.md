@@ -38,10 +38,11 @@ third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
 - [x] mypy passes again (57 errors had built up), and the rank test no longer depends on
       the month's rents; both would have failed CI's first run.
 - [x] CI on every pull request (ARCHITECTURE #596).
-- [ ] CI required on `main` (*Checks and agent guardrails*).
+- [x] CI required on `main`, from 2026-12-26 (#596).
 - [ ] The glossary and accessibility checks on changed pages before a merge, not only at
       deploy: they stopped the 2026-12-20 deploy.
-- [ ] The Friday refresh stops at once, with an alert, when the warehouse needs a migration.
+- [x] The Friday refresh stops at once, with an alert, when the warehouse needs a migration
+      (#597).
 
 Milestone 73, one national reading on the home page, is planned and not started;
 [ROADMAP.md](ROADMAP.md) lists what is still open for it.
@@ -421,11 +422,9 @@ from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 ### Checks and agent guardrails (owner, 2026-12-01)
 
 CI checks lint, types, the fast tests that need no warehouse, and the migrations on every
-PR (#596). The ideas from the same review that were not approved as work are in
-DIRECTOR_NOTES.md, "Tooling worth trying".
+PR, and they must pass before a merge (#596). The ideas from the same review that were not
+approved as work are in DIRECTOR_NOTES.md, "Tooling worth trying".
 
-- [ ] **Make CI required on `main`.** `python`, `web`, `migrations` and `size`, once they
-      have passed on a real PR: a change to the "protect main" ruleset, the owner's yes.
 - [ ] **`alembic check` for drift between `models.py` and the migrations.** 41
       migrations and nothing tests that the models still match them. A make target
       that upgrades a scratch database to head and runs `alembic check`, used by CI and

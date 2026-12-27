@@ -65,7 +65,7 @@ Non-milestone work follows the same rules.
 - **`main` stays shippable:** the Friday refresh deploys whatever is on `main`. A feature
   that is not finished stays unwired (no link, route or published artifact a reader can
   reach) until its last PR.
-- **Migrations:** the refresh does not run them. A PR that adds one says so, and
+- **Migrations:** the refresh does not run them, and stops if one is missing. A PR that adds one says so, and
   `make migrate` runs on the live warehouse, with the user's approval, right after the
   merge.
 - **Docs:** update `TODO.md` in every PR that finishes or reveals work, and
