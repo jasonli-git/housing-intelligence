@@ -107,7 +107,7 @@ def _write(
 @pytest.fixture
 def con() -> duckdb.DuckDBPyConnection:
     connection = duckdb.connect()
-    connection.execute("LOAD spatial")
+    connection.execute("INSTALL spatial; LOAD spatial")
     return connection
 
 

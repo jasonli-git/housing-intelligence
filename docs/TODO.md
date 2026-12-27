@@ -37,7 +37,8 @@ third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
 - [x] The rules in CLAUDE.md and AGENTS.md, and the PR size check (ARCHITECTURE #595).
 - [x] mypy passes again (57 errors had built up), and the rank test no longer depends on
       the month's rents; both would have failed CI's first run.
-- [ ] CI on every pull request, then required on `main` (*Checks and agent guardrails*).
+- [x] CI on every pull request (ARCHITECTURE #596).
+- [ ] CI required on `main` (*Checks and agent guardrails*).
 - [ ] The glossary and accessibility checks on changed pages before a merge, not only at
       deploy: they stopped the 2026-12-20 deploy.
 - [ ] The Friday refresh stops at once, with an alert, when the warehouse needs a migration.
@@ -332,9 +333,6 @@ from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 
 ### Correctness and data integrity
 
-- [ ] **`make test` fails a module boundary.** (found 2026-11-09) `src/hip/api/routers/catalog.py`
-      imports `hip.footprint`; the API may import only `packets` and `warehouse`
-      (`tests/test_module_boundaries.py`). In place since the Data Explorer (2026-10-30).
 - [ ] **Crime newer than 2023.** (M47, #320) NJSP's newer reporting route warns a zero
       can be delinquent reporting; audit its missing-report codes and schema before
       replacing the reviewed 2023 workbook. A town's own figures need an evidenced
@@ -422,22 +420,19 @@ from `config/calendar.yml` by `hip chores`: edit the rows there, not here.
 
 ### Checks and agent guardrails (owner, 2026-12-01)
 
-Only a PR's size is checked outside this Mac before it reaches `main` (#595): the tests,
-lint and type checks run only when an agent or the owner runs them. The ideas from the
-same review that were not approved as work are in DIRECTOR_NOTES.md, "Tooling worth
-trying".
+CI checks lint, types, the fast tests that need no warehouse, and the migrations on every
+PR (#596). The ideas from the same review that were not approved as work are in
+DIRECTOR_NOTES.md, "Tooling worth trying".
 
-- [ ] **CI on GitHub Actions for every pull request.** `make lint`, `make test` (the
-      fast tests; `make test-all` stays local), `npm run typecheck` and `npm test` in
-      `web/`, `dbt parse`, and `alembic check` (below) against a PostGIS service
-      container pinned to the same image digest as `docker-compose.yml`. The first run
-      will fail on the module-boundary test (Correctness and data integrity) until that
-      is fixed. Making it a required check on `main` is a repository setting for the
-      owner to decide.
+- [ ] **Make CI required on `main`.** `python`, `web`, `migrations` and `size`, once they
+      have passed on a real PR: a change to the "protect main" ruleset, the owner's yes.
 - [ ] **`alembic check` for drift between `models.py` and the migrations.** 41
       migrations and nothing tests that the models still match them. A make target
       that upgrades a scratch database to head and runs `alembic check`, used by CI and
-      before any milestone that touches the schema. No new dependency.
+      before any milestone that touches the schema. No new dependency. First decide
+      about the tables written in SQL that have no model (`water_systems`,
+      `affordable_housing_records` and others): checked on 2026-12-26, it reports them,
+      and PostGIS's own tables, as removed.
 - [ ] **Claude Code hooks for files that must not be hand-edited**, in a checked-in
       `.claude/settings.json`. Refuse edits to `docs/STORIES.md` (generated from
       `web/lib/storyRegister.ts`) and to migrations already applied to the warehouse

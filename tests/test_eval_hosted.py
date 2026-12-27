@@ -2025,7 +2025,7 @@ def test_a_draft_scenario_set_is_rebuilt_only_when_asked(
 
 
 def test_every_eval_command_that_touches_a_run_names_it() -> None:
-    """Each defaulted to `v1`, the oldest frozen run, until 2026-09-10."""
+    from click import unstyle
     from typer.testing import CliRunner
 
     from hip.cli import app
@@ -2033,7 +2033,7 @@ def test_every_eval_command_that_touches_a_run_names_it() -> None:
     for command in ("scenarios", "run", "check", "judge", "report", "show", "cost"):
         result = CliRunner().invoke(app, ["eval", command])
         assert result.exit_code == 2, command
-        assert "--run" in result.output, command
+        assert "--run" in unstyle(result.output), command
 
 
 def test_the_benchmark_gives_models_the_payload_hip_explain_sends() -> None:

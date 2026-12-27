@@ -370,7 +370,7 @@ def test_new_endpoint_is_in_static_artifact_plan() -> None:
 
 def test_territory_pieces_are_unioned_before_home_weighting(tmp_path: Path) -> None:
     with duckdb.connect() as con:
-        con.execute("LOAD spatial")
+        con.execute("INSTALL spatial; LOAD spatial")
         con.execute("""CREATE TABLE stg_block_homes AS SELECT
             '3400100001' AS municipality_geoid, '07001' AS zcta_geoid,
             '34001' AS county_geoid, 'b' AS block_geoid, 100 AS homes,

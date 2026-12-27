@@ -92,6 +92,7 @@ behind non-obvious code in the handoff, for Claude to move to `docs/ARCHITECTURE
 - When you change a function or block, remove its existing comments in the same PR, and note
   in the handoff any reasoning worth keeping. Do not strip files you are not otherwise
   changing. If removing them would take the PR over the size limit, leave them.
+- A rename or a type annotation is not such a change: leave the function's comments alone.
 
 ## No AI attribution
 
