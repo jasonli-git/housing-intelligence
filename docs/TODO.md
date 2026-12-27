@@ -40,7 +40,7 @@ third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
 - [x] CI on every pull request (ARCHITECTURE #596).
 - [x] CI required on `main`, from 2026-12-26 (#596).
 - [x] The glossary and accessibility checks on changed pages before a merge, not only at
-      deploy (`make check-pages`, #598): they stopped the 2026-12-20 deploy.
+      deploy (`make check-pages`, #599): they stopped the 2026-12-20 deploy.
 - [x] The Friday refresh stops at once, with an alert, when the warehouse needs a migration
       (#597).
 

@@ -133,7 +133,7 @@ For each task:
    asking to merge a PR that changes Python.
 4. If anything under `web/` changed that a page renders, run `make check-pages`: the
    glossary and accessibility checks a deploy stops on, against the pages the branch
-   changes. Report any page it lists as not checked. Add a new kind of page to the lists
+   changes. Report any page or file it says it did not check. Add a new kind of page to the lists
    in `web/scripts/lib/checkedPages.mjs`.
 5. Commit, push, open the pull request, and run the automated review. CI runs lint, types,
    the fast tests and the migrations there, but it has no warehouse, so the tests that

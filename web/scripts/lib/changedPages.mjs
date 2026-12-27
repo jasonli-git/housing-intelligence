@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { EXAMPLES } from './checkedPages.mjs';
+import { routesOf } from './checkedPages.mjs';
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|@import\s+(?:url\(\s*)?)["']([^"']+)["']/g;
 const TYPE_ONLY = /\b(?:import|export)\s+type\b[^;]*?\bfrom\s*["'][^"']+["']/g;
+const SITE_WIDE = ['next.config.mjs', 'package.json', 'package-lock.json'];
 const ENDINGS = ['', '.ts', '.tsx', '.mjs', '.js', '.json', '/index.ts', '/index.tsx'];
 
 export function imports(source) {
@@ -49,41 +50,41 @@ function reach(root, starts, direct) {
   return seen;
 }
 
-export function routeOf(root, page) {
-  const route = relative(join(root, 'app'), dirname(page)).split(sep).join('/');
-  return `/${route}`;
+function dataRoutes(root, page) {
+  const folder = dirname(page);
+  return folder === join(root, 'app') ? [] : filesUnder(folder).filter((file) => file.endsWith(`${sep}route.ts`));
 }
 
 export function changedPages(root, changed) {
   const files = new Set(changed.map((file) => resolve(root, file)));
+  const everywhere = SITE_WIDE.map((name) => join(root, name)).filter((file) => files.has(file));
   const direct = new Map();
-  const used = new Set();
-  const own = [];
-  const affected = [];
+  const used = new Set(everywhere);
+  const routes = [];
   for (const page of filesUnder(join(root, 'app')).filter((file) => file.endsWith(`${sep}page.tsx`)).sort()) {
-    const hits = [...reach(root, [page, ...shellOf(root, page)], direct)].filter((file) => files.has(file));
-    if (!hits.length) continue;
+    const starts = [page, ...shellOf(root, page), ...dataRoutes(root, page)];
+    const hits = [...reach(root, starts, direct)].filter((file) => files.has(file));
     hits.forEach((file) => used.add(file));
-    const route = routeOf(root, page);
-    const paths = EXAMPLES[route] ?? [route];
-    affected.push(...paths);
-    if (hits.some((file) => dirname(file) === dirname(page))) own.push(...paths);
+    if (!hits.length && !everywhere.length) continue;
+    const route = `/${relative(join(root, 'app'), dirname(page)).split(sep).join('/')}`;
+    routes.push({ route, own: hits.some((file) => dirname(file) === dirname(page)) });
   }
   const unused = [...files].filter((file) => !used.has(file)).map((file) => relative(root, file));
-  return { affected, own, unused };
+  return { routes, unused };
 }
 
-export function pagesToCheck({ affected, own }, deployed, limit) {
-  return affected.length <= limit ? affected : [...new Set([...own, ...deployed])];
-}
+const once = (paths) => [...new Set(paths)];
+const deployed = (route, list) => list.filter((entry) => routesOf(entry).includes(route));
+const itself = (route) => (route.includes('[') ? [] : [route]);
 
-export function plan(found, { terms, accessibility }, limit) {
-  const glossary = pagesToCheck(found, terms, limit);
-  const scanned = pagesToCheck(found, accessibility, limit);
+export function plan(routes, { terms, accessibility }, limit) {
+  const wide = routes.length > limit;
+  const picked = routes.filter(({ own }) => own || !wide).map(({ route }) => route);
+  const scanned = once([...picked.flatMap((route) => [...itself(route), ...deployed(route, accessibility)]), ...(wide ? accessibility : [])]);
   return {
-    glossary: glossary.filter((path) => terms.includes(path)),
-    glossaryOnlyReported: glossary.filter((path) => !terms.includes(path)),
+    glossary: once([...picked.flatMap((route) => deployed(route, terms)), ...(wide ? terms : [])]),
+    glossaryOnlyReported: picked.filter((route) => !deployed(route, terms).length).flatMap(itself),
     accessibility: scanned,
-    left: found.affected.filter((path) => !glossary.includes(path) && !scanned.includes(path)),
+    left: routes.map(({ route }) => route).filter((route) => !scanned.some((entry) => routesOf(entry).includes(route))),
   };
 }

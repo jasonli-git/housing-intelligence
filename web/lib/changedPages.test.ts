@@ -28,27 +28,33 @@ beforeEach(() => {
     "components/Map.tsx": "",
     "lib/format.ts": "",
     "lib/shape.ts": "",
+    "lib/rates.ts": "",
+    "app/tax/rates.json/route.ts": 'import { rates } from "@/lib/rates";',
   });
 });
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+const routes = (changed: string[]) => changedPages(root, changed).routes.map((page: { route: string }) => page.route);
+
 describe("changedPages", () => {
   it("finds a page through what it imports, however deep", () => {
-    expect(changedPages(root, ["components/panel.module.css"]).affected).toEqual(["/tax"]);
-    expect(changedPages(root, ["lib/format.ts"]).affected).toEqual(["/", "/tax"]);
+    expect(routes(["components/panel.module.css"])).toEqual(["/tax"]);
+    expect(routes(["lib/format.ts"])).toEqual(["/", "/tax"]);
   });
 
-  it("checks example places for a place page, and follows a lazy import", () => {
-    expect(changedPages(root, ["components/Map.tsx"]).affected).toEqual(["/nj/mercer-county", "/nj/princeton", "/nj/zip-08540"]);
+  it("follows a lazy import, and the data a page fetches from beside it", () => {
+    expect(routes(["components/Map.tsx"])).toEqual(["/[state]/[place]"]);
+    expect(routes(["lib/rates.ts"])).toEqual(["/tax"]);
   });
 
-  it("counts the layout's imports on every page", () => {
-    expect(changedPages(root, ["components/Masthead.tsx"]).affected).toHaveLength(5);
+  it("counts the layout's imports and the build's settings on every page", () => {
+    expect(routes(["components/Masthead.tsx"])).toHaveLength(3);
+    expect(routes(["next.config.mjs"])).toHaveLength(3);
   });
 
   it("names a file no page renders, a type among them", () => {
-    expect(changedPages(root, ["lib/shape.ts", "lib/gone.ts"])).toEqual({ affected: [], own: [], unused: ["lib/shape.ts", "lib/gone.ts"] });
+    expect(changedPages(root, ["lib/shape.ts", "lib/gone.ts"])).toEqual({ routes: [], unused: ["lib/shape.ts", "lib/gone.ts"] });
   });
 
   it("reads every form of import but a type's", () => {
@@ -58,24 +64,28 @@ describe("changedPages", () => {
 });
 
 describe("plan", () => {
-  const deployed = { terms: ["/", "/tax"], accessibility: ["/", "/afford"] };
-  const found = { affected: ["/", "/tax", "/terms", "/guide"], own: ["/terms"] };
+  const deployed = { terms: ["/", "/tax", "/nj/princeton"], accessibility: ["/", "/afford?income=1", "/nj/absecon"] };
+  const page = (route: string, own = false) => ({ route, own });
 
-  it("checks every affected page within the limit, and blocks on the glossary only where a deploy does", () => {
-    expect(plan(found, deployed, 4)).toEqual({
-      glossary: ["/", "/tax"],
-      glossaryOnlyReported: ["/terms", "/guide"],
-      accessibility: ["/", "/tax", "/terms", "/guide"],
+  it("scans every affected page as the deploy does, and blocks on the glossary only where it does", () => {
+    expect(plan([page("/tax"), page("/terms"), page("/[state]/[place]")], deployed, 3)).toEqual({
+      glossary: ["/tax", "/nj/princeton"],
+      glossaryOnlyReported: ["/terms"],
+      accessibility: ["/tax", "/terms", "/nj/absecon"],
       left: [],
     });
   });
 
+  it("scans the atlas with an income too, since the deploy's /afford address opens it", () => {
+    expect(plan([page("/atlas")], deployed, 3).accessibility).toEqual(["/atlas", "/afford?income=1"]);
+  });
+
   it("over the limit, checks the pages changed themselves and the deploy's, and names the rest", () => {
-    expect(plan(found, deployed, 3)).toEqual({
-      glossary: ["/", "/tax"],
+    expect(plan([page("/"), page("/tax"), page("/terms", true), page("/guide")], deployed, 3)).toEqual({
+      glossary: deployed.terms,
       glossaryOnlyReported: ["/terms"],
-      accessibility: ["/terms", "/", "/afford"],
-      left: ["/guide"],
+      accessibility: ["/terms", ...deployed.accessibility],
+      left: ["/tax", "/guide"],
     });
   });
 });

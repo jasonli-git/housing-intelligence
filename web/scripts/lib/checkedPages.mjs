@@ -9,7 +9,11 @@ export const A11Y_PATHS = [
   '/stories/the-starbucks-index',
 ];
 
-export const EXAMPLES = {
-  '/[state]/[place]': ['/nj/mercer-county', '/nj/princeton', '/nj/zip-08540'],
-  '/[state]/[place]/full': ['/nj/princeton/full'],
-};
+const REDIRECTS = { '/afford': '/atlas' };
+
+export function routesOf(entry) {
+  const [path] = entry.split('?');
+  const place = path.match(/^\/(?:nj|pa)\/[^/]+(\/full)?$/);
+  if (place) return [`/[state]/[place]${place[1] ?? ''}`];
+  return REDIRECTS[path] ? [path, REDIRECTS[path]] : [path];
+}

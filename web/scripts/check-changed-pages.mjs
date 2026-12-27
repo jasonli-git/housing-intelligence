@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { A11Y_PATHS, TERMS_PAGES } from './lib/checkedPages.mjs';
@@ -9,8 +10,6 @@ const web = resolve(import.meta.dirname, '..');
 const repo = resolve(web, '..');
 const base = process.env.PAGES_BASE ?? 'origin/main';
 const limit = Number(process.env.PAGES_LIMIT ?? 12);
-const apiPort = 8031;
-const webPort = 3031;
 const running = [];
 
 function git(...args) {
@@ -25,15 +24,20 @@ function changedFiles() {
     .map((file) => file.slice('web/'.length));
 }
 
+function launch(name, command, args, options) {
+  const child = spawn(command, args, { ...options, detached: true, env: { ...process.env, ...options.env } });
+  const started = { name, child, log: '', ended: false };
+  child.on('error', (error) => { started.log += String(error); started.ended = true; });
+  child.on('exit', () => { started.ended = true; });
+  running.push(started);
+  return started;
+}
+
 function start(name, command, args, cwd, env = {}) {
-  const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  const server = { name, child, log: '', ended: false };
-  for (const stream of [child.stdout, child.stderr]) {
+  const server = launch(name, command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  for (const stream of [server.child.stdout, server.child.stderr]) {
     stream.on('data', (chunk) => { server.log = (server.log + chunk).slice(-4000); });
   }
-  child.on('error', (error) => { server.log += String(error); server.ended = true; });
-  child.on('exit', () => { server.ended = true; });
-  running.push(server);
   return server;
 }
 
@@ -42,6 +46,15 @@ function stopAll() {
     if (ended || !child.pid) continue;
     try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
   }
+}
+
+function freePort() {
+  return new Promise((done, fail) => {
+    const probe = createServer().once('error', fail).listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => done(port));
+    });
+  });
 }
 
 async function ready(server, url) {
@@ -60,13 +73,16 @@ async function ready(server, url) {
 
 function check(script, env) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, [join('scripts', script)], { cwd: web, env: { ...process.env, ...env }, stdio: ['ignore', 'inherit', 'inherit'] });
+    const { child } = launch(script, process.execPath, [join('scripts', script)], { cwd: web, env, stdio: ['ignore', 'inherit', 'inherit'] });
+    child.on('error', () => done({ script, code: 1 }));
     child.on('exit', (code) => done({ script, code: code ?? 1 }));
   });
 }
 
 async function serve() {
   if (process.env.PAGES_ORIGIN) return process.env.PAGES_ORIGIN;
+  const apiPort = await freePort();
+  const webPort = await freePort();
   const api = `http://localhost:${apiPort}`;
   const origin = `http://localhost:${webPort}`;
   const apiServer = start('API', 'uv', ['run', 'uvicorn', 'hip.api.main:app', '--port', String(apiPort)], repo);
@@ -79,15 +95,15 @@ async function serve() {
 
 async function main() {
   const found = changedPages(web, changedFiles());
-  if (found.unused.length) console.log(`No page imports: ${found.unused.join(', ')}`);
-  if (!found.affected.length) {
+  if (found.unused.length) console.log(`Not followed to a page, so checked by nothing here: ${found.unused.join(', ')}`);
+  if (!found.routes.length) {
     console.log(`check-pages: no page changed since ${base}`);
     return 0;
   }
-  const { glossary, glossaryOnlyReported, accessibility, left } = plan(found, { terms: TERMS_PAGES, accessibility: A11Y_PATHS }, limit);
+  const { glossary, glossaryOnlyReported, accessibility, left } = plan(found.routes, { terms: TERMS_PAGES, accessibility: A11Y_PATHS }, limit);
   const pages = [...new Set([...glossary, ...glossaryOnlyReported, ...accessibility])];
   console.log(`Checking ${pages.length} page(s): ${pages.join(' ')}`);
-  if (left.length) console.log(`Not checked, ${left.length} more affected page(s), over the limit of ${limit} (PAGES_LIMIT): ${left.join(' ')}`);
+  if (left.length) console.log(`No accessibility scan for ${left.length} more affected page(s), over the limit of ${limit} (PAGES_LIMIT): ${left.join(' ')}`);
 
   const origin = await serve();
   for (const path of pages) {
@@ -110,7 +126,7 @@ async function main() {
   return failed.length ? 1 : 0;
 }
 
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { stopAll(); process.exit(130); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { stopAll(); process.exit(130); });
 try {
   process.exitCode = await main();
 } catch (error) {
