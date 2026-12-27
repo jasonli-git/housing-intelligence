@@ -1,11 +1,6 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-// The published artifact origin, which a production build defaults to (#359). A static
-// export bakes every URL into the HTML, and until 2026-10-09 a bare `npm run build` fell
-// back to the API's localhost, shipping report links that point at the builder's laptop;
-// `make check-dist` caught it, but only for a build headed for a deploy. A development
-// server still reads artifacts from the local API, where they are rendered.
-const PUBLISHED_ARTIFACTS = "https://housing-data.jasonli.app";
+const PUBLISHED_ARTIFACTS = "https://data.housingintelligence.app";
 const ARTIFACT_URL =
   process.env.NEXT_PUBLIC_ARTIFACT_URL ??
   (process.env.NODE_ENV === "production" ? PUBLISHED_ARTIFACTS : API_URL);

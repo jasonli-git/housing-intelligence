@@ -99,3 +99,17 @@ test('every route of the old-domain Worker is a whole host it has a new address 
   assert.equal(rest,'*');assert.equal(zone_name,'jasonli.app');assert.ok(oldDomainConfig.vars.HOSTS[host],host);
  }
 });
+test('the site is one address everywhere, and the old one keeps its place in front of the redirects (#601, #602)',async()=>{
+ const read=file=>readFile(new URL(`../../${file}`,import.meta.url),'utf8');
+ const site=(await read('web/lib/site.ts')).match(/SITE_URL = "https:\/\/([^"]+)"/)[1];
+ const data=(await read('web/next.config.mjs')).match(/PUBLISHED_ARTIFACTS = "https:\/\/([^"]+)"/)[1];
+ const {HOSTS}=oldDomainConfig.vars;
+ assert.deepEqual(HOSTS,{'housing.jasonli.app':site,'housing-data.jasonli.app':data});
+ const domains=[...(await read('wrangler.jsonc')).matchAll(/"pattern": "([^"]+)", "custom_domain": true/g)].map(m=>m[1]);
+ assert.deepEqual(domains,[site,'housing.jasonli.app']);
+ assert.deepEqual(JSON.parse(await read('config/r2-cors.json')).rules[0].allowed.origins,domains.map(host=>`https://${host}`));
+ const makefile=await read('Makefile');
+ assert.match(makefile,new RegExp(`^SITE_URL +\\?= https://${site}$`,'m'));assert.match(makefile,new RegExp(`^ARTIFACT_URL +\\?= https://${data}$`,'m'));
+ assert.ok((await read('scripts/scheduled_refresh.py')).includes(`"https://${data}"`));
+ assert.ok((await read('src/hip/packets/download.py')).includes(`SITE = "https://${site}"`));
+});

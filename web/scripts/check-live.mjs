@@ -17,8 +17,8 @@ const dist = process.env.CHECK_LIVE_DIST
   : path.join(root, "dist");
 const siteDir = path.join(dist, "site");
 const artifactsDir = path.join(dist, "artifacts");
-const siteUrl = baseUrl("SITE_URL", "https://housing.jasonli.app");
-const artifactUrl = baseUrl("ARTIFACT_URL", "https://housing-data.jasonli.app");
+const siteUrl = baseUrl("SITE_URL", "https://housingintelligence.app");
+const artifactUrl = baseUrl("ARTIFACT_URL", "https://data.housingintelligence.app");
 const timeout = timeoutMs(process.env.CHECK_LIVE_TIMEOUT_MS);
 
 // Both production origins deliberately challenge script-like HTTP clients. Check them
@@ -530,7 +530,7 @@ async function checkCountyLookups() {
     let ok = false;
     for (let attempt = 0; attempt < 2 && !ok; attempt++) {
       try {
-        const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "User-Agent": "Mozilla/5.0 (housing.jasonli.app link check)" } });
+        const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "User-Agent": "Mozilla/5.0 (housingintelligence.app link check)" } });
         ok = response.ok && (!marker || (await response.text()).includes(marker));
       } catch {
         ok = false;

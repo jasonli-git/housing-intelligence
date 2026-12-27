@@ -2,7 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://housing.jasonli.app"],
+        "origins": ["https://housingintelligence.app", "https://housing.jasonli.app"],
         "methods": ["GET", "HEAD"]
       },
       "maxAgeSeconds": 86400

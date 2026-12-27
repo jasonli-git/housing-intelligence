@@ -78,8 +78,7 @@ figures the data holds.
 
 ## Brand Commitments
 
-- Name: **Housing Intelligence**, at housing.jasonli.app (a move to
-  housingintelligence.app is planned in TODO.md).
+- Name: **Housing Intelligence**, at housingintelligence.app.
 - Free, with no fees or ads.
 - Plain English: every figure says what it measures, where it comes from and how sure it
   is; uncertainty and gaps are stated, not hidden ("A coverage map, not prices").
