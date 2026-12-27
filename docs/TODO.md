@@ -425,6 +425,9 @@ CI checks lint, types, the fast tests that need no warehouse, and the migrations
 PR, and they must pass before a merge (#596). The ideas from the same review that were not
 approved as work are in DIRECTOR_NOTES.md, "Tooling worth trying".
 
+- [ ] **`/data` has text too faint in light mode.** axe finds `color-contrast` on 1 element
+      as the page opens and 25 with its details open, at both widths (2026-12-26, against
+      the 2026-12-25 build). The deploy does not scan that page; every other page passes.
 - [ ] **`alembic check` for drift between `models.py` and the migrations.** 41
       migrations and nothing tests that the models still match them. A make target
       that upgrades a scratch database to head and runs `alembic check`, used by CI and
