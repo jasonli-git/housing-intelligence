@@ -153,10 +153,6 @@ Milestone 73, one national reading on the home page, is planned and not started;
      bigger bundles would slow them.
 
   The middle path stays a separate, later decision, after a page's CPU time is measured.
-- **Redirect retired addresses that are still crawled.** (Traffic report, 2026-12-04.)
-  `/guide/numbers` (the calculator, retired in Milestone 61) and `/affordable-housing`
-  (Milestone 61 too) are 404s that search and SEO crawlers keep asking for. Point them at
-  their nearest page with a 301; worth doing with the domain move's redirects.
 - **Rehearse a restore from scratch** (docs/RUNBOOK.md, *Restoring from scratch*,
   2026-11-29). The warehouse dump restores (`make restore-check`), but steps 6–8 have
   not been run together on an empty machine: how the first refresh and publish behave,
