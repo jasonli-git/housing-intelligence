@@ -4,7 +4,7 @@
 .DEFAULT_GOAL := help
 .PHONY: help backup restore-check check-terms check-accessibility check-pages screenshots publish-status setup setup-eval venv-fix hooks rollback data-dirs db-up db-down db-logs migrate pipeline refresh prune-raw archive-push \
         archive-status archive-trim publish r2-cors \
-        check-dist check-live clean-dist deploy api web \
+        check-dist check-live clean-dist deploy old-domain-redirects check-old-domain api web \
         test test-all test-py test-web lint format check-config dbt-debug eval clean
 
 SITE_PACKAGES = $(wildcard .venv/lib/python*/site-packages)
@@ -331,6 +331,14 @@ deploy: check-dist check-terms check-accessibility screenshots  ## Upload artifa
 	$(call STAMP,deploy: site to Workers started)
 	wrangler deploy
 	$(call STAMP,deploy: done)
+
+old-domain-redirects:  ## Send the old addresses to housingintelligence.app (changes the live site at once)
+	cd web && node scripts/check-old-domain.mjs --targets
+	wrangler deploy --config config/old-domain-worker.json
+	cd web && node scripts/check-old-domain.mjs --wait
+
+check-old-domain:  ## Check that the old addresses redirect to the new ones
+	cd web && node scripts/check-old-domain.mjs
 
 publish-status:  ## Publish when the sources were last checked (CHECKED_AT=, OUTCOME=current|unreachable)
 	@# Written by the weekly refresh after a successful check, deploy or not (#411): the

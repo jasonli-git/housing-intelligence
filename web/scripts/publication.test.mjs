@@ -7,6 +7,7 @@ import path from 'node:path';
 import {fixedRoutes,publishedPlaces,legacyManifest,validateManifest,inventory} from './lib/publication.mjs';
 import {navigate} from './lib/navigate.mjs';
 import {createLegacyRedirect,createHandler} from '../worker/legacy.mjs';
+import oldDomain,{movedTo} from '../worker/oldDomain.mjs';
 
 test('fixed routes reject wildcards, external and unsafe targets',()=>{
  for(const [from,to] of [['/regions/*','/'],['/regions/1','https://evil.test'],['/regions/1','//evil/path'],['/regions/1','/../x'],['/regions/01','/'],['/other','/']])assert.throws(()=>fixedRoutes({[from]:to}));
@@ -71,4 +72,30 @@ test('the Worker runs first on every old address, or readers get the 404 page (#
  const fixed=JSON.parse(await readFile(new URL('../lib/legacyFixedRoutes.json',import.meta.url),'utf8'));
  for(const address of ['/regions/2','/nj/princeton/report',...Object.keys(fixed)])assert.ok(covered(address),`${address} never reaches the Worker`);
  for(const page of ['/','/guide','/stories/heat','/nj/princeton','/changes'])assert.ok(!covered(page),`${page} would be billed as a Worker request`);
+});
+const oldDomainConfig=JSON.parse(await readFile(new URL('../../config/old-domain-worker.json',import.meta.url),'utf8'));
+test('an old address keeps its path and query on the new domain, over https',()=>{
+ const {HOSTS}=oldDomainConfig.vars;
+ for(const [from,to] of [
+  ['http://housing.jasonli.app/','https://housingintelligence.app/'],
+  ['https://housing.jasonli.app/nj/princeton?a=1&a=%20b','https://housingintelligence.app/nj/princeton?a=1&a=%20b'],
+  ['https://housing.jasonli.app//evil.test/x','https://housingintelligence.app//evil.test/x'],
+  ['https://housing-data.jasonli.app/regions/2/packet/5y.json','https://data.housingintelligence.app/regions/2/packet/5y.json'],
+ ])assert.equal(movedTo(from,HOSTS),to);
+ for(const other of ['https://jasonli.app/','https://constructor/'])assert.equal(movedTo(other,HOSTS),null);
+});
+test('the old domain answers with the configured status, and only on hosts it knows',()=>{
+ const env=oldDomainConfig.vars;
+ const moved=oldDomain.fetch(new Request('https://housing.jasonli.app/tax?q=1'),env);
+ assert.deepEqual([moved.status,moved.headers.get('Location')],[env.STATUS,'https://housingintelligence.app/tax?q=1']);
+ assert.equal(oldDomain.fetch(new Request('https://jasonli.app/'),env).status,404);
+});
+test('every route of the old-domain Worker is a whole host it has a new address for, and the site still holds the old one',async()=>{
+ const site=await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8');
+ assert.match(site,/^[^/]*"pattern": "housing\.jasonli\.app", "custom_domain": true/m);
+ assert.ok([301,302].includes(oldDomainConfig.vars.STATUS));
+ for(const {pattern,zone_name} of oldDomainConfig.routes) {
+  const [host,rest]=pattern.split('/');
+  assert.equal(rest,'*');assert.equal(zone_name,'jasonli.app');assert.ok(oldDomainConfig.vars.HOSTS[host],host);
+ }
 });

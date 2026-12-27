@@ -144,7 +144,20 @@ Milestone 73, one national reading on the home page, is planned and not started;
      regenerate every share image (they print the address); file Search Console's change
      of address; point the place CSV's "Cite as" line at the site rather than the GitHub
      repository. The Bluesky handle `@housing.jasonli.app` moves too (owner, 2026-12-04),
-     to `@housingintelligence.app`.
+     to `@housingintelligence.app`. `housing@` and `privacy@jasonli.app` stay as they are
+     (owner, 2026-12-26). Schedule (owner, 2026-12-26):
+     - [x] The redirect Worker, built and not switched on (#601).
+     - [ ] By 12-29, owner: check `jasonli.app`'s rules in Cloudflare; verify both domains
+           in Search Console, since no Google record exists on either (checked 2026-12-26)
+           and the change of address needs both; give the traffic token the new zone.
+     - [ ] 12-30, in this order: attach `data.housingintelligence.app` to the bucket and
+           see it answer; merge the address change and pull `main`; `make r2-cors` (only
+           then does the file name both sites); `make publish`, `make deploy`,
+           `make check-live`; `make old-domain-redirects`. Do not merge before the data
+           host answers: a refresh would deploy pages that cannot read their data.
+     - [ ] 01-01: the Friday refresh on the new domain.
+     - [ ] 01-02 to 01-04: `STATUS` 301 and the data host's route, Search Console's change
+           of address, the Bluesky handle, the X and GitHub links.
   3. Delete the segment files after each build, with the navigation test above.
   4. Bundle the R2 data on the new data host, for upload time and reliability rather
      than money (about 200,000 writes a month against 1M free). Keep old per-place data

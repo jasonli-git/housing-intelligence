@@ -183,6 +183,31 @@ domain move, check that the old hosts answer with 301s, and read the new ones wi
 `--zone housingintelligence.app --host housingintelligence.app` (the token then needs
 that zone added too).
 
+### The old domain's redirects
+
+`housing.jasonli.app` is sent to `housingintelligence.app` by a Worker of its own,
+`housing-old-domain` (`config/old-domain-worker.json`, ARCHITECTURE #601). No deploy or
+refresh touches it.
+
+```bash
+make old-domain-redirects   # turn on, or apply a changed config; the live site changes at once
+make check-old-domain       # do the old addresses still redirect?
+```
+
+- **Turning on** stops first if a new address does not answer, the address change is not
+  deployed there, or the new site may not read the data (`make r2-cors`). Afterwards it
+  waits up to two minutes for the redirects; if they never show, the Worker is still
+  deployed, so undo it or find out why.
+- **Undoing it:** in Cloudflare, *jasonli.app → Workers Routes*, delete the route for
+  `housing.jasonli.app/*`, and `housing-data.jasonli.app/*` if it is there. The site and
+  the bucket answer there again, as long as `wrangler.jsonc` still lists
+  `housing.jasonli.app`: never remove it from that list. Taking a route out of
+  `config/old-domain-worker.json` does not delete it, and leaving it in brings it back the
+  next time. A browser that has seen a 301 keeps following it.
+- **Making it permanent:** set `STATUS` to 301 and add the `housing-data.jasonli.app/*`
+  route, then turn it on again. Browsers and search engines remember a 301, so do this
+  only once the new domain has come through a Friday refresh.
+
 ### When check-live fails
 
 The weekly refresh runs `check-live` after deploying, retries once two minutes later,
