@@ -425,6 +425,9 @@ CI checks lint, types, the fast tests that need no warehouse, and the migrations
 PR, and they must pass before a merge (#596). The ideas from the same review that were not
 approved as work are in DIRECTOR_NOTES.md, "Tooling worth trying".
 
+- [ ] **`/data` has text too faint in light mode.** axe finds `color-contrast` on 1 element
+      as the page opens and 25 with its details open, at both widths (2026-12-26, against
+      the 2026-12-25 build). The deploy does not scan that page; every other page passes.
 - [ ] **38 glossary words have no definition at first use on 20 pages the deploy does not
       check for it:** `/data` (6), `/afford` once an income is entered (2) and 18 stories
       (`pricier-towns` has 4). Counted on 2026-12-26 against the 2026-12-25 build. The rule
