@@ -15,6 +15,7 @@ from hip.eval.formats import consumer_problems, shape_consumer
 from hip.packets import Packet, bind, build_packet, render_markdown
 from hip.packets.causal import causal_problems
 from hip.packets.comparative import comparative_problems
+from hip.packets.schema import PacketLevel
 from hip.warehouse.db import get_engine, probe
 
 warehouse = pytest.mark.skipif(
@@ -204,15 +205,21 @@ def test_ranking_words_need_the_ranks_to_bear_them_out(
 def test_a_ratio_where_lower_is_better_reads_its_rank_by_value(hudson: Packet) -> None:
     from hip.packets.report import value_rank_label
 
-    def ranked(metric_id: str, rank: int) -> str:
+    def ranked(
+        metric_id: str, rank: int, best: int | None = None, worst: int | None = None
+    ) -> PacketLevel:
         level = next(lv for lv in hudson.levels if lv.metric_id == metric_id)
-        fixed = {"rank": rank, "of": 21, "rank_best": None, "rank_worst": None}
-        return value_rank_label(level.model_copy(update=fixed))
+        fixed = {"rank": rank, "of": 21, "rank_best": best, "rank_worst": worst}
+        return level.model_copy(update=fixed)
 
-    assert ranked("price_to_income", 19) == "3rd highest of 21"
-    assert ranked("price_to_income", 2) == "2nd lowest of 21"
-    assert ranked("zori_all", 1) == "1st of 21"
-    assert "highest of 21" in render_markdown(hudson)
+    ratio = ranked("price_to_income", 19)
+    assert value_rank_label(ratio) == "3rd highest of 21"
+    assert value_rank_label(ranked("price_to_income", 2)) == "2nd lowest of 21"
+    ranged = value_rank_label(ranked("price_to_income", 19, 18, 20))
+    assert ranged == "2nd–4th highest of 21 (among the highest values)"
+    assert value_rank_label(ranked("zori_all", 1)) == "1st of 21"
+    packet = hudson.model_copy(update={"levels": [ratio]})
+    assert "3rd highest of 21" in render_markdown(packet)
 
 
 @warehouse
