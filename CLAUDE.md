@@ -131,10 +131,10 @@ For each task:
 2. Implement the task and its tests, using the project-architect workflow.
 3. Run the relevant tests, linting, type checking and builds. Run `make test-all` before
    asking to merge a PR that changes Python.
-4. For a page that is new or rebuilt, run `web/scripts/check-terms.mjs` and
-   `check-accessibility.mjs` on it: a deploy runs them, and stops if they fail. Name the
-   page, since both default to a fixed list: `TERMS_ORIGIN` and `TERMS_PAGES`,
-   `A11Y_ORIGIN` and `A11Y_PATHS`. Add a new kind of page to both default lists.
+4. If anything under `web/` changed that a page renders, run `make check-pages`: the
+   glossary and accessibility checks a deploy stops on, against the pages the branch
+   changes. Report any page or file it says it did not check. Add a new kind of page to the lists
+   in `web/scripts/lib/checkedPages.mjs`.
 5. Commit, push, open the pull request, and run the automated review. CI runs lint, types,
    the fast tests and the migrations there, but it has no warehouse, so the tests that
    read one are skipped: step 3's local run is still needed.

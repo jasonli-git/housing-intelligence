@@ -2,7 +2,7 @@
 # Every target is run from the repo root. `make` on its own lists what is available.
 
 .DEFAULT_GOAL := help
-.PHONY: help backup restore-check check-terms check-accessibility screenshots publish-status setup setup-eval venv-fix hooks rollback data-dirs db-up db-down db-logs migrate pipeline refresh prune-raw archive-push \
+.PHONY: help backup restore-check check-terms check-accessibility check-pages screenshots publish-status setup setup-eval venv-fix hooks rollback data-dirs db-up db-down db-logs migrate pipeline refresh prune-raw archive-push \
         archive-status archive-trim publish r2-cors \
         check-dist check-live clean-dist deploy api web \
         test test-all test-py test-web lint format check-config dbt-debug eval clean
@@ -290,6 +290,9 @@ check-accessibility: check-dist  ## Fail on any axe finding, skip-link or overfl
 	  pid=$$!; sleep 1; A11Y_ORIGIN=http://localhost:3007 node scripts/check-accessibility.mjs; status=$$?; \
 	  [ $$status -eq 0 ] || echo "check-accessibility failed: details in /tmp/hip-accessibility.json"; \
 	  kill $$pid; exit $$status; }
+
+check-pages:  ## Run the glossary and accessibility checks on the pages this branch changes
+	@cd web && node scripts/check-changed-pages.mjs
 
 screenshots: check-dist  ## Capture the README's screenshots from dist/site into dist/artifacts (#393)
 	@# From the tree about to ship, so the README always shows the deployed site. The

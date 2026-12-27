@@ -104,7 +104,9 @@ footer.
 When the assigned task is complete:
 
 1. Run the relevant tests.
-2. Run applicable linting, type checking, and build verification.
+2. Run applicable linting, type checking, and build verification. If a page's code under
+   `web/` changed, run `make check-pages` (the warehouse must be running) and fix what it
+   finds: a deploy stops on the same checks.
 3. Create or update the required handoff document.
 4. Commit all completed work.
 5. Push the assigned branch to `origin`.

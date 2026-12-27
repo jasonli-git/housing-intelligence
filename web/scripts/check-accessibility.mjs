@@ -2,10 +2,11 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { A11Y_PATHS } from './lib/checkedPages.mjs';
 
 const origin = process.env.A11Y_ORIGIN ?? 'http://localhost:3000';
 const output = process.env.A11Y_OUTPUT ?? '/tmp/hip-accessibility.json';
-const paths = (process.env.A11Y_PATHS ?? '/,/states/new-jersey,/nj/atlantic-county,/nj/absecon,/nj/absecon/full,/nj/zip-07001,/afford?income=120000,/tax,/freshness,/changes,/stories,/stories/pricier-towns,/stories/the-starbucks-index').split(',');
+const paths = process.env.A11Y_PATHS?.split(',') ?? A11Y_PATHS;
 const widths = (process.env.A11Y_WIDTHS ?? '1440,390').split(',').map(Number);
 const themes = (process.env.A11Y_THEMES ?? 'light,dark').split(',');
 const workers = Number(process.env.A11Y_WORKERS ?? 4);
