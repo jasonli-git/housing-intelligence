@@ -83,7 +83,8 @@ behind non-obvious code goes in `ARCHITECTURE.md`; unfinished work goes in `TODO
 - **Existing comments go as code changes.** When you change a function or block, remove its
   comments in the same PR, moving any reasoning still worth keeping to `ARCHITECTURE.md`.
   Do not strip files you are not otherwise changing. If removing them would take the PR
-  over the size limit, leave them for a PR of their own.
+  over the size limit, leave them for a PR of their own. A rename or a type annotation is
+  not such a change: leave the function's comments alone.
 
 ## No AI attribution
 
@@ -134,7 +135,9 @@ For each task:
    `check-accessibility.mjs` on it: a deploy runs them, and stops if they fail. Name the
    page, since both default to a fixed list: `TERMS_ORIGIN` and `TERMS_PAGES`,
    `A11Y_ORIGIN` and `A11Y_PATHS`. Add a new kind of page to both default lists.
-5. Commit, push, open the pull request, and run the automated review.
+5. Commit, push, open the pull request, and run the automated review. CI runs lint, types,
+   the fast tests and the migrations there, but it has no warehouse, so the tests that
+   read one are skipped: step 3's local run is still needed.
 6. Report the PR, the review and the verification results, then stop for the user.
 
 Do not merge until the user explicitly approves. After a merge, delete the branch and
@@ -265,7 +268,7 @@ verification
   ↓
 push
   ↓
-pull request → main (size check)
+pull request → main (size check, CI)
   ↓
 automated review, fixes on same branch
   ↓
