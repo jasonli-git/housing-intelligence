@@ -572,7 +572,7 @@ class DistrictDirectoryAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "xlsx_records"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         year = vintage or self.newest or self.default_vintage
@@ -580,7 +580,7 @@ class DistrictDirectoryAdapter(SourceAdapter):
             raise SourceError(f"CCD {year}: no reviewed directory file")
         return [
             ReleaseRef(self.source_id, "districts", year, CCD_LEA[year], scope=state)
-            for state in self.states
+            for state in self.scoped
         ]
 
     @classmethod

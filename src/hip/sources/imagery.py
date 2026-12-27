@@ -28,7 +28,7 @@ import logging
 import struct
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -367,9 +367,7 @@ class ElevationAdapter(ImageExportAdapter):
     }
 
 
-def _now():  # pragma: no cover - a seam for tests
-    from datetime import UTC, datetime
-
+def _now() -> datetime:  # pragma: no cover
     return datetime.now(UTC)
 
 

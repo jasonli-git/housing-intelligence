@@ -219,15 +219,7 @@ class AcsAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "json"
 
     def __init__(self, states: list[str], *, end_year: int) -> None:
-        """``end_year`` is the floor: the newest 5-year vintage known to exist.
-
-        Passed in rather than read from the clock, so a re-run fetches the vintages the
-        first run recorded. It lives as ``ACS_END_YEAR`` in :mod:`hip.sources.registry`.
-        Since Milestone 26 a newer vintage is *discovered* — `newest` — rather than
-        waiting for someone to bump the constant; the floor is what answers before
-        discovery has ever run. It was hard-coded here from Milestone 3 until 24.
-        """
-        self.states = states
+        self.scoped = states
         self.end_year = end_year
 
     # `SourceAdapter` models `default_vintage` as a ClassVar, which is true of every
@@ -310,7 +302,7 @@ class AcsAdapter(SourceAdapter):
                     )
                 )
                 for level, selector in LEVELS.items():
-                    for state in self.states:
+                    for state in self.scoped:
                         inside = f"state:{fips_for(state)}"
                         if level == "cousub":
                             inside += "%20county:*"
@@ -337,7 +329,7 @@ class AcsAdapter(SourceAdapter):
                     scope=state,
                     url=ZCTA_DIRECTORY.format(fips=fips_for(state)) + f"&key={key}",
                 )
-                for state in self.states
+                for state in self.scoped
             ]
         return refs
 

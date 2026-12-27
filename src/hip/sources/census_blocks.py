@@ -45,7 +45,7 @@ class BlocksAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "shapefile"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         vintage = vintage or self.default_vintage
@@ -58,7 +58,7 @@ class BlocksAdapter(SourceAdapter):
                 f"tl_{vintage}_{fips_for(state)}_tabblock20.zip",
                 scope=state,
             )
-            for state in self.states
+            for state in self.scoped
         ]
 
 
@@ -79,7 +79,7 @@ class BlockRelationshipAdapter(SourceAdapter):
     landing_format: ClassVar[str] = "xlsx_records"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         vintage = vintage or self.default_vintage
@@ -91,7 +91,7 @@ class BlockRelationshipAdapter(SourceAdapter):
                 url=f"{RELATIONSHIP_URL}/TAB2010_TAB{vintage}_ST{fips_for(state)}.zip",
                 scope=state,
             )
-            for state in self.states
+            for state in self.scoped
         ]
 
     @classmethod

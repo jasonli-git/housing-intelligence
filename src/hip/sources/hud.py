@@ -127,7 +127,7 @@ class HudAdapter(SourceAdapter):
     request_interval_s: ClassVar[float] = HUD_REQUEST_INTERVAL_S
 
     def __init__(self, states: list[str], county_fips: list[str]) -> None:
-        self.states = states
+        self.scoped = states
         self.county_fips = county_fips
         self.headers = _headers()
 
@@ -142,7 +142,7 @@ class HudAdapter(SourceAdapter):
                 url=f"{BASE_URL}/usps?type={code}&query={state}",
             )
             for name, code in CROSSWALK_TYPES.items()
-            for state in self.states
+            for state in self.scoped
         ]
         refs += [
             ReleaseRef(
@@ -246,7 +246,7 @@ class HudFmrAdapter(SourceAdapter):
     request_interval_s: ClassVar[float] = HUD_REQUEST_INTERVAL_S
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
         self.headers = _headers()
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
@@ -261,7 +261,7 @@ class HudFmrAdapter(SourceAdapter):
                 url=f"{BASE_URL}/fmr/statedata/{state}?year={year}",
             )
             for year in years
-            for state in self.states
+            for state in self.scoped
         ]
 
     def discover(self, today: date) -> Discovery:
@@ -272,7 +272,7 @@ class HudFmrAdapter(SourceAdapter):
         published year as soon as it appears would show next year's standard as this
         year's for several weeks, on the one figure the voucher program pays against.
         """
-        state = self.states[0]
+        state = self.scoped[0]
 
         def exists(year: int) -> tuple[bool | None, str | None]:
             return self._probe(
@@ -399,7 +399,7 @@ class HudChasAdapter(SourceAdapter):
     request_interval_s: ClassVar[float] = HUD_REQUEST_INTERVAL_S
 
     def __init__(self, states: list[str], county_fips: list[str]) -> None:
-        self.states = states
+        self.scoped = states
         self.county_fips = county_fips
         self.headers = _headers()
 
@@ -427,7 +427,7 @@ class HudChasAdapter(SourceAdapter):
                 scope=state,
                 url=f"{BASE_URL}/chas/listMCDs/{int(fips_for(state))}",
             )
-            for state in self.states
+            for state in self.scoped
         ]
         return refs
 
@@ -575,7 +575,7 @@ class HudChasBulkAdapter(SourceAdapter):
     manual_from: ClassVar[str | None] = f"HUD User's CHAS page ({CHAS_PAGE})"
 
     def __init__(self, states: list[str]) -> None:
-        self.states = states
+        self.scoped = states
 
     def refs(self, vintage: str | None = None) -> list[ReleaseRef]:
         year = vintage or self.newest or self.default_vintage
@@ -589,7 +589,7 @@ class HudChasBulkAdapter(SourceAdapter):
         # reads the same national file the owner handed in.
         return [
             ReleaseRef(self.source_id, level, year, CHAS_PAGE, scope=state)
-            for state in self.states
+            for state in self.scoped
             for level in CHAS_BULK_LEVELS
         ]
 

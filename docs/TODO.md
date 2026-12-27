@@ -35,6 +35,8 @@ Owner, 2026-12-26: tighten how changes reach `main` before the domain move (Open
 third state*, step 2), whose window closes 2027-01-04. Each is its own small PR.
 
 - [x] The rules in CLAUDE.md and AGENTS.md, and the PR size check (ARCHITECTURE #595).
+- [x] mypy passes again (57 errors had built up), and the rank test no longer depends on
+      the month's rents; both would have failed CI's first run.
 - [ ] CI on every pull request, then required on `main` (*Checks and agent guardrails*).
 - [ ] The glossary and accessibility checks on changed pages before a merge, not only at
       deploy: they stopped the 2026-12-20 deploy.
